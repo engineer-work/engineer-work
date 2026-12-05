@@ -1956,9 +1956,9 @@ Be the one who breaks the cycle, not continues it.](https://engineer-work.github
 
 [![Watch the video](https://img.youtube.com/vi/ws8PuCIAVzQ/maxresdefault.jpg)](https://youtu.be/ws8PuCIAVzQ?si=jnju5YmC82y2saDM)
 
-
-| [![Watch the video](https://img.youtube.com/vi/fCEvvkAbJOs/default.jpg)](https://youtu.be/fCEvvkAbJOs?si=3atp9O8h3G89TCY-) | [![Watch the video](https://img.youtube.com/vi/wq3gFCU8bfE/default.jpg)](https://youtu.be/wq3gFCU8bfE?si=yLY9grHZEvYtkFwD)| [![Watch the video](https://img.youtube.com/vi/QZbzxaM8VCs/default.jpg)](https://youtu.be/QZbzxaM8VCs?si=5ulFHDh2rJlLlqjc)  | | | |
+| [![Watch the video](https://img.youtube.com/vi/JDuUZW05lNA/default.jpg)](https://youtu.be/JDuUZW05lNA?si=ier2fJCoiha4uvNp)| [![Watch the video](https://img.youtube.com/vi/a1Pa281A4Zs/default.jpg)](https://youtu.be/a1Pa281A4Zs?si=QxbXrPbtRAR-G6_N)  | | | | |
 |---|---|---|---|---|---|
+| [![Watch the video](https://img.youtube.com/vi/fCEvvkAbJOs/default.jpg)](https://youtu.be/fCEvvkAbJOs?si=3atp9O8h3G89TCY-) | [![Watch the video](https://img.youtube.com/vi/wq3gFCU8bfE/default.jpg)](https://youtu.be/wq3gFCU8bfE?si=yLY9grHZEvYtkFwD)| [![Watch the video](https://img.youtube.com/vi/QZbzxaM8VCs/default.jpg)](https://youtu.be/QZbzxaM8VCs?si=5ulFHDh2rJlLlqjc)  | | | |
 | | | | | | |
 
 | S.No | Books | Learned from Youtube Video | What my  Learning Status? |
