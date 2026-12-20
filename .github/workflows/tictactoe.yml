@@ -3,6 +3,16 @@ name: Tic-Tac-Toe Bot
 on:
   issues:
     types: [opened]
+  workflow_dispatch:
+    inputs:
+      move:
+        description: "Move command (e.g. move:reset or move:4)"
+        required: true
+        default: "move:reset"
+
+concurrency:
+  group: tictactoe
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -10,7 +20,7 @@ permissions:
 
 jobs:
   play:
-    if: startsWith(github.event.issue.title, 'move:')
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, 'move:')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -24,7 +34,8 @@ jobs:
       - name: Run game engine
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python tictactoe.py "${{ github.event.issue.title }}"
+          MOVE_CMD: ${{ github.event_name == 'workflow_dispatch' && inputs.move || github.event.issue.title }}
+        run: python tictactoe.py "$MOVE_CMD"
 
       - name: Commit updated board
         run: |
@@ -32,9 +43,11 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add README.md state.json
           git commit -m "Update Tic-Tac-Toe board" || exit 0
+          git pull --rebase origin HEAD || true
           git push
 
       - name: Close move issue
+        if: github.event_name == 'issues'
         uses: actions/github-script@v7
         with:
           script: |
