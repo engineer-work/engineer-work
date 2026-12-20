@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WOPARKIN — 3D Memory Palace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #120e0b;
+      font-family: 'Inter', sans-serif; color: #f5f0e6;
+    }
+    .font-palace { font-family: 'Cinzel', serif; }
+    #sceneCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    /* Zero-lag crisp HUD panels (removed heavy backdrop-filter blur over WebGL canvas) */
+    .hud-panel {
+      background: rgba(20, 15, 12, 0.90);
+      border: 1px solid rgba(217, 169, 98, 0.42);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+    .pulse-btn { animation: palaceGlow 2.2s infinite; }
+    @keyframes palaceGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(217, 169, 98, 0.4); }
+      50% { box-shadow: 0 0 24px rgba(245, 198, 114, 0.78); }
+    }
+    .fade-in { animation: fadeIn .25s ease both; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+  <!-- 3D WebGL Canvas -->
+  <canvas id="sceneCanvas"></canvas>
+
+  <!-- Top-Left HUD -->
+  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[270px] sm:max-w-xs pointer-events-none">
+    <div class="hud-panel rounded-2xl px-4 py-2.5">
+      <div class="font-palace text-xs sm:text-sm font-bold tracking-wider text-amber-300">
+        🏛️ WOPARKIN 3D PALACE
+      </div>
+      <div class="mt-1 flex items-center gap-3 text-xs font-semibold">
+        <span id="visitedCount" class="text-stone-200">Doors Opened: 1/22</span>
+        <span id="keysCount" class="text-amber-300">Keys: 0/3</span>
+      </div>
+      <div class="mt-1.5 flex items-center gap-1.5 text-[11px]">
+        <span id="keyCopper" class="px-2 py-0.5 rounded-full bg-stone-800 text-stone-500 border border-stone-700">🔑 Brass</span>
+        <span id="keyCore" class="px-2 py-0.5 rounded-full bg-stone-800 text-stone-500 border border-stone-700">🕯️ Relic</span>
+        <span id="keyCipher" class="px-2 py-0.5 rounded-full bg-stone-800 text-stone-500 border border-stone-700">📜 Seal</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top-Right Controls -->
+  <div class="fixed top-3 right-3 z-20 flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 max-w-[55vw]">
+    <button id="audioBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition">
+      🔊 Audio
+    </button>
+    <button id="camBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/20 active:scale-95 transition">
+      🎥 3rd-Person
+    </button>
+    <button id="mapBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/20 active:scale-95 transition">
+      🚪 Doors (22)
+    </button>
+    <button id="resetBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-stone-300 hover:bg-stone-500/20 active:scale-95 transition">
+      ↺ Reset
+    </button>
+  </div>
+
+  <!-- Bottom-Center Door Prompt -->
+  <div id="doorPrompt" class="fixed bottom-28 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 hidden w-[92%] max-w-md">
+    <div class="hud-panel rounded-2xl p-3.5 border border-amber-400/60 flex flex-col gap-2 fade-in">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="promptTitle" class="font-palace text-sm font-bold text-amber-100 truncate">Door 1</div>
+          <div id="promptDesc" class="text-xs text-stone-300 mt-0.5 truncate">Grand Entryway</div>
+        </div>
+        <span id="promptBadge" class="shrink-0 text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">DOOR</span>
+      </div>
+      <div class="flex items-center gap-2 mt-1">
+        <a id="promptEnterLink" href="#" target="_blank" rel="noopener noreferrer"
+           class="flex-1 text-center rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-xs py-2.5 px-3 transition active:scale-95">
+          🚪 Enter Door
+        </a>
+        <button id="promptActionBtn"
+                class="rounded-xl bg-amber-300 hover:bg-amber-200 text-stone-950 font-bold text-xs py-2.5 px-3.5 transition active:scale-95 hidden">
+          Collect
+        </button>
+      </div>
+      <div class="text-[10px] text-stone-400 text-center">
+        or press <kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">F</kbd> near the door
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile D-Pad -->
+  <div class="fixed bottom-3 left-3 z-10 grid grid-cols-3 gap-1 sm:hidden">
+    <div></div>
+    <button id="touchUp" class="hud-panel w-11 h-11 rounded-xl text-sm font-bold text-amber-200 active:bg-amber-500/30">▲</button>
+    <div></div>
+    <button id="touchLeft" class="hud-panel w-11 h-11 rounded-xl text-sm font-bold text-amber-200 active:bg-amber-500/30">◀</button>
+    <button id="touchDown" class="hud-panel w-11 h-11 rounded-xl text-sm font-bold text-amber-200 active:bg-amber-500/30">▼</button>
+    <button id="touchRight" class="hud-panel w-11 h-11 rounded-xl text-sm font-bold text-amber-200 active:bg-amber-500/30">▶</button>
+  </div>
+
+  <!-- Mobile Jump & Action Buttons -->
+  <div class="fixed bottom-3 right-3 z-10 flex flex-col gap-2 sm:hidden">
+    <button id="touchJump" class="hud-panel px-4 h-12 rounded-2xl text-xs font-bold text-sky-300 active:bg-sky-500/30">
+      ⬆️ JUMP
+    </button>
+  </div>
+
+  <!-- Desktop Controls Hint -->
+  <div class="fixed bottom-3 right-4 z-10 hidden sm:flex items-center gap-2 text-[11px] text-stone-300 bg-stone-950/75 px-3 py-1.5 rounded-full border border-stone-800 pointer-events-none">
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">WASD</kbd> Move</span>
+    <span>•</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Space</kbd> Jump</span>
+    <span>•</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Drag</kbd> Orbit</span>
+    <span>•</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Q/E</kbd> Turn</span>
+    <span>•</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">F</kbd> Enter</span>
+  </div>
+
+  <!-- Start Overlay -->
+  <div id="startOverlay" class="fixed inset-0 z-30 flex items-center justify-center bg-stone-950/85 p-4">
+    <div class="hud-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center border border-amber-400/45">
+      <div class="text-4xl mb-2">🤖🏛️🛸</div>
+      <h1 class="font-palace text-2xl sm:text-3xl font-black tracking-wider bg-gradient-to-r from-amber-200 via-yellow-300 to-orange-300 bg-clip-text text-transparent">
+        3D MEMORY PALACE
+      </h1>
+      <div class="font-palace text-sm font-bold tracking-[0.28em] text-amber-400 mt-1">WOPARKIN</div>
+      <p class="text-xs sm:text-sm text-stone-300 mt-4 leading-relaxed">
+        Pilot your <strong class="text-white">articulated robot</strong> alongside patrolling companion robots,
+        quadruped hounds, and hovering palace drones across all
+        <strong class="text-white">22 WOPARKIN doors</strong> (<span class="text-amber-200">1–14</span> &amp; <span class="text-amber-300">3a–3h</span>).
+        Press <strong>Space</strong> to jump, <strong>F</strong> to enter a door, and collect the
+        <strong>3 Memory Keys</strong> to unlock <strong>Door 14</strong>.
+      </p>
+      <button id="startBtn" class="pulse-btn mt-6 w-full rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-palace font-black text-sm py-3.5 tracking-widest transition active:scale-95">
+        ENTER 3D PALACE
+      </button>
+    </div>
+  </div>
+
+  <!-- Door Directory Modal -->
+  <div id="doorModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-stone-950/85 p-4">
+    <div class="hud-panel rounded-3xl p-5 max-w-2xl w-full max-h-[82vh] flex flex-col border border-amber-400/45">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-700/80">
+        <h2 class="font-palace text-base font-bold text-amber-300">22 PALACE DOORS</h2>
+        <button id="closeModalBtn" class="rounded-xl px-3 py-1 text-xs font-bold bg-stone-800 hover:bg-stone-700 text-stone-200">✕ Close</button>
+      </div>
+      <div id="doorGrid" class="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/90 p-4">
+    <div class="hud-panel rounded-3xl p-7 max-w-md w-full text-center border border-amber-400/55">
+      <div class="text-5xl mb-3">👑</div>
+      <h2 class="font-palace text-2xl font-black text-amber-300">PALACE MASTERED!</h2>
+      <p class="text-sm text-stone-200 mt-3 leading-relaxed">
+        You unlocked the 3D Grand Archway at <strong>Door 14</strong> with all 3 Memory Keys.
+      </p>
+      <div id="winStats" class="mt-4 text-xs font-semibold text-amber-200 bg-stone-900 rounded-xl py-2.5 px-3 border border-stone-700"></div>
+      <button id="playAgainBtn" class="mt-5 w-full rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-stone-950 font-palace font-black text-sm py-3 transition active:scale-95">
+        WALK AGAIN
+      </button>
+    </div>
+  </div>
+
+  <!-- Door Transition Fade -->
+  <div id="fadeOverlay" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/90">
+    <div class="text-center px-6">
+      <div class="text-6xl mb-4">🚪</div>
+      <div id="fadeText" class="font-palace text-base sm:text-lg font-bold text-amber-300"></div>
+      <div class="text-[11px] text-stone-400 mt-2">Opening memory page…</div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 hidden pointer-events-none">
+    <div id="toastText" class="hud-panel rounded-full px-5 py-2 text-xs font-bold text-amber-300 border border-amber-400/50"></div>
+  </div>
+
+  <script>
+  /* ============================================================
+     WOPARKIN — 3D Memory Palace (Three.js r128)
+     Fixes & Enhancements:
+     1. Exact floor & carpet contact kinematics (soles rest cleanly at
+        ground height y=0 on marble or y=2.2 on runners; dynamic hip
+        lift during walk cycles prevents foot clipping into the floor).
+     2. Jump mechanic (Spacebar + mobile JUMP button) with gravity &
+        landing audio/animation.
+     3. Zero-lag HUD (no backdrop-filter over WebGL, DOM prompt diffing).
+     4. Procedural Web Audio API synthesizer (footsteps, jump/land,
+        door swing chime, key pickup arpeggio, victory fanfare, and
+        toggleable ambient palace harmonic drone).
+     5. Patrolling humanoid robots, quadruped robot dogs, and hovering
+        palace drones with rotor rings & searchlight cones.
+     ============================================================ */
+
+  const BASE_URL = "https://github.com/engineer-work/engineer-work/blob/main/WOPARKIN/";
+
+  /* ---------- Rooms (world XZ) ---------- */
+  const ROOMS = [
+    { name: "FOYER",   x: -1020, z: 0, w: 460, h: 480, color: 0x3b2d22, trim: 0xb48342, wall: 0xcbb8a3 },
+    { name: "VAULT",   x: -440,  z: 0, w: 660, h: 860, color: 0x30262d, trim: 0xa87958, wall: 0xc5b3a6 },
+    { name: "GALLERY", x: 340,   z: 0, w: 620, h: 820, color: 0x2c322c, trim: 0x8fa372, wall: 0xbfc4b1 },
+    { name: "SANCTUM", x: 920,   z: 0, w: 340, h: 440, color: 0x3d2e1e, trim: 0xe6b85c, wall: 0xd4c3a3 }
+  ];
+
+  /* ---------- 22 Doors ---------- */
+  const DOORS = [
+    // FOYER  x[-1250,-790]  z[-240,240]
+    { id: "1",  name: "Door 1 · Entry Foyer",     desc: "Opening Memory & Overview",        x: -1240, z: 0,    rot:  Math.PI/2, color: 0xd49b4f },
+    { id: "2",  name: "Door 2 · Study Chamber",   desc: "Contains the Brass Key",           x: -920,  z: -230, rot: 0,         color: 0xe67e22, key: "copper", keyLabel: "Take Brass Key" },
+
+    // VAULT  x[-770,-110]  z[-430,430]
+    { id: "3",  name: "Door 3 · Vault Arch",      desc: "Entrance to the 8 Alcoves",        x: -760,  z: -230, rot:  Math.PI/2, color: 0xa78bfa },
+    { id: "3a", name: "Door 3a · North Alcove",   desc: "Echoes of the Entry",              x: -600,  z: -420, rot: 0,         color: 0x94a3b8, wing: true },
+    { id: "3b", name: "Door 3b · Amber Niche",    desc: "Warm Candle Memory",               x: -440,  z: -420, rot: 0,         color: 0xf59e0b, wing: true },
+    { id: "3c", name: "Door 3c · Mirror Niche",   desc: "Quiet Reflection",                 x: -280,  z: -420, rot: 0,         color: 0x64748b, wing: true },
+    { id: "3d", name: "Door 3d · East Alcove",    desc: "Guarded Chest",                    x: -120,  z: -200, rot: -Math.PI/2, color: 0xef4444, wing: true },
+    { id: "3e", name: "Door 3e · Relic Vault",    desc: "Holds the Candle Relic Key!",      x: -120,  z: 200,  rot: -Math.PI/2, color: 0xfacc15, wing: true, key: "core", keyLabel: "Take Relic Key" },
+    { id: "3f", name: "Door 3f · Frost Alcove",   desc: "Clear Glass Memory",               x: -280,  z: 420,  rot:  Math.PI,   color: 0x67e8f9, wing: true },
+    { id: "3g", name: "Door 3g · Dusk Niche",     desc: "Magnetic Compass Clue",            x: -440,  z: 420,  rot:  Math.PI,   color: 0xc084fc, wing: true },
+    { id: "3h", name: "Door 3h · Relay Niche",    desc: "Whispers point to Door 10",        x: -600,  z: 420,  rot:  Math.PI,   color: 0x34d399, wing: true },
+
+    // GALLERY  x[30,650]  z[-410,410]
+    { id: "4",  name: "Door 4 · Cedar Hall",      desc: "Gallery Memory IV",                x: 170,   z: -400, rot: 0,          color: 0xf472b6 },
+    { id: "5",  name: "Door 5 · Moss Room",       desc: "Gallery Memory V",                 x: 340,   z: -400, rot: 0,          color: 0x10b981 },
+    { id: "6",  name: "Door 6 · Crimson Room",    desc: "Gallery Memory VI",                x: 510,   z: -400, rot: 0,          color: 0xf87171 },
+    { id: "7",  name: "Door 7 · Sunlit Room",     desc: "Gallery Memory VII",               x: 640,   z: -180, rot: -Math.PI/2, color: 0xfbbf24 },
+    { id: "8",  name: "Door 8 · Azure Room",      desc: "Gallery Memory VIII",              x: 40,    z: -180, rot:  Math.PI/2, color: 0x22d3ee },
+    { id: "9",  name: "Door 9 · Indigo Room",     desc: "Gallery Memory IX",                x: 40,    z: 180,  rot:  Math.PI/2, color: 0x818cf8 },
+    { id: "10", name: "Door 10 · Cipher Study",   desc: "Holds the Seal Key!",              x: 640,   z: 180,  rot: -Math.PI/2, color: 0xc084fc, key: "cipher", keyLabel: "Take Seal Key" },
+    { id: "11", name: "Door 11 · Iron Room",      desc: "Gallery Memory XI",                x: 170,   z: 400,  rot:  Math.PI,   color: 0x94a3b8 },
+    { id: "12", name: "Door 12 · Bronze Room",    desc: "Gallery Memory XII",               x: 340,   z: 400,  rot:  Math.PI,   color: 0xfb923c },
+    { id: "13", name: "Door 13 · Jade Room",      desc: "Gallery Memory XIII",              x: 510,   z: 400,  rot:  Math.PI,   color: 0x2dd4bf },
+
+    // SANCTUM  x[750,1090]  z[-220,220]
+    { id: "14", name: "Door 14 · Grand Archway",  desc: "Insert 3 Keys to Master Palace!",  x: 1080,  z: 0,    rot: -Math.PI/2, color: 0xfacc15, isGate: true }
+  ];
+
+  /* ============================================================
+     PROCEDURAL WEB AUDIO ENGINE (Zero external audio files)
+     ============================================================ */
+  const SoundFX = (() => {
+    let ctx = null;
+    let muted = false;
+    let droneGain = null;
+    let droneStarted = false;
+
+    function ensureContext() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctx = new AudioCtx();
+      }
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      if (!droneStarted && ctx) {
+        startAmbientPad();
+      }
+      return ctx;
+    }
+
+    function startAmbientPad() {
+      if (!ctx || droneStarted) return;
+      droneStarted = true;
+      try {
+        droneGain = ctx.createGain();
+        droneGain.gain.value = muted ? 0 : 0.032;
+        droneGain.connect(ctx.destination);
+
+        // Warm royal fifth chord (D2 + A2 + F#3)
+        const freqs = [73.42, 110.0, 185.0];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          osc.type = idx === 0 ? "sine" : "triangle";
+          osc.frequency.value = f;
+          filter.type = "lowpass";
+          filter.frequency.value = 320;
+          osc.connect(filter);
+          filter.connect(droneGain);
+          osc.start();
+        });
+      } catch (e) {}
+    }
+
+    function setMuted(val) {
+      muted = val;
+      if (droneGain && ctx) {
+        droneGain.gain.setTargetAtTime(muted ? 0 : 0.032, ctx.currentTime, 0.08);
+      }
+    }
+
+    function isMuted() { return muted; }
+
+    function playStep(onCarpet) {
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = "sine";
+      const baseFreq = onCarpet ? 95 : 145;
+      osc.frequency.setValueAtTime(baseFreq + Math.random() * 18, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.055);
+      gain.gain.setValueAtTime(onCarpet ? 0.055 : 0.075, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.065);
+    }
+
+    function playJump() {
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(380, now + 0.16);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    }
+
+    function playLand() {
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(115, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.09);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+
+    function playDoorChime() {
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      [392.0, 523.25].forEach((freq, i) => {
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.07);
+        gain.gain.setValueAtTime(0.06, now + i * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.35);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now + i * 0.07);
+        osc.stop(now + i * 0.07 + 0.36);
+      });
+    }
+
+    function playKeyCollect() {
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.10, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.42);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.44);
+      });
+    }
+
+    function playVictory() {
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      [293.66, 369.99, 440.0, 587.33, 739.99].forEach((freq, i) => {
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.11);
+        gain.gain.setValueAtTime(0.12, now + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.8);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now + i * 0.11);
+        osc.stop(now + i * 0.11 + 0.82);
+      });
+    }
+
+    return {
+      unlock: ensureContext,
+      setMuted,
+      isMuted,
+      playStep,
+      playJump,
+      playLand,
+      playDoorChime,
+      playKeyCollect,
+      playVictory
+    };
+  })();
+
+  /* ---------- DOM References ---------- */
+  const canvas          = document.getElementById("sceneCanvas");
+  const startOverlay    = document.getElementById("startOverlay");
+  const startBtn        = document.getElementById("startBtn");
+  const audioBtn        = document.getElementById("audioBtn");
+  const camBtn          = document.getElementById("camBtn");
+  const mapBtn          = document.getElementById("mapBtn");
+  const resetBtn        = document.getElementById("resetBtn");
+  const doorModal       = document.getElementById("doorModal");
+  const closeModalBtn   = document.getElementById("closeModalBtn");
+  const doorGrid        = document.getElementById("doorGrid");
+  const winModal        = document.getElementById("winModal");
+  const winStats        = document.getElementById("winStats");
+  const playAgainBtn    = document.getElementById("playAgainBtn");
+  const doorPrompt      = document.getElementById("doorPrompt");
+  const promptTitle     = document.getElementById("promptTitle");
+  const promptDesc      = document.getElementById("promptDesc");
+  const promptBadge     = document.getElementById("promptBadge");
+  const promptEnterLink = document.getElementById("promptEnterLink");
+  const promptActionBtn = document.getElementById("promptActionBtn");
+  const visitedCountEl  = document.getElementById("visitedCount");
+  const keysCountEl     = document.getElementById("keysCount");
+  const toast           = document.getElementById("toast");
+  const toastText       = document.getElementById("toastText");
+  const fadeOverlay     = document.getElementById("fadeOverlay");
+  const fadeText        = document.getElementById("fadeText");
+
+  /* ---------- Game State ---------- */
+  let gameStarted = false;
+  let thirdPerson = true;
+  let entering    = false;
+  let visited     = new Set(["1"]);
+  let keys        = { copper: false, core: false, cipher: false };
+  let nearestDoor = null;
+  let toastTimer  = null;
+  const enterCooldown = new Map();
+
+  // Cached UI state to prevent redundant DOM updates every frame
+  let lastPromptKey = "";
+
+  // Player state (includes vertical jump physics y, vy, grounded)
+  const player = {
+    x: -1020,
+    y: 0,
+    z: 0,
+    vy: 0,
+    grounded: true,
+    yaw: -Math.PI / 2,
+    speed: 315,
+    walkPhase: 0,
+    lastStepHalfCycle: 0
+  };
+
+  const orbit  = { yaw: -Math.PI / 2, pitch: 0.36, dist: 155, dragging: false, lastX: 0, lastY: 0 };
+  const input  = { left: false, right: false, up: false, down: false, turnLeft: false, turnRight: false };
+
+  /* ---------- Three.js Handles ---------- */
+  let scene, camera, renderer;
+  let robot, robotRig;
+  const doorMeshes = new Map();
+  const doorOpenState = new Map();
+  const patrollingEntities = [];
+  const palaceDrones = [];
+
+  /* ============================================================
+     GROUND HEIGHT HELPER (Prevents sinking into carpets/runners)
+     ============================================================ */
+  function getFloorHeightAt(x, z) {
+    // Main red carpet runs x: [-1240, 1080], z: [-37, 37], top surface at y = 2.2
+    if (x >= -1240 && x <= 1080 && Math.abs(z) <= 37) {
+      return 2.2;
+    }
+    return 0;
+  }
+
+  /* ============================================================
+     UI HELPERS
+     ============================================================ */
+  function showToast(msg) {
+    toastText.textContent = msg;
+    toast.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.add("hidden"), 2400);
+  }
+
+  const ownedKeys = () => Object.values(keys).filter(Boolean).length;
+
+  function updateHUD() {
+    visitedCountEl.textContent = `Doors Opened: ${visited.size}/${DOORS.length}`;
+    keysCountEl.textContent = `Keys: ${ownedKeys()}/3`;
+    [
+      { id: "keyCopper", owned: keys.copper },
+      { id: "keyCore",   owned: keys.core   },
+      { id: "keyCipher", owned: keys.cipher }
+    ].forEach(item => {
+      const el = document.getElementById(item.id);
+      el.className = item.owned
+        ? "px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-300 border border-amber-400/60"
+        : "px-2 py-0.5 rounded-full bg-stone-800 text-stone-500 border border-stone-700";
+    });
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function makeDoorLabel(text, hexColor) {
+    const W = 720, H = 160;
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(18, 14, 11, 0.90)";
+    roundRect(ctx, 8, 32, W - 16, 96, 30); ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(217, 169, 98, 0.95)";
+    roundRect(ctx, 8, 32, W - 16, 96, 30); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(56, 80, 13, 0, Math.PI * 2);
+    ctx.fillStyle = "#" + hexColor.toString(16).padStart(6, "0");
+    ctx.fill();
+
+    ctx.font = "bold 44px Georgia, 'Times New Roman', serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fcd34d";
+    ctx.fillText(text, W / 2 + 20, 82, W - 130);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(112, 25, 1);
+    return sprite;
+  }
+
+  /* ============================================================
+     ARTICULATED ROBOT & DRONE MODELS
+     - Exact vertical foot alignment: foot bottom sits at local y = 0!
+     ============================================================ */
+  const ROBOT_THEMES = {
+    blue: {
+      body: 0x86b9cf, limb: 0x8cc0d6, joint: 0x7a66a8,
+      cap: 0x2d2a4d, eye: 0x2563eb, foot: 0x9fd0e4
+    },
+    terracotta: {
+      body: 0xdcb57c, limb: 0xd9b277, joint: 0xc25839,
+      cap: 0x873924, eye: 0x2563eb, foot: 0xe3c28e
+    },
+    emerald: {
+      body: 0x76b89e, limb: 0x82c4aa, joint: 0x3b6e5c,
+      cap: 0x1e3f33, eye: 0xfbbf24, foot: 0x98d4bc
+    },
+    dogBrick: {
+      body: 0xdcb984, limb: 0xd7b17a, joint: 0xb64a3a,
+      cap: 0x5c2d28, eye: 0x1d4ed8, foot: 0xe3c393
+    },
+    dogMint: {
+      body: 0xe8e2c4, limb: 0xe6dfbd, joint: 0x5aa882,
+      cap: 0x2f5e48, eye: 0x2563eb, foot: 0xefe9cf
+    }
+  };
+
+  function matteMat(color) {
+    return new THREE.MeshStandardMaterial({ color, roughness: 0.68, metalness: 0.04 });
+  }
+
+  function addJoint(parent, x, y, z, radius, length, axis, jointMat, capMat) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 16), jointMat);
+    if (axis === "x") cyl.rotation.z = Math.PI / 2;
+    if (axis === "z") cyl.rotation.x = Math.PI / 2;
+    g.add(cyl);
+
+    const capGeo = new THREE.CircleGeometry(radius * 0.78, 14);
+    const cap1 = new THREE.Mesh(capGeo, capMat);
+    const cap2 = new THREE.Mesh(capGeo, capMat);
+    if (axis === "x") {
+      cap1.rotation.y =  Math.PI / 2; cap1.position.x =  length / 2 + 0.15;
+      cap2.rotation.y = -Math.PI / 2; cap2.position.x = -length / 2 - 0.15;
+    } else if (axis === "z") {
+      cap1.position.z =  length / 2 + 0.15;
+      cap2.rotation.y = Math.PI; cap2.position.z = -length / 2 - 0.15;
+    } else {
+      cap1.rotation.x = -Math.PI / 2; cap1.position.y =  length / 2 + 0.15;
+      cap2.rotation.x =  Math.PI / 2; cap2.position.y = -length / 2 - 0.15;
+    }
+    g.add(cap1, cap2);
+    parent.add(g);
+    return g;
+  }
+
+  /* ---------- Humanoid Articulated Robot (Sole rests at exact y = 0) ---------- */
+  function createHumanoidRobot(themeName) {
+    const t = ROBOT_THEMES[themeName] || ROBOT_THEMES.blue;
+    const bodyMat  = matteMat(t.body);
+    const limbMat  = matteMat(t.limb);
+    const jointMat = matteMat(t.joint);
+    const capMat   = matteMat(t.cap);
+    const footMat  = matteMat(t.foot);
+    const eyeMat   = new THREE.MeshStandardMaterial({
+      color: t.eye, emissive: t.eye, emissiveIntensity: 0.55, roughness: 0.3
+    });
+
+    const root = new THREE.Group();
+    const body = new THREE.Group();
+    root.add(body);
+
+    // Ground shadow disc so robot feels firmly planted on floor
+    const shadowDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(13, 20),
+      new THREE.MeshBasicMaterial({ color: 0x090705, transparent: true, opacity: 0.38, depthWrite: false })
+    );
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.y = 0.25;
+    root.add(shadowDisc);
+
+    /* Exact Vertical Chain Calculation:
+       - Hip pivot at y = 28.0
+       - Knee pivot at y = -13.5 relative to hip (world y = 14.5)
+       - Foot box height = 3.0, centered at y = -13.0 relative to knee (world y = 1.5)
+       - Bottom of foot = 1.5 - (3.0 / 2) = 0.00! Never goes inside floor! */
+    const HIP_Y = 28.0;
+
+    /* Pelvis / waist */
+    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 6.4, 7, 16), limbMat);
+    pelvis.position.y = HIP_Y + 3.8;
+    body.add(pelvis);
+    addJoint(body, 0, HIP_Y + 0.8, 0, 4.6, 10, "x", jointMat, capMat);
+
+    /* Tapered torso */
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(11.2, 8.2, 19, 12), bodyMat);
+    torso.position.y = HIP_Y + 17.3;
+    body.add(torso);
+
+    /* Chest core indicator */
+    const chestCore = new THREE.Mesh(new THREE.CircleGeometry(2.1, 14), eyeMat);
+    chestCore.position.set(0, HIP_Y + 19.3, 8.9);
+    body.add(chestCore);
+
+    /* Neck */
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 4.2, 12), limbMat);
+    neck.position.y = HIP_Y + 29.0;
+    body.add(neck);
+
+    /* Head */
+    const headPivot = new THREE.Group();
+    headPivot.position.y = HIP_Y + 37.2;
+    body.add(headPivot);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(6.4, 18, 16), bodyMat);
+    head.scale.set(1, 1.08, 0.98);
+    headPivot.add(head);
+
+    const eyeGeo = new THREE.SphereGeometry(0.95, 10, 10);
+    const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+    eyeL.position.set(-2.25, 0.9, 5.85);
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 2.25;
+    headPivot.add(eyeL, eyeR);
+
+    /* Arms */
+    function buildArm(side) {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side * 12.2, HIP_Y + 24.0, 0);
+      body.add(shoulder);
+
+      addJoint(shoulder, 0, 0, 0, 4.1, 5.2, "x", jointMat, capMat);
+
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.4, 12.4, 12), limbMat);
+      upper.position.y = -7.4;
+      shoulder.add(upper);
+
+      const elbow = new THREE.Group();
+      elbow.position.y = -13.8;
+      shoulder.add(elbow);
+      addJoint(elbow, 0, 0, 0, 3.0, 4.4, "x", jointMat, capMat);
+
+      const fore = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.1, 11.6, 12), limbMat);
+      fore.position.y = -6.4;
+      elbow.add(fore);
+
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(2.9, 12, 12), limbMat);
+      hand.position.y = -13.2;
+      elbow.add(hand);
+
+      return { shoulder, elbow };
+    }
+    const armL = buildArm(-1);
+    const armR = buildArm(1);
+
+    /* Legs (calibrated so foot sole is at exact y = 0) */
+    function buildLeg(side) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 6.2, HIP_Y, 0);
+      body.add(hip);
+
+      addJoint(hip, 0, 0, 0, 4.0, 5.4, "x", jointMat, capMat);
+
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 2.9, 12.2, 12), limbMat);
+      thigh.position.y = -6.6;
+      hip.add(thigh);
+
+      const knee = new THREE.Group();
+      knee.position.y = -13.5;
+      hip.add(knee);
+      addJoint(knee, 0, 0, 0, 3.3, 4.8, "x", jointMat, capMat);
+
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.5, 11.2, 12), limbMat);
+      shin.position.y = -5.8;
+      knee.add(shin);
+
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(7.6, 3.0, 13.0), footMat);
+      foot.position.set(0, -13.0, 2.6);
+      knee.add(foot);
+
+      return { hip, knee };
+    }
+    const legL = buildLeg(-1);
+    const legR = buildLeg(1);
+
+    root.scale.setScalar(0.82);
+    return { root, body, shadowDisc, headPivot, armL, armR, legL, legR, chestCore };
+  }
+
+  /* ---------- Quadruped Robot Dog (Feet rest cleanly at exact y = 0) ---------- */
+  function createRobotDog(themeName) {
+    const t = ROBOT_THEMES[themeName] || ROBOT_THEMES.dogBrick;
+    const bodyMat  = matteMat(t.body);
+    const limbMat  = matteMat(t.limb);
+    const jointMat = matteMat(t.joint);
+    const capMat   = matteMat(t.cap);
+    const eyeMat   = new THREE.MeshStandardMaterial({ color: t.eye, emissive: t.eye, emissiveIntensity: 0.6, roughness: 0.3 });
+
+    const root = new THREE.Group();
+    const body = new THREE.Group();
+    root.add(body);
+
+    const shadowDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(15, 18),
+      new THREE.MeshBasicMaterial({ color: 0x090705, transparent: true, opacity: 0.35, depthWrite: false })
+    );
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.scale.set(0.8, 1.3, 1);
+    shadowDisc.position.y = 0.25;
+    root.add(shadowDisc);
+
+    /* Torso at y = 28.5 so foot sphere (radius 2.5 at -12.5 - 13.5 = -26.0) touches y = 0.0 */
+    const TORSO_Y = 28.5;
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(12, 10.5, 25), bodyMat);
+    torso.position.y = TORSO_Y;
+    body.add(torso);
+
+    /* Head sensor unit on front (+Z) */
+    const headBox = new THREE.Mesh(new THREE.BoxGeometry(8.5, 7.5, 7.5), bodyMat);
+    headBox.position.set(0, TORSO_Y + 3.5, 13.5);
+    body.add(headBox);
+
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 8), eyeMat);
+    eyeL.position.set(-2.2, TORSO_Y + 4.2, 17.3);
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 2.2;
+    body.add(eyeL, eyeR);
+
+    /* 4 articulated legs */
+    const legs = [];
+    const legPositions = [
+      { x: -6.2, z: -9.5, side: -1, front: false },
+      { x:  6.2, z: -9.5, side:  1, front: false },
+      { x: -6.2, z:  9.5, side: -1, front: true  },
+      { x:  6.2, z:  9.5, side:  1, front: true  }
+    ];
+
+    legPositions.forEach(p => {
+      addJoint(body, p.x, TORSO_Y - 1.5, p.z, 3.4, 4.8, "x", jointMat, capMat);
+
+      const legPivot = new THREE.Group();
+      legPivot.position.set(p.x, TORSO_Y - 1.5, p.z);
+      body.add(legPivot);
+
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.9, 12.5, 10), limbMat);
+      upper.position.set(0, -6.0, 0);
+      legPivot.add(upper);
+
+      const knee = new THREE.Group();
+      knee.position.set(0, -12.0, 0);
+      legPivot.add(knee);
+      addJoint(knee, 0, 0, 0, 2.5, 4.0, "x", jointMat, capMat);
+
+      const lower = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.7, 12.5, 10), limbMat);
+      lower.position.y = -6.2;
+      knee.add(lower);
+
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(2.5, 10, 10), limbMat);
+      foot.position.y = -12.5;
+      knee.add(foot);
+
+      legs.push({ pivot: legPivot, knee, front: p.front, side: p.side });
+    });
+
+    root.scale.setScalar(0.85);
+    return { root, body, legs };
+  }
+
+  /* ---------- Hovering Palace Drone ---------- */
+  function createPalaceDrone(accentColor) {
+    const hullMat  = new THREE.MeshStandardMaterial({ color: 0x2b2520, roughness: 0.42, metalness: 0.55 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xe6b95c, roughness: 0.35, metalness: 0.65 });
+    const glowMat  = new THREE.MeshStandardMaterial({
+      color: accentColor, emissive: accentColor, emissiveIntensity: 0.85, roughness: 0.25
+    });
+
+    const root = new THREE.Group();
+
+    // Central armored sphere
+    const core = new THREE.Mesh(new THREE.SphereGeometry(7.5, 18, 16), hullMat);
+    root.add(core);
+
+    // Brass equatorial ring
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(11.5, 1.1, 8, 24), brassMat);
+    ring.rotation.x = Math.PI / 2;
+    root.add(ring);
+
+    // Glowing front sensor eye
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(2.4, 12, 12), glowMat);
+    eye.position.set(0, 0.5, 6.8);
+    root.add(eye);
+
+    // 4 Rotor Arms + Spinning Blades
+    const rotors = [];
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(9, 1.2, 1.2), brassMat);
+      arm.position.set(sx * 9.5, 2.2, sz * 9.5);
+      arm.rotation.y = sx * sz > 0 ? -Math.PI / 4 : Math.PI / 4;
+      root.add(arm);
+
+      const rotorGroup = new THREE.Group();
+      rotorGroup.position.set(sx * 12.8, 3.2, sz * 12.8);
+      root.add(rotorGroup);
+
+      const blade = new THREE.Mesh(
+        new THREE.BoxGeometry(10.5, 0.35, 1.3),
+        new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.72 })
+      );
+      rotorGroup.add(blade);
+      rotors.push(rotorGroup);
+    });
+
+    // Subtle downward scan beam cone
+    const beam = new THREE.Mesh(
+      new THREE.ConeGeometry(16, 48, 16, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: accentColor, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false
+      })
+    );
+    beam.position.y = -27;
+    root.add(beam);
+
+    return { root, rotors, ring };
+  }
+
+  /* ============================================================
+     ARCHITECTURAL DOOR PORTAL
+     ============================================================ */
+  function buildDoorPortal(d) {
+    const group = new THREE.Group();
+    group.position.set(d.x, 0, d.z);
+    group.rotation.y = d.rot || 0;
+
+    const isGrand = d.isGate || d.id === "3";
+    const frameW  = isGrand ? 68 : 56;
+    const openW   = isGrand ? 44 : 34;
+    const frameH  = isGrand ? 82 : 70;
+    const openH   = isGrand ? 64 : 56;
+
+    const stoneMat  = new THREE.MeshStandardMaterial({ color: 0xcbb9a2, roughness: 0.75 });
+    const darkStone = new THREE.MeshStandardMaterial({ color: 0x7d6a58, roughness: 0.8 });
+    const woodMat   = new THREE.MeshStandardMaterial({ color: 0x4e301c, roughness: 0.62 });
+    const panelMat  = new THREE.MeshStandardMaterial({ color: 0x5f3b22, roughness: 0.58 });
+    const brassMat  = new THREE.MeshStandardMaterial({ color: 0xe6b95c, roughness: 0.32, metalness: 0.65 });
+    const accentMat = new THREE.MeshStandardMaterial({
+      color: d.color, emissive: d.color, emissiveIntensity: 0.65, roughness: 0.35
+    });
+
+    const pilW = 11, pilD = 14;
+    [-1, 1].forEach(s => {
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(pilW, frameH + 12, pilD), stoneMat);
+      pil.position.set(s * (openW / 2 + pilW / 2), (frameH + 12) / 2, 2);
+      group.add(pil);
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(pilW + 5, 6, pilD + 4), darkStone);
+      base.position.set(s * (openW / 2 + pilW / 2), 3, 2);
+      group.add(base);
+
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(pilW + 6, 5, pilD + 5), brassMat);
+      cap.position.set(s * (openW / 2 + pilW / 2), frameH + 6, 2);
+      group.add(cap);
+
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(18, 102, 13), darkStone);
+      wing.position.set(s * (openW / 2 + pilW + 9), 51, -1.5);
+      group.add(wing);
+    });
+
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(frameW + 10, 13, 16), stoneMat);
+    lintel.position.set(0, frameH + 6.5, 2);
+    group.add(lintel);
+
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(frameW + 18, 6, 18), darkStone);
+    cornice.position.set(0, frameH + 16, 2);
+    group.add(cornice);
+
+    const crest = new THREE.Mesh(new THREE.OctahedronGeometry(isGrand ? 6.2 : 4.6, 0), accentMat);
+    crest.position.set(0, frameH + 12, 10.5);
+    group.add(crest);
+
+    const transom = new THREE.Mesh(
+      new THREE.CircleGeometry(openW * 0.42, 16, 0, Math.PI),
+      new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+    );
+    transom.position.set(0, openH + 1, -1.5);
+    group.add(transom);
+
+    const hinge = new THREE.Group();
+    hinge.position.set(-openW / 2 + 0.5, 0, 0);
+    group.add(hinge);
+
+    const leafW = openW - 1.2;
+    const leafGroup = new THREE.Group();
+    leafGroup.position.x = leafW / 2;
+    hinge.add(leafGroup);
+
+    const leafCore = new THREE.Mesh(new THREE.BoxGeometry(leafW, openH - 1.5, 4.2), woodMat);
+    leafCore.position.y = (openH - 1.5) / 2 + 0.8;
+    leafGroup.add(leafCore);
+
+    [-0.5, 0.5].forEach(pf => {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(leafW * 0.68, openH * 0.34, 1.2), panelMat);
+      panel.position.set(0, openH * (0.5 + pf * 0.72) + 1.2, 1.8);
+      leafGroup.add(panel);
+
+      const inlay = new THREE.Mesh(new THREE.BoxGeometry(leafW * 0.26, openH * 0.12, 1.6), accentMat);
+      inlay.position.set(0, openH * (0.5 + pf * 0.72) + 1.2, 2.5);
+      leafGroup.add(inlay);
+    });
+
+    [-0.26, 0.26].forEach(pf => {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(leafW * 0.12, openH * 0.12, 4.8), brassMat);
+      strap.position.set(0, openH * (0.5 + pf), 0);
+      leafGroup.add(strap);
+    });
+    const handleRing = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.75, 8, 16), brassMat);
+    handleRing.position.set(leafW * 0.30, openH * 0.44, 3.2);
+    leafGroup.add(handleRing);
+
+    const threshold = new THREE.Mesh(new THREE.BoxGeometry(openW + 14, 3.6, 18), darkStone);
+    threshold.position.set(0, 1.8, 7);
+    group.add(threshold);
+
+    const glowStrip = new THREE.Mesh(
+      new THREE.BoxGeometry(openW - 6, 1.2, 12),
+      new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.55 })
+    );
+    glowStrip.position.set(0, 3.8, 9);
+    group.add(glowStrip);
+
+    [-1, 1].forEach(s => {
+      const sconce = new THREE.Mesh(new THREE.SphereGeometry(3.2, 10, 10), accentMat);
+      sconce.position.set(s * (openW / 2 + pilW / 2), frameH * 0.62, 9);
+      group.add(sconce);
+    });
+
+    let beacon = null;
+    if (d.key || d.isGate) {
+      beacon = new THREE.Mesh(
+        new THREE.OctahedronGeometry(10, 0),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.9 })
+      );
+      beacon.position.set(0, frameH + 34, 4);
+      group.add(beacon);
+    }
+
+    const label = makeDoorLabel(d.name.replace(/^Door\s*/, ""), d.color);
+    label.position.set(0, frameH + 48, 4);
+    group.add(label);
+
+    return { group, hinge, leaf: leafCore, beacon, glowStrip, crest };
+  }
+
+  /* ============================================================
+     ROOM WALL BUILDER WITH GAPS FOR DOORS & CORRIDORS
+     ============================================================ */
+  function buildRoomWalls() {
+    const WALL_H = 104;
+    const WALL_T = 16;
+
+    function addWallSegment(x, y, z, w, h, d, mat, trimMat) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      scene.add(mesh);
+
+      const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 4, 5, d + 5), trimMat);
+      cornice.position.set(x, h + 2, z);
+      scene.add(cornice);
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(w + 2, 8, d + 3), trimMat);
+      base.position.set(x, 4, z);
+      scene.add(base);
+    }
+
+    function buildSide(axis, fixedCoord, minCoord, maxCoord, gaps, room) {
+      const wallMat  = new THREE.MeshStandardMaterial({ color: room.wall, roughness: 0.82 });
+      const trimMat  = new THREE.MeshStandardMaterial({ color: room.trim, roughness: 0.55, metalness: 0.25 });
+
+      const sorted = [...gaps].sort((a, b) => a.center - b.center);
+      let cursor = minCoord;
+
+      for (const g of sorted) {
+        const gStart = g.center - g.width / 2;
+        const gEnd   = g.center + g.width / 2;
+        const segStart = Math.max(minCoord, cursor);
+        const segEnd   = Math.min(maxCoord, gStart);
+
+        if (segEnd - segStart > 2) {
+          const len = segEnd - segStart;
+          const mid = (segStart + segEnd) / 2;
+          if (axis === 'x') addWallSegment(mid, WALL_H / 2, fixedCoord, len, WALL_H, WALL_T, wallMat, trimMat);
+          else              addWallSegment(fixedCoord, WALL_H / 2, mid, WALL_T, WALL_H, len, wallMat, trimMat);
+        }
+        cursor = Math.max(cursor, gEnd);
+      }
+
+      if (maxCoord - cursor > 2) {
+        const len = maxCoord - cursor;
+        const mid = (cursor + maxCoord) / 2;
+        if (axis === 'x') addWallSegment(mid, WALL_H / 2, fixedCoord, len, WALL_H, WALL_T, wallMat, trimMat);
+        else              addWallSegment(fixedCoord, WALL_H / 2, mid, WALL_T, WALL_H, len, wallMat, trimMat);
+      }
+    }
+
+    const corridorGap = { center: 0, width: 140 };
+
+    ROOMS.forEach(room => {
+      const xMin = room.x - room.w / 2;
+      const xMax = room.x + room.w / 2;
+      const zMin = room.z - room.h / 2;
+      const zMax = room.z + room.h / 2;
+
+      const roomDoors = DOORS.filter(d =>
+        d.x >= xMin - 20 && d.x <= xMax + 20 &&
+        d.z >= zMin - 20 && d.z <= zMax + 20
+      );
+
+      const northGaps = [], southGaps = [], westGaps = [], eastGaps = [];
+
+      roomDoors.forEach(d => {
+        const gapW = (d.isGate || d.id === "3") ? 84 : 72;
+        if (Math.abs(d.z - zMin) < 28) northGaps.push({ center: d.x, width: gapW });
+        else if (Math.abs(d.z - zMax) < 28) southGaps.push({ center: d.x, width: gapW });
+        else if (Math.abs(d.x - xMin) < 28) westGaps.push({ center: d.z, width: gapW });
+        else if (Math.abs(d.x - xMax) < 28) eastGaps.push({ center: d.z, width: gapW });
+      });
+
+      if (room.name !== "FOYER")   westGaps.push(corridorGap);
+      if (room.name !== "SANCTUM") eastGaps.push(corridorGap);
+
+      buildSide('x', zMin, xMin, xMax, northGaps, room);
+      buildSide('x', zMax, xMin, xMax, southGaps, room);
+      buildSide('z', xMin, zMin, zMax, westGaps,  room);
+      buildSide('z', xMax, zMin, zMax, eastGaps,  room);
+    });
+  }
+
+  /* ============================================================
+     BRANCH WALKWAYS FROM MAIN CARPET TO EVERY DOOR
+     ============================================================ */
+  function buildBranchPath(d) {
+    const runnerMat = new THREE.MeshStandardMaterial({ color: 0x5e1a20, roughness: 0.88 });
+    const edgeMat   = new THREE.MeshStandardMaterial({ color: 0xc99c54, roughness: 0.55, metalness: 0.25 });
+    const pathW     = 34;
+    const pathH     = 1.1;
+
+    const room = ROOMS.find(r =>
+      d.x >= r.x - r.w / 2 - 20 && d.x <= r.x + r.w / 2 + 20 &&
+      d.z >= r.z - r.h / 2 - 20 && d.z <= r.z + r.h / 2 + 20
+    );
+    if (!room) return;
+
+    const cx = room.x;
+
+    function addRunner(x1, z1, x2, z2) {
+      const lenX = Math.abs(x2 - x1);
+      const lenZ = Math.abs(z2 - z1);
+      if (lenX > 4) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(lenX, pathH, pathW), runnerMat);
+        m.position.set((x1 + x2) / 2, 1.2, z1);
+        scene.add(m);
+        const e1 = new THREE.Mesh(new THREE.BoxGeometry(lenX, pathH + 0.6, 3), edgeMat);
+        e1.position.set((x1 + x2) / 2, 1.4, z1 - pathW / 2);
+        const e2 = e1.clone();
+        e2.position.z = z1 + pathW / 2;
+        scene.add(e1, e2);
+      }
+      if (lenZ > 4) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(pathW, pathH, lenZ), runnerMat);
+        m.position.set(x1, 1.2, (z1 + z2) / 2);
+        scene.add(m);
+        const e1 = new THREE.Mesh(new THREE.BoxGeometry(3, pathH + 0.6, lenZ), edgeMat);
+        e1.position.set(x1 - pathW / 2, 1.4, (z1 + z2) / 2);
+        const e2 = e1.clone();
+        e2.position.x = x1 + pathW / 2;
+        scene.add(e1, e2);
+      }
+    }
+
+    if (Math.abs(d.z) < 20) return;
+
+    if (Math.abs(d.rot) < 0.2 || Math.abs(Math.abs(d.rot) - Math.PI) < 0.2) {
+      addRunner(d.x, 0, d.x, d.z);
+    } else {
+      addRunner(cx, 0, cx, d.z);
+      addRunner(cx, d.z, d.x, d.z);
+    }
+  }
+
+  /* ============================================================
+     SCENE INITIALIZATION
+     ============================================================ */
+  function initThree() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x120e0b);
+    scene.fog = new THREE.FogExp2(0x120e0b, 0.00085);
+
+    camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 1, 3500);
+
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: "high-performance"
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.shadowMap.enabled = false;
+
+    /* ---- Lighting ---- */
+    scene.add(new THREE.HemisphereLight(0xffe8c8, 0x2a1f18, 0.88));
+    scene.add(new THREE.AmbientLight(0xfff1dc, 0.45));
+
+    const keyLight = new THREE.DirectionalLight(0xffe4b5, 0.85);
+    keyLight.position.set(450, 850, 450);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.35);
+    rimLight.position.set(-500, 500, -400);
+    scene.add(rimLight);
+
+    /* ---- Rooms floors, sigils, pillars ---- */
+    for (const r of ROOMS) {
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(r.w, 8, r.h),
+        new THREE.MeshStandardMaterial({ color: r.color, roughness: 0.76 })
+      );
+      floor.position.set(r.x, -4, r.z);
+      scene.add(floor);
+
+      const sigil = new THREE.Mesh(
+        new THREE.RingGeometry(48, 62, 32),
+        new THREE.MeshBasicMaterial({ color: r.trim, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+      );
+      sigil.rotation.x = -Math.PI / 2;
+      sigil.position.set(r.x, 0.35, r.z);
+      scene.add(sigil);
+
+      const pillarGeo = new THREE.CylinderGeometry(10, 12, 104, 12);
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0xd9cab6, roughness: 0.58 });
+      const capMat    = new THREE.MeshStandardMaterial({ color: r.trim, roughness: 0.45, metalness: 0.25 });
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sz]) => {
+        const px = r.x + sx * (r.w / 2 - 24);
+        const pz = r.z + sz * (r.h / 2 - 24);
+        const p = new THREE.Mesh(pillarGeo, pillarMat);
+        p.position.set(px, 52, pz);
+        scene.add(p);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(28, 7, 28), capMat);
+        cap.position.set(px, 106, pz);
+        scene.add(cap);
+      });
+
+      const chandelier = new THREE.PointLight(0xffd699, 0.9, 720);
+      chandelier.position.set(r.x, 92, r.z);
+      scene.add(chandelier);
+    }
+
+    buildRoomWalls();
+
+    /* ---- Main Red Carpet ---- */
+    const carpet = new THREE.Mesh(
+      new THREE.BoxGeometry(2320, 2.2, 74),
+      new THREE.MeshStandardMaterial({ color: 0x6b1d24, roughness: 0.88 })
+    );
+    carpet.position.set(-80, 1.1, 0);
+    scene.add(carpet);
+
+    [-37, 37].forEach(offset => {
+      const border = new THREE.Mesh(
+        new THREE.BoxGeometry(2320, 2.5, 4),
+        new THREE.MeshStandardMaterial({ color: 0xd4a554, roughness: 0.5, metalness: 0.35 })
+      );
+      border.position.set(-80, 1.3, offset);
+      scene.add(border);
+    });
+
+    /* ---- Build 22 Doors & Branch Paths ---- */
+    for (const d of DOORS) {
+      buildBranchPath(d);
+      const portal = buildDoorPortal(d);
+      scene.add(portal.group);
+      doorMeshes.set(d.id, portal);
+      doorOpenState.set(d.id, false);
+    }
+
+    /* ---- Player Articulated Robot ---- */
+    robotRig = createHumanoidRobot("blue");
+    robot = robotRig.root;
+    scene.add(robot);
+
+    /* ---- Patrolling Humanoid Robots & Quadruped Robot Dogs ---- */
+    const patrolConfigs = [
+      // Terracotta humanoid robot walking a loop around the Foyer
+      {
+        kind: "humanoid",
+        theme: "terracotta",
+        speed: 78,
+        waypoints: [
+          { x: -1150, z: -140 },
+          { x: -870,  z: -140 },
+          { x: -870,  z:  140 },
+          { x: -1150, z:  140 }
+        ]
+      },
+      // Emerald humanoid robot patrolling the Gallery floor
+      {
+        kind: "humanoid",
+        theme: "emerald",
+        speed: 85,
+        waypoints: [
+          { x: 140, z: -260 },
+          { x: 540, z: -260 },
+          { x: 540, z:  260 },
+          { x: 140, z:  260 }
+        ]
+      },
+      // Brick quadruped dog patrolling the Vault
+      {
+        kind: "dog",
+        theme: "dogBrick",
+        speed: 96,
+        waypoints: [
+          { x: -670, z: -290 },
+          { x: -210, z: -290 },
+          { x: -210, z:  290 },
+          { x: -670, z:  290 }
+        ]
+      },
+      // Mint quadruped dog patrolling the Gallery & Sanctum border
+      {
+        kind: "dog",
+        theme: "dogMint",
+        speed: 102,
+        waypoints: [
+          { x: 240, z: -140 },
+          { x: 460, z: -140 },
+          { x: 460, z:  140 },
+          { x: 240, z:  140 }
+        ]
+      },
+      // Brick quadruped dog guarding the Sanctum around Door 14
+      {
+        kind: "dog",
+        theme: "dogBrick",
+        speed: 88,
+        waypoints: [
+          { x: 820,  z: -130 },
+          { x: 1000, z: -130 },
+          { x: 1000, z:  130 },
+          { x: 820,  z:  130 }
+        ]
+      }
+    ];
+
+    patrolConfigs.forEach((cfg, idx) => {
+      const startPt = cfg.waypoints[0];
+      const nextPt  = cfg.waypoints[1];
+      const initYaw = Math.atan2(nextPt.x - startPt.x, nextPt.z - startPt.z);
+
+      if (cfg.kind === "humanoid") {
+        const rig = createHumanoidRobot(cfg.theme);
+        rig.root.position.set(startPt.x, getFloorHeightAt(startPt.x, startPt.z), startPt.z);
+        rig.root.rotation.y = initYaw;
+        scene.add(rig.root);
+        patrollingEntities.push({
+          kind: "humanoid",
+          rig,
+          waypoints: cfg.waypoints,
+          wpIndex: 1,
+          x: startPt.x,
+          z: startPt.z,
+          yaw: initYaw,
+          speed: cfg.speed,
+          phase: idx * 1.7
+        });
+      } else {
+        const rig = createRobotDog(cfg.theme);
+        rig.root.position.set(startPt.x, getFloorHeightAt(startPt.x, startPt.z), startPt.z);
+        rig.root.rotation.y = initYaw;
+        scene.add(rig.root);
+        patrollingEntities.push({
+          kind: "dog",
+          rig,
+          waypoints: cfg.waypoints,
+          wpIndex: 1,
+          x: startPt.x,
+          z: startPt.z,
+          yaw: initYaw,
+          speed: cfg.speed,
+          phase: idx * 2.1
+        });
+      }
+    });
+
+    /* ---- Hovering Palace Drones ---- */
+    const droneConfigs = [
+      { cx: -1020, cz: 0, rx: 140, rz: 140, baseY: 74, speed: 0.75, color: 0x38bdf8, phase: 0.0 },
+      { cx: -440,  cz: 0, rx: 220, rz: 280, baseY: 78, speed: 0.55, color: 0xfbbf24, phase: 1.8 },
+      { cx: 340,   cz: 0, rx: 210, rz: 260, baseY: 76, speed: 0.62, color: 0x34d399, phase: 3.4 },
+      { cx: 920,   cz: 0, rx: 110, rz: 130, baseY: 74, speed: 0.85, color: 0xf472b6, phase: 5.0 }
+    ];
+
+    droneConfigs.forEach(dc => {
+      const dObj = createPalaceDrone(dc.color);
+      dObj.root.position.set(dc.cx, dc.baseY, dc.cz);
+      scene.add(dObj.root);
+      palaceDrones.push({ ...dc, mesh: dObj });
+    });
+  }
+
+  /* ============================================================
+     WALKABILITY & JUMP MECHANIC
+     ============================================================ */
+  function isWalkable(x, z) {
+    if (x >= -1235 && x <= 1085 && Math.abs(z) <= 64) return true;
+
+    return ROOMS.some(r =>
+      x >= r.x - r.w / 2 + 14 && x <= r.x + r.w / 2 - 14 &&
+      z >= r.z - r.h / 2 + 14 && z <= r.z + r.h / 2 - 14
+    );
+  }
+
+  function triggerJump() {
+    if (!gameStarted) return;
+    SoundFX.unlock();
+    if (player.grounded) {
+      player.vy = 185;
+      player.grounded = false;
+      SoundFX.playJump();
+    }
+  }
+
+  /* ============================================================
+     ENTER DOOR
+     ============================================================ */
+  function enterDoor(d) {
+    if (!d || entering) return;
+
+    if (d.isGate && ownedKeys() < 3) {
+      showToast(`Door 14 needs all 3 Memory Keys (${ownedKeys()}/3)`);
+      return;
+    }
+
+    entering = true;
+    SoundFX.playDoorChime();
+
+    if (!visited.has(d.id)) {
+      visited.add(d.id);
+      updateHUD();
+    }
+
+    const url = BASE_URL + d.id + ".md";
+    fadeText.textContent = `Entering ${d.name}`;
+    fadeOverlay.classList.remove("hidden");
+    fadeOverlay.classList.add("flex");
+
+    let win = null;
+    try { win = window.open(url, "_blank"); } catch (err) { win = null; }
+    if (!win) showToast("Popup blocked — tap the “Enter Door” button");
+
+    setTimeout(() => {
+      fadeOverlay.classList.add("hidden");
+      fadeOverlay.classList.remove("flex");
+      entering = false;
+    }, 900);
+  }
+
+  /* ============================================================
+     DOOR DIRECTORY MODAL
+     ============================================================ */
+  function buildDoorModal() {
+    doorGrid.innerHTML = "";
+    DOORS.forEach(d => {
+      const isVisited = visited.has(d.id);
+      const card = document.createElement("div");
+      card.className = `rounded-2xl p-2.5 border transition flex flex-col justify-between gap-2 ${
+        isVisited ? "bg-amber-950/35 border-amber-500/40" : "bg-stone-900/80 border-stone-800"
+      }`;
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-palace text-[11px] font-bold text-amber-100 truncate">${d.id}.md</span>
+            <span class="text-[10px] shrink-0">${d.key ? "🔑" : d.isGate ? "👑" : isVisited ? "✅" : "🚪"}</span>
+          </div>
+          <div class="text-[11px] text-stone-300 mt-1 leading-tight">${d.name}</div>
+        </div>
+        <div class="flex gap-1.5">
+          <button data-tp="${d.id}" class="flex-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-[10px] font-bold py-1.5 transition">Go To</button>
+          <a href="${BASE_URL}${d.id}.md" target="_blank" rel="noopener noreferrer"
+             class="rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-[10px] font-bold px-2 py-1.5 transition">📖</a>
+        </div>
+      `;
+      doorGrid.appendChild(card);
+    });
+
+    doorGrid.querySelectorAll("button[data-tp]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = DOORS.find(d => d.id === btn.dataset.tp);
+        if (!target) return;
+
+        const nx = Math.sin(target.rot || 0);
+        const nz = Math.cos(target.rot || 0);
+        player.x = target.x + nx * 54;
+        player.z = target.z + nz * 54;
+        if (!isWalkable(player.x, player.z)) {
+          const room = ROOMS.find(r =>
+            target.x >= r.x - r.w / 2 && target.x <= r.x + r.w / 2 &&
+            target.z >= r.z - r.h / 2 && target.z <= r.z + r.h / 2
+          );
+          if (room) {
+            player.x = room.x;
+            player.z = room.z;
+          }
+        }
+        player.y = getFloorHeightAt(player.x, player.z);
+        player.vy = 0;
+        player.grounded = true;
+        orbit.yaw = Math.atan2(player.x - target.x, player.z - target.z) + Math.PI;
+        doorModal.classList.add("hidden");
+        doorModal.classList.remove("flex");
+        showToast(`Teleported to ${target.name}`);
+      });
+    });
+  }
+
+  /* ============================================================
+     RESET
+     ============================================================ */
+  function resetGame() {
+    player.x = -1020;
+    player.y = getFloorHeightAt(-1020, 0);
+    player.z = 0;
+    player.vy = 0;
+    player.grounded = true;
+    player.yaw = -Math.PI / 2;
+    player.walkPhase = 0;
+    orbit.yaw = -Math.PI / 2;
+    orbit.pitch = 0.36;
+    visited = new Set(["1"]);
+    keys = { copper: false, core: false, cipher: false };
+    enterCooldown.clear();
+    lastPromptKey = "";
+    winModal.classList.add("hidden");
+    winModal.classList.remove("flex");
+    doorPrompt.classList.add("hidden");
+    updateHUD();
+    showToast("Returned to the 3D Foyer");
+  }
+
+  /* ============================================================
+     HUMANOID WALK ANIMATION HELPER (Prevents leg floor clipping!)
+     ============================================================ */
+  function animateHumanoidPose(rig, phase, moving, grounded, timeSec) {
+    if (!grounded) {
+      // Mid-air jump pose
+      rig.legL.hip.rotation.x  = -0.45;
+      rig.legR.hip.rotation.x  =  0.28;
+      rig.legL.knee.rotation.x =  0.75;
+      rig.legR.knee.rotation.x =  0.45;
+      rig.armL.shoulder.rotation.x = -0.65;
+      rig.armR.shoulder.rotation.x = -0.65;
+      rig.body.position.y = 0;
+      return;
+    }
+
+    if (moving) {
+      const swing = Math.sin(phase);
+      rig.legL.hip.rotation.x  =  swing * 0.62;
+      rig.legR.hip.rotation.x  = -swing * 0.62;
+
+      // Positive knee rotation bends knee backward cleanly
+      rig.legL.knee.rotation.x = Math.max(0, -Math.sin(phase + 0.7)) * 0.65;
+      rig.legR.knee.rotation.x = Math.max(0,  Math.sin(phase + 0.7)) * 0.65;
+
+      // Arms swing opposite to legs
+      rig.armL.shoulder.rotation.x = -swing * 0.50;
+      rig.armR.shoulder.rotation.x =  swing * 0.50;
+      rig.armL.elbow.rotation.x    = -0.22 - Math.max(0,  swing) * 0.28;
+      rig.armR.elbow.rotation.x    = -0.22 - Math.max(0, -swing) * 0.28;
+
+      // Crucial anti-clipping hip lift:
+      // When legs swing forward/back by angle theta, vertical hip height drops by L*(1 - cos(theta)).
+      // Raising body.position.y by +3.2 * |sin(phase)| keeps the stance foot sole flush with y = 0!
+      rig.body.position.y = Math.abs(swing) * 3.2;
+      rig.headPivot.rotation.z = swing * 0.04;
+    } else {
+      rig.legL.hip.rotation.x *= 0.82;
+      rig.legR.hip.rotation.x *= 0.82;
+      rig.legL.knee.rotation.x *= 0.82;
+      rig.legR.knee.rotation.x *= 0.82;
+      rig.armL.shoulder.rotation.x *= 0.82;
+      rig.armR.shoulder.rotation.x *= 0.82;
+      rig.armL.elbow.rotation.x += (-0.18 - rig.armL.elbow.rotation.x) * 0.12;
+      rig.armR.elbow.rotation.x += (-0.18 - rig.armR.elbow.rotation.x) * 0.12;
+
+      // Subtle upward-only breathing bob (never negative, so feet never clip floor)
+      const idleLift = (Math.sin(timeSec * 2.4) + 1) * 0.35;
+      rig.body.position.y += (idleLift - rig.body.position.y) * 0.12;
+      rig.headPivot.rotation.z *= 0.9;
+    }
+  }
+
+  /* ============================================================
+     MAIN UPDATE LOOP
+     ============================================================ */
+  let lastTime = performance.now();
+
+  function updateGame(dt) {
+    let moving = false;
+    const nowMs = performance.now();
+    const nowSec = nowMs * 0.001;
+
+    if (gameStarted) {
+      if (input.turnLeft)  orbit.yaw += 2.1 * dt;
+      if (input.turnRight) orbit.yaw -= 2.1 * dt;
+
+      const forwardX = -Math.sin(orbit.yaw);
+      const forwardZ = -Math.cos(orbit.yaw);
+      const rightX   =  Math.cos(orbit.yaw);
+      const rightZ   = -Math.sin(orbit.yaw);
+
+      let moveX = 0, moveZ = 0;
+      if (input.up)    { moveX += forwardX; moveZ += forwardZ; }
+      if (input.down)  { moveX -= forwardX; moveZ -= forwardZ; }
+      if (input.right) { moveX += rightX;   moveZ += rightZ;   }
+      if (input.left)  { moveX -= rightX;   moveZ -= rightZ;   }
+
+      const len = Math.hypot(moveX, moveZ);
+      if (len > 0) {
+        moving = true;
+        const step = player.speed * dt;
+        moveX = (moveX / len) * step;
+        moveZ = (moveZ / len) * step;
+
+        const nx = player.x + moveX;
+        const nz = player.z + moveZ;
+        if (isWalkable(nx, player.z)) player.x = nx;
+        if (isWalkable(player.x, nz)) player.z = nz;
+
+        player.yaw = Math.atan2(moveX, moveZ);
+        player.walkPhase += dt * 10.2;
+
+        // Trigger procedural footstep sound each half-stride when grounded
+        if (player.grounded) {
+          const halfCycle = Math.floor(player.walkPhase / Math.PI);
+          if (halfCycle !== player.lastStepHalfCycle) {
+            player.lastStepHalfCycle = halfCycle;
+            SoundFX.playStep(getFloorHeightAt(player.x, player.z) > 0);
+          }
+        }
+      }
+    }
+
+    /* ---- Jump & Ground Height Physics ---- */
+    const floorY = getFloorHeightAt(player.x, player.z);
+    if (!player.grounded || player.y > floorY) {
+      player.vy -= 520 * dt;
+      player.y += player.vy * dt;
+      if (player.y <= floorY) {
+        player.y = floorY;
+        player.vy = 0;
+        if (!player.grounded) {
+          player.grounded = true;
+          SoundFX.playLand();
+        }
+      }
+    } else {
+      player.y = floorY;
+      player.grounded = true;
+    }
+
+    /* ---- Animate Player Articulated Robot ---- */
+    if (robot && robotRig) {
+      robot.position.set(player.x, player.y, player.z);
+      robot.rotation.y = player.yaw;
+      robot.visible = thirdPerson || !gameStarted;
+
+      // Shrink shadow disc slightly when jumping high
+      const heightAboveFloor = Math.max(0, player.y - floorY);
+      const shadowScale = Math.max(0.45, 1 - heightAboveFloor / 90);
+      robotRig.shadowDisc.scale.setScalar(shadowScale);
+      robotRig.shadowDisc.position.y = 0.25 - heightAboveFloor;
+
+      animateHumanoidPose(robotRig, player.walkPhase, moving, player.grounded, nowSec);
+    }
+
+    /* ---- Animate Patrolling Humanoid Robots & Quadruped Dogs ---- */
+    for (let i = 0; i < patrollingEntities.length; i++) {
+      const ent = patrollingEntities[i];
+      const target = ent.waypoints[ent.wpIndex];
+      const dx = target.x - ent.x;
+      const dz = target.z - ent.z;
+      const dist = Math.hypot(dx, dz);
+
+      if (dist < 10) {
+        ent.wpIndex = (ent.wpIndex + 1) % ent.waypoints.length;
+      } else {
+        const step = ent.speed * dt;
+        ent.x += (dx / dist) * step;
+        ent.z += (dz / dist) * step;
+
+        const targetYaw = Math.atan2(dx, dz);
+        let diff = targetYaw - ent.yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        ent.yaw += diff * Math.min(1, dt * 6);
+      }
+
+      const entFloorY = getFloorHeightAt(ent.x, ent.z);
+      ent.phase += dt * (ent.kind === "dog" ? 11.5 : 8.5);
+      ent.rig.root.position.set(ent.x, entFloorY, ent.z);
+      ent.rig.root.rotation.y = ent.yaw;
+
+      if (ent.kind === "humanoid") {
+        animateHumanoidPose(ent.rig, ent.phase, true, true, nowSec);
+      } else {
+        // Quadruped diagonal trot gait with upward-only bounce
+        const trot = Math.sin(ent.phase);
+        ent.rig.body.position.y = Math.abs(trot) * 1.6;
+        ent.rig.legs.forEach(leg => {
+          const diag = (leg.front ? 1 : -1) * (leg.side > 0 ? 1 : -1);
+          const swing = Math.sin(ent.phase + (diag > 0 ? 0 : Math.PI)) * 0.42;
+          leg.pivot.rotation.x = swing;
+          leg.knee.rotation.x  = Math.max(0, -swing) * 0.65;
+        });
+      }
+    }
+
+    /* ---- Animate Hovering Palace Drones ---- */
+    for (let i = 0; i < palaceDrones.length; i++) {
+      const dr = palaceDrones[i];
+      const angle = nowSec * dr.speed + dr.phase;
+      const nx = dr.cx + Math.cos(angle) * dr.rx;
+      const nz = dr.cz + Math.sin(angle * 2) * (dr.rz * 0.55); // Figure-8 patrol path
+      const ny = dr.baseY + Math.sin(nowSec * 2.5 + dr.phase) * 4.5;
+
+      // Face tangent direction of motion
+      const vx = -Math.sin(angle) * dr.rx * dr.speed;
+      const vz = Math.cos(angle * 2) * (dr.rz * 0.55) * (dr.speed * 2);
+      dr.mesh.root.position.set(nx, ny, nz);
+      dr.mesh.root.rotation.y = Math.atan2(vx, vz);
+      dr.mesh.root.rotation.x = 0.12; // Slight forward pitch
+
+      // Spin rotors & brass ring
+      dr.mesh.ring.rotation.z = nowSec * 1.8;
+      dr.mesh.rotors.forEach((rot, rIdx) => {
+        rot.rotation.y = nowSec * 28 * (rIdx % 2 === 0 ? 1 : -1);
+      });
+    }
+
+    /* ---- Camera ---- */
+    if (thirdPerson) {
+      const cx = player.x + Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * orbit.dist;
+      const cy = Math.max(30, player.y + Math.sin(orbit.pitch) * orbit.dist + 22);
+      const cz = player.z + Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * orbit.dist;
+      camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 8));
+      camera.lookAt(player.x, player.y + 34, player.z);
+    } else {
+      camera.position.set(player.x, player.y + 44, player.z);
+      camera.lookAt(
+        player.x - Math.sin(orbit.yaw) * 100,
+        player.y + 38,
+        player.z - Math.cos(orbit.yaw) * 100
+      );
+    }
+
+    /* ---- Door Proximity, Swing & Prompts ---- */
+    const time = nowMs * 0.004;
+    let closest = null;
+    let minDist = Infinity;
+
+    for (let i = 0; i < DOORS.length; i++) {
+      const d = DOORS[i];
+      const dist = Math.hypot(player.x - d.x, player.z - d.z);
+      const meshObj = doorMeshes.get(d.id);
+      const isNear = dist < 88;
+
+      if (isNear && dist < minDist) {
+        minDist = dist;
+        closest = d;
+      }
+
+      if (meshObj) {
+        const shouldOpen = dist < 54;
+        const wasOpen = doorOpenState.get(d.id);
+        if (shouldOpen && !wasOpen && gameStarted) {
+          SoundFX.playDoorChime();
+        }
+        doorOpenState.set(d.id, shouldOpen);
+
+        const targetRot = shouldOpen ? -1.18 : 0;
+        meshObj.hinge.rotation.y += (targetRot - meshObj.hinge.rotation.y) * Math.min(1, dt * 7);
+        meshObj.glowStrip.material.opacity = 0.38 + (dist < 70 ? 0.35 : 0) + Math.sin(time * 2 + d.x) * 0.08;
+
+        if (meshObj.crest) meshObj.crest.rotation.y = time * 0.6;
+
+        if (meshObj.beacon) {
+          meshObj.beacon.rotation.y = time;
+          meshObj.beacon.position.y = (d.isGate || d.id === "3" ? 82 : 70) + 34 + Math.sin(time * 1.5) * 6;
+          meshObj.beacon.visible = d.isGate ? ownedKeys() < 3 : !keys[d.key];
+        }
+      }
+    }
+
+    nearestDoor = closest;
+
+    /* ---- Auto-enter when stepping into open doorway ---- */
+    if (closest && gameStarted && !entering) {
+      const dist = Math.hypot(player.x - closest.x, player.z - closest.z);
+      if (dist < 34) {
+        const last = enterCooldown.get(closest.id) || 0;
+        if (Date.now() - last > 7000) {
+          enterCooldown.set(closest.id, Date.now());
+          enterDoor(closest);
+        }
+      }
+    }
+
+    /* ---- Diffed Prompt UI Update (Zero DOM thrashing) ---- */
+    const promptKey = (nearestDoor && gameStarted)
+      ? `${nearestDoor.id}_${ownedKeys()}_${!!(nearestDoor.key && keys[nearestDoor.key])}`
+      : "NONE";
+
+    if (promptKey !== lastPromptKey) {
+      lastPromptKey = promptKey;
+      if (nearestDoor && gameStarted) {
+        doorPrompt.classList.remove("hidden");
+        promptTitle.textContent = nearestDoor.name;
+        promptDesc.textContent  = nearestDoor.desc;
+        promptEnterLink.href    = BASE_URL + nearestDoor.id + ".md";
+        promptBadge.textContent = nearestDoor.isGate ? "ARCHWAY"
+          : nearestDoor.key ? "KEY DOOR"
+          : nearestDoor.wing ? "VAULT"
+          : "DOOR";
+
+        if (nearestDoor.key && !keys[nearestDoor.key]) {
+          promptActionBtn.classList.remove("hidden");
+          promptActionBtn.textContent = `🔑 ${nearestDoor.keyLabel}`;
+        } else if (nearestDoor.isGate) {
+          promptActionBtn.classList.remove("hidden");
+          const owned = ownedKeys();
+          promptActionBtn.textContent = owned === 3 ? "👑 Unlock Archway" : `Locked (${owned}/3)`;
+        } else {
+          promptActionBtn.classList.add("hidden");
+        }
+      } else {
+        doorPrompt.classList.add("hidden");
+      }
+    }
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    updateGame(dt);
+    renderer.render(scene, camera);
+  }
+
+  /* ============================================================
+     INPUT & UI EVENTS
+     ============================================================ */
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  window.addEventListener("keydown", e => {
+    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+
+    if (e.code === "KeyW" || e.code === "ArrowUp")    input.up = true;
+    if (e.code === "KeyS" || e.code === "ArrowDown")  input.down = true;
+    if (e.code === "KeyA" || e.code === "ArrowLeft")  input.left = true;
+    if (e.code === "KeyD" || e.code === "ArrowRight") input.right = true;
+    if (e.code === "KeyQ") input.turnLeft = true;
+    if (e.code === "KeyE") input.turnRight = true;
+    if (e.code === "Space") triggerJump();
+
+    if ((e.code === "KeyF" || e.code === "Enter") && nearestDoor && gameStarted) {
+      enterDoor(nearestDoor);
+    }
+  });
+
+  window.addEventListener("keyup", e => {
+    if (e.code === "KeyW" || e.code === "ArrowUp")    input.up = false;
+    if (e.code === "KeyS" || e.code === "ArrowDown")  input.down = false;
+    if (e.code === "KeyA" || e.code === "ArrowLeft")  input.left = false;
+    if (e.code === "KeyD" || e.code === "ArrowRight") input.right = false;
+    if (e.code === "KeyQ") input.turnLeft = false;
+    if (e.code === "KeyE") input.turnRight = false;
+  });
+
+  canvas.addEventListener("mousedown", e => {
+    orbit.dragging = true;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+  });
+  window.addEventListener("mouseup", () => { orbit.dragging = false; });
+  window.addEventListener("mousemove", e => {
+    if (!orbit.dragging) return;
+    orbit.yaw   -= (e.clientX - orbit.lastX) * 0.007;
+    orbit.pitch  = Math.max(0.16, Math.min(1.15, orbit.pitch + (e.clientY - orbit.lastY) * 0.005));
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+  });
+
+  canvas.addEventListener("touchstart", e => {
+    if (e.touches.length === 1) {
+      orbit.dragging = true;
+      orbit.lastX = e.touches[0].clientX;
+      orbit.lastY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+  window.addEventListener("touchend", () => { orbit.dragging = false; });
+  window.addEventListener("touchmove", e => {
+    if (!orbit.dragging || e.touches.length !== 1) return;
+    orbit.yaw   -= (e.touches[0].clientX - orbit.lastX) * 0.008;
+    orbit.pitch  = Math.max(0.16, Math.min(1.15, orbit.pitch + (e.touches[0].clientY - orbit.lastY) * 0.006));
+    orbit.lastX = e.touches[0].clientX;
+    orbit.lastY = e.touches[0].clientY;
+  }, { passive: true });
+
+  const bindTouch = (id, key) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("touchstart", e => { e.preventDefault(); SoundFX.unlock(); input[key] = true; }, { passive: false });
+    el.addEventListener("touchend",   e => { e.preventDefault(); input[key] = false; }, { passive: false });
+    el.addEventListener("mousedown", () => { SoundFX.unlock(); input[key] = true; });
+    el.addEventListener("mouseup",   () => { input[key] = false; });
+    el.addEventListener("mouseleave",() => { input[key] = false; });
+  };
+  bindTouch("touchLeft", "left");
+  bindTouch("touchRight", "right");
+  bindTouch("touchUp", "up");
+  bindTouch("touchDown", "down");
+
+  const touchJumpBtn = document.getElementById("touchJump");
+  if (touchJumpBtn) {
+    touchJumpBtn.addEventListener("touchstart", e => { e.preventDefault(); triggerJump(); }, { passive: false });
+    touchJumpBtn.addEventListener("mousedown", () => triggerJump());
+  }
+
+  startBtn.addEventListener("click", () => {
+    gameStarted = true;
+    SoundFX.unlock();
+    startOverlay.classList.add("hidden");
+    showToast("Walk to any door — Space to Jump, F to Enter!");
+  });
+
+  audioBtn.addEventListener("click", () => {
+    SoundFX.unlock();
+    const nextMute = !SoundFX.isMuted();
+    SoundFX.setMuted(nextMute);
+    audioBtn.textContent = nextMute ? "🔇 Muted" : "🔊 Audio";
+    audioBtn.classList.toggle("text-emerald-300", !nextMute);
+    audioBtn.classList.toggle("text-stone-400", nextMute);
+  });
+
+  camBtn.addEventListener("click", () => {
+    thirdPerson = !thirdPerson;
+    camBtn.textContent = thirdPerson ? "🎥 3rd-Person" : "👁️ 1st-Person";
+  });
+
+  mapBtn.addEventListener("click", () => {
+    buildDoorModal();
+    doorModal.classList.remove("hidden");
+    doorModal.classList.add("flex");
+  });
+
+  closeModalBtn.addEventListener("click", () => {
+    doorModal.classList.add("hidden");
+    doorModal.classList.remove("flex");
+  });
+
+  resetBtn.addEventListener("click", resetGame);
+  playAgainBtn.addEventListener("click", resetGame);
+
+  promptEnterLink.addEventListener("click", () => {
+    if (!nearestDoor) return;
+    if (nearestDoor.isGate && ownedKeys() < 3) {
+      showToast(`Door 14 needs all 3 Memory Keys (${ownedKeys()}/3)`);
+      return;
+    }
+    SoundFX.playDoorChime();
+    if (!visited.has(nearestDoor.id)) {
+      visited.add(nearestDoor.id);
+      updateHUD();
+    }
+    fadeText.textContent = `Entering ${nearestDoor.name}`;
+    fadeOverlay.classList.remove("hidden");
+    fadeOverlay.classList.add("flex");
+    setTimeout(() => {
+      fadeOverlay.classList.add("hidden");
+      fadeOverlay.classList.remove("flex");
+    }, 900);
+  });
+
+  promptActionBtn.addEventListener("click", () => {
+    if (!nearestDoor) return;
+
+    if (nearestDoor.key && !keys[nearestDoor.key]) {
+      keys[nearestDoor.key] = true;
+      SoundFX.playKeyCollect();
+      showToast(`✨ ${nearestDoor.keyLabel} collected!`);
+      updateHUD();
+    } else if (nearestDoor.isGate) {
+      const count = ownedKeys();
+      if (count === 3) {
+        SoundFX.playVictory();
+        winStats.textContent = `Doors Opened: ${visited.size}/${DOORS.length} • Memory Keys: 3/3`;
+        winModal.classList.remove("hidden");
+        winModal.classList.add("flex");
+        enterDoor(nearestDoor);
+      } else {
+        showToast(`Need ${3 - count} more key(s) to unlock Door 14!`);
+      }
+    }
+  });
+
+  window.addEventListener("load", () => {
+    initThree();
+    player.y = getFloorHeightAt(player.x, player.z);
+    updateHUD();
+    lastTime = performance.now();
+    animate();
+  });
+  </script>
+</body>
+</html>
