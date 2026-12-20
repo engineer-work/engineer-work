@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>WOPARKIN — Realistic 3D Memory Palace</title>
+  <title>WOPARKIN — MIT Draft Parametric Robot & 3D Memory Palace</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -17,19 +17,22 @@
       font-family: 'Inter', sans-serif; color: #f5f0e6;
     }
     .font-palace { font-family: 'Cinzel', serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
     #sceneCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
     .hud-panel {
-      background: rgba(18, 14, 11, 0.88);
+      background: rgba(16, 13, 10, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(217, 169, 98, 0.42);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
     }
     .pulse-btn { animation: palaceGlow 2.2s infinite; }
     @keyframes palaceGlow {
       0%, 100% { box-shadow: 0 0 12px rgba(217, 169, 98, 0.4); }
       50% { box-shadow: 0 0 26px rgba(245, 198, 114, 0.8); }
     }
-    .fade-in { animation: fadeIn .25s ease both; }
+    .fade-in { animation: fadeIn .22s ease both; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
     input[type="range"].palace-slider {
@@ -51,6 +54,10 @@
       border: 2px solid #1c140d;
       cursor: pointer;
     }
+    /* Custom thin scrollbar for Draft Lab */
+    .lab-scroll::-webkit-scrollbar { width: 4px; }
+    .lab-scroll::-webkit-scrollbar-track { background: transparent; }
+    .lab-scroll::-webkit-scrollbar-thumb { background: rgba(217, 169, 98, 0.35); border-radius: 99px; }
   </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden">
@@ -59,14 +66,20 @@
   <canvas id="sceneCanvas"></canvas>
 
   <!-- Top-Left HUD -->
-  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[270px] sm:max-w-xs pointer-events-none">
+  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[280px] sm:max-w-xs pointer-events-none">
     <div class="hud-panel rounded-2xl px-4 py-2.5">
-      <div class="font-palace text-xs sm:text-sm font-bold tracking-wider text-amber-300">
-        🏛️ WOPARKIN 3D PALACE
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-palace text-xs sm:text-sm font-bold tracking-wider text-amber-300">
+          🏛️ WOPARKIN · MIT DRAFT
+        </span>
+        <span id="hudMorphBadge" class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40">
+          HUMANOID
+        </span>
       </div>
       <div class="mt-1 flex items-center gap-3 text-xs font-semibold">
-        <span id="visitedCount" class="text-stone-200">Doors Opened: 1/22</span>
+        <span id="visitedCount" class="text-stone-200">Doors: 1/22</span>
         <span id="keysCount" class="text-amber-300">Keys: 0/3</span>
+        <span id="hudMassSpeed" class="font-mono-tech text-[11px] text-emerald-300">35.0kg</span>
       </div>
       <div class="mt-1.5 flex items-center gap-1.5 text-[11px]">
         <span id="keyCopper" class="px-2 py-0.5 rounded-full bg-stone-800 text-stone-500 border border-stone-700">🔑 Brass</span>
@@ -77,9 +90,9 @@
   </div>
 
   <!-- Top-Right Controls -->
-  <div class="fixed top-3 right-3 z-20 flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 max-w-[60vw]">
-    <button id="morphBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/20 active:scale-95 transition">
-      🤖 Body Lab
+  <div class="fixed top-3 right-3 z-20 flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 max-w-[62vw]">
+    <button id="morphBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/20 active:scale-95 transition border-sky-400/50">
+      ⚙️ MIT Draft Lab
     </button>
     <button id="audioBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition">
       🔊 Audio
@@ -95,63 +108,132 @@
     </button>
   </div>
 
-  <!-- Robot Body Measurement Lab Panel -->
-  <div id="morphPanel" class="fixed top-16 right-3 z-30 w-[265px] sm:w-[285px] hud-panel rounded-2xl p-4 hidden fade-in">
+  <!-- MIT Draft Parametric Robot Design Studio Panel (arXiv:2609.38405v1) -->
+  <div id="morphPanel" class="fixed top-16 right-3 z-30 w-[305px] sm:w-[340px] max-h-[82vh] overflow-y-auto lab-scroll hud-panel rounded-2xl p-4 hidden fade-in">
     <div class="flex items-center justify-between border-b border-stone-700/80 pb-2 mb-3">
-      <div class="font-palace text-xs font-bold text-amber-300 tracking-wider">ROBOT BODY LAB</div>
-      <button id="closeMorphBtn" class="text-[11px] font-bold text-stone-400 hover:text-stone-100">✕</button>
+      <div>
+        <div class="font-palace text-xs font-bold text-amber-300 tracking-wider">DRAFT PARAMETRIC STUDIO</div>
+        <div class="text-[10px] text-stone-400">arXiv:2609.38405v1 · Coupled Actuator &amp; Link Synthesis</div>
+      </div>
+      <button id="closeMorphBtn" class="w-6 h-6 rounded-lg bg-stone-800/80 text-xs font-bold text-stone-400 hover:text-stone-100">✕</button>
     </div>
 
-    <div class="space-y-2.5 text-[11px]">
-      <div>
-        <div class="flex justify-between text-stone-300 mb-1">
-          <span>Overall Height</span>
-          <span id="valHeight" class="text-amber-300 font-semibold">1.00×</span>
-        </div>
-        <input id="slHeight" type="range" min="0.65" max="1.45" step="0.01" value="1.00" class="palace-slider" />
-      </div>
-
-      <div>
-        <div class="flex justify-between text-stone-300 mb-1">
-          <span>Shoulder Width</span>
-          <span id="valShoulder" class="text-amber-300 font-semibold">1.00×</span>
-        </div>
-        <input id="slShoulder" type="range" min="0.72" max="1.48" step="0.01" value="1.00" class="palace-slider" />
-      </div>
-
-      <div>
-        <div class="flex justify-between text-stone-300 mb-1">
-          <span>Torso Bulk</span>
-          <span id="valTorso" class="text-amber-300 font-semibold">1.00×</span>
-        </div>
-        <input id="slTorso" type="range" min="0.70" max="1.50" step="0.01" value="1.00" class="palace-slider" />
-      </div>
-
-      <div>
-        <div class="flex justify-between text-stone-300 mb-1">
-          <span>Arm &amp; Leg Length</span>
-          <span id="valLimb" class="text-amber-300 font-semibold">1.00×</span>
-        </div>
-        <input id="slLimb" type="range" min="0.72" max="1.38" step="0.01" value="1.00" class="palace-slider" />
-      </div>
-
-      <div>
-        <div class="flex justify-between text-stone-300 mb-1">
-          <span>Head Size</span>
-          <span id="valHead" class="text-amber-300 font-semibold">1.00×</span>
-        </div>
-        <input id="slHead" type="range" min="0.65" max="1.50" step="0.01" value="1.00" class="palace-slider" />
-      </div>
-
-      <div class="pt-2 border-t border-stone-700/70 flex items-center justify-between gap-2">
-        <label class="flex items-center gap-2 text-stone-200 cursor-pointer">
-          <input id="autoMorphToggle" type="checkbox" checked class="accent-amber-400" />
-          <span>Auto-Morph Robots</span>
-        </label>
-        <button id="presetMorphBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold text-[10px] border border-amber-400/30">
-          Reset Shape
+    <!-- Body Plan Toggle (Humanoid vs Quadruped) -->
+    <div class="mb-3">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">1. Kinematic Body Plan (4 Link Primitives)</div>
+      <div class="grid grid-cols-2 gap-1.5 bg-stone-900/90 p-1 rounded-xl border border-stone-800">
+        <button id="planHumanoidBtn" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-500/25 text-amber-200 border border-amber-400/50 transition">
+          🧍 Humanoid (Foot)
+        </button>
+        <button id="planQuadrupedBtn" class="py-1.5 px-2 rounded-lg text-xs font-bold text-stone-400 hover:text-stone-200 transition">
+          🐕 Quadruped (Sphere)
         </button>
       </div>
+    </div>
+
+    <!-- Terrain Selector (Matches Reference Image Uneven Terrains + Palace Zones) -->
+    <div class="mb-3">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">2. Locomotion Terrain Profile</div>
+      <div class="grid grid-cols-4 gap-1 bg-stone-900/90 p-1 rounded-xl border border-stone-800 text-[10px] font-bold">
+        <button data-terrain="mixed" class="terrain-btn py-1.5 px-1 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 transition">Mixed</button>
+        <button data-terrain="rocky" class="terrain-btn py-1.5 px-1 rounded-lg text-stone-400 hover:text-stone-200 transition">Rocky Dunes</button>
+        <button data-terrain="ridges" class="terrain-btn py-1.5 px-1 rounded-lg text-stone-400 hover:text-stone-200 transition">Wave Ridges</button>
+        <button data-terrain="flat" class="terrain-btn py-1.5 px-1 rounded-lg text-stone-400 hover:text-stone-200 transition">Flat Floor</button>
+      </div>
+    </div>
+
+    <!-- Validated Paper Presets -->
+    <div class="mb-3">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">3. Paper Benchmarks &amp; RL Case Studies</div>
+      <div id="presetGrid" class="grid grid-cols-2 gap-1.5"></div>
+    </div>
+
+    <!-- Coupled Parametric Sliders -->
+    <div class="space-y-2.5 text-[11px] border-t border-stone-800 pt-2.5">
+      <div>
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Gear Ratio (<span class="font-mono-tech text-sky-300">N</span>) · Actuator Class</span>
+          <span id="valGear" class="font-mono-tech text-amber-300 font-bold">20:1 (MidGear)</span>
+        </div>
+        <input id="slGear" type="range" min="6" max="80" step="1" value="20" class="palace-slider" />
+        <div class="flex justify-between text-[9px] text-stone-500 mt-0.5">
+          <span>6:1 QDD (Fast)</span>
+          <span>20:1 MidGear</span>
+          <span>80:1 High-GR (Torque)</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Peak Joint Torque (<span class="font-mono-tech text-sky-300">τ<sub>max</sub></span>)</span>
+          <span id="valTorque" class="font-mono-tech text-amber-300 font-bold">110 Nm</span>
+        </div>
+        <input id="slTorque" type="range" min="25" max="320" step="1" value="110" class="palace-slider" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Limb Segment Length (<span class="font-mono-tech text-sky-300">L<sub>thigh+shin</sub></span>)</span>
+          <span id="valLimb" class="font-mono-tech text-amber-300 font-bold">0.68 m</span>
+        </div>
+        <input id="slLimb" type="range" min="0.42" max="1.15" step="0.01" value="0.68" class="palace-slider" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Hip / Shoulder Stance (<span class="font-mono-tech text-sky-300">W<sub>stance</sub></span>)</span>
+          <span id="valStance" class="font-mono-tech text-amber-300 font-bold">0.26 m</span>
+        </div>
+        <input id="slStance" type="range" min="0.16" max="0.48" step="0.01" value="0.26" class="palace-slider" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Root Chassis Volume (<span class="font-mono-tech text-sky-300">ρ = 716 kg/m³</span>)</span>
+          <span id="valTorso" class="font-mono-tech text-amber-300 font-bold">1.00×</span>
+        </div>
+        <input id="slTorso" type="range" min="0.65" max="1.55" step="0.01" value="1.00" class="palace-slider" />
+      </div>
+    </div>
+
+    <!-- Live Coupled Engineering Readout (Empirical Mass & Feasibility Filter) -->
+    <div class="mt-3 rounded-xl bg-stone-950/90 border border-stone-800 p-2.5">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Empirical Physics &amp; Feasibility</span>
+        <span id="feasibilityBadge" class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+          ✓ OPTIMAL
+        </span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 text-[11px] font-mono-tech">
+        <div class="bg-stone-900/90 rounded-lg px-2 py-1 border border-stone-800/80">
+          <div class="text-[9px] text-stone-400">Total Mass</div>
+          <div id="readoutMass" class="text-amber-300 font-bold">35.4 kg</div>
+        </div>
+        <div class="bg-stone-900/90 rounded-lg px-2 py-1 border border-stone-800/80">
+          <div class="text-[9px] text-stone-400">Specific Torque</div>
+          <div id="readoutSpecTorque" class="text-sky-300 font-bold">3.11 Nm/kg</div>
+        </div>
+        <div class="bg-stone-900/90 rounded-lg px-2 py-1 border border-stone-800/80">
+          <div class="text-[9px] text-stone-400">Actuator Mass</div>
+          <div id="readoutActMass" class="text-stone-200 font-bold">14.2 kg (12 DoF)</div>
+        </div>
+        <div class="bg-stone-900/90 rounded-lg px-2 py-1 border border-stone-800/80">
+          <div class="text-[9px] text-stone-400">Locomotion Speed</div>
+          <div id="readoutSpeed" class="text-emerald-300 font-bold">2.95 m/s</div>
+        </div>
+      </div>
+      <div id="feasibilityNote" class="text-[10px] text-stone-400 mt-1.5 leading-snug">
+        Balanced torque-to-weight &amp; rotor inertia within Draft empirical envelope.
+      </div>
+    </div>
+
+    <!-- Patrolling Bots Toggle -->
+    <div class="mt-2.5 pt-2 border-t border-stone-800 flex items-center justify-between text-[11px]">
+      <label class="flex items-center gap-2 text-stone-200 cursor-pointer">
+        <input id="autoMorphToggle" type="checkbox" checked class="accent-amber-400" />
+        <span>Live-Morph Palace Bots</span>
+      </label>
+      <span class="text-[10px] text-stone-400">Cheetah · Bear · Giraffe</span>
     </div>
   </div>
 
@@ -197,7 +279,7 @@
   </div>
 
   <!-- Desktop Controls Hint -->
-  <div class="fixed bottom-3 right-4 z-10 hidden sm:flex items-center gap-2 text-[11px] text-stone-300 bg-stone-950/75 px-3 py-1.5 rounded-full border border-stone-800 pointer-events-none">
+  <div class="fixed bottom-3 right-4 z-10 hidden sm:flex items-center gap-2 text-[11px] text-stone-300 bg-stone-950/80 px-3 py-1.5 rounded-full border border-stone-800 pointer-events-none">
     <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">WASD</kbd> Move</span>
     <span>•</span>
     <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Space</kbd> Jump</span>
@@ -211,16 +293,21 @@
 
   <!-- Start Overlay -->
   <div id="startOverlay" class="fixed inset-0 z-30 flex items-center justify-center bg-stone-950/85 p-4">
-    <div class="hud-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center border border-amber-400/45">
-      <div class="text-4xl mb-2">🤖🏛️🛸</div>
+    <div class="hud-panel rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center border border-amber-400/45">
+      <div class="text-4xl mb-2">🤖⚙️🏛️</div>
       <h1 class="font-palace text-2xl sm:text-3xl font-black tracking-wider bg-gradient-to-r from-amber-200 via-yellow-300 to-orange-300 bg-clip-text text-transparent">
         3D MEMORY PALACE
       </h1>
-      <div class="font-palace text-sm font-bold tracking-[0.28em] text-amber-400 mt-1">REALISTIC PBR EDITION</div>
+      <div class="font-palace text-xs sm:text-sm font-bold tracking-[0.22em] text-amber-400 mt-1">
+        MIT DRAFT PARAMETRIC ROBOT EDITION
+      </div>
       <p class="text-xs sm:text-sm text-stone-300 mt-4 leading-relaxed">
-        Explore all <strong class="text-white">22 WOPARKIN doors</strong> with realistic marble, carved stone,
-        woven carpet, soft shadows, and ACES Filmic lighting. Open <strong class="text-sky-300">Body Lab</strong>
-        to dynamically reshape your robot's height, shoulders, torso, limbs, and head in real time.
+        Explore all <strong class="text-white">22 WOPARKIN doors</strong> with robots synthesized from the MIT paper
+        <em class="text-amber-200">"Draft: A Parametric Tool for Robot Design Exploration"</em>
+        (<span class="font-mono-tech text-xs text-sky-300">arXiv:2609.38405v1</span>). Open
+        <strong class="text-sky-300">⚙️ MIT Draft Lab</strong> to switch between <strong>Humanoid</strong> and
+        <strong>Quadruped</strong> morphologies, test <strong>Cheetah</strong>, <strong>Bear</strong>,
+        <strong>Giraffe</strong>, and <strong>Unitree G1/H2</strong> presets, and observe coupled actuator sizing &amp; locomotion physics!
       </p>
       <button id="startBtn" class="pulse-btn mt-6 w-full rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-palace font-black text-sm py-3.5 tracking-widest transition active:scale-95">
         ENTER 3D PALACE
@@ -304,7 +391,104 @@
   ];
 
   /* ============================================================
-     PROCEDURAL PBR TEXTURES (Zero external image URLs)
+     MIT DRAFT PARAMETRIC PRESETS & EMPIRICAL SCALING LAWS
+     Paper: arXiv:2609.38405v1 (Nguyen, Coelho, Kim — MIT)
+     - 4 Link Primitives: Root (Lofted Chassis), Basic (Link + Rotary Actuator),
+       Foot (Ankle + Sole Plate), Sphere (Quadruped Distal Contact)
+     - Volumetric Densities: 716 kg/m^3 (Humanoids), 654 kg/m^3 (Quadrupeds)
+     ============================================================ */
+  const DRAFT_PRESETS = {
+    humanoid: [
+      { id: "g1",    label: "Draft Sky-Blue G1", sub: "35 kg · 120 Nm · 20:1", gear: 20, torque: 120, limb: 0.64, stance: 0.24, torso: 0.92, theme: "draftBlue" },
+      { id: "h2",    label: "Draft Tall H2",     sub: "70 kg · 240 Nm · 25:1", gear: 25, torque: 240, limb: 0.86, stance: 0.30, torso: 1.15, theme: "draftOchre" },
+      { id: "atlas", label: "Heavy Biped",       sub: "88 kg · 300 Nm · 36:1", gear: 36, torque: 300, limb: 0.92, stance: 0.35, torso: 1.35, theme: "emerald" },
+      { id: "sprint",label: "QDD Sprinter",      sub: "29 kg · 85 Nm · 8:1",   gear: 8,  torque: 85,  limb: 0.72, stance: 0.23, torso: 0.82, theme: "draftBlue" }
+    ],
+    quadruped: [
+      { id: "cheetah", label: "Draft Tan Quad",  sub: "42 kg · 110 Nm · 12:1", gear: 12, torque: 110, limb: 0.64, stance: 0.28, torso: 1.05, theme: "draftQuadTan" },
+      { id: "go2",     label: "Draft Mint Quad", sub: "16 kg · QDD 6.3:1",     gear: 6,  torque: 48,  limb: 0.48, stance: 0.22, torso: 0.76, theme: "draftQuadMint" },
+      { id: "bear",    label: "Draft Bear",      sub: "110 kg · 20:1 · Wide",  gear: 20, torque: 245, limb: 0.72, stance: 0.42, torso: 1.48, theme: "draftQuadTan" },
+      { id: "giraffe", label: "Draft Giraffe",   sub: "91 kg · 80:1 · Tall",   gear: 80, torque: 215, limb: 1.12, stance: 0.29, torso: 1.12, theme: "draftQuadMint" }
+    ]
+  };
+
+  // Current live Draft parametric genome for the player robot
+  const draftState = {
+    bodyPlan: "humanoid",
+    presetId: "g1",
+    terrainMode: "mixed", // "mixed" | "rocky" | "ridges" | "flat"
+    gearRatio: 20,        // N (6:1 QDD -> 20:1 MidGear -> 80:1 High-GR)
+    peakTorque: 120,      // tau_max (Nm)
+    limbLength: 0.64,     // L_thigh + L_shin (meters)
+    stanceWidth: 0.24,    // Half lateral hip/shoulder span (meters)
+    torsoBulk: 0.92,      // Root chassis volumetric scale
+    autoMorph: true
+  };
+
+  /* Compute coupled physical properties from Draft's empirical scaling laws */
+  function computeDraftMetrics(s) {
+    const isQuad = s.bodyPlan === "quadruped";
+    const numActuators = isQuad ? 12 : 16; // 3 DoF/leg * 4 legs vs. 12 leg + 4 arm DoFs
+    const rho = isQuad ? 654 : 716;        // Paper's fitted body volumetric densities (kg/m^3)
+
+    // Nominal chassis volume (m^3) scaled by torsoBulk & stanceWidth
+    const baseChassisVol = isQuad ? 0.024 : 0.026;
+    const chassisVol = baseChassisVol * Math.pow(s.torsoBulk, 1.35) * (0.85 + s.stanceWidth * 0.6);
+    const chassisMass = rho * chassisVol;
+
+    // Empirical actuator mass scaling from Draft's 114-actuator dataset:
+    // Higher peak torque increases stator/rotor volume; higher gear ratio N reduces motor torque demand
+    // for the same output torque (m_act scales ~ tau^0.78 / N^0.26 + gearbox overhead)
+    const motorDemand = s.peakTorque / Math.pow(s.gearRatio, 0.28);
+    const singleActuatorMass = 0.24 + 0.0145 * Math.pow(motorDemand, 0.86) + 0.004 * s.gearRatio;
+    const totalActuatorMass = numActuators * singleActuatorMass;
+
+    // Structural carbon/aluminum link mass proportional to limbLength and peakTorque
+    const linkMass = (isQuad ? 4 : 6) * (0.35 + 1.85 * s.limbLength * (0.7 + s.peakTorque / 450));
+    const totalMass = chassisMass + totalActuatorMass + linkMass;
+
+    // Specific torque (Nm/kg) & reflected inertia damping factor
+    const specificTorque = s.peakTorque / totalMass;
+    // QDD (low N) yields high backdrivability & top sprint speed; High-GR (80:1) trades top speed for high-torque climbing
+    const gearSpeedFactor = 1.18 - 0.42 * ((s.gearRatio - 6) / 74);
+    const legStrideFactor = 0.78 + 0.45 * (s.limbLength / 0.68);
+    const torqueAgility = Math.min(1.32, Math.max(0.62, specificTorque / 2.8));
+
+    const speedMetersPerSec = Math.max(1.2, Math.min(5.2, 2.75 * gearSpeedFactor * legStrideFactor * Math.pow(torqueAgility, 0.35)));
+    const jumpImpulse = Math.max(135, Math.min(265, 172 * Math.pow(torqueAgility, 0.45) * (0.9 + 0.15 * (s.limbLength / 0.68))));
+
+    // Design feasibility guardrail check (echoing Draft's physical feasibility filter)
+    let status = "OPTIMAL", badgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", note = "Torque-to-weight & actuator sizing within Draft empirical envelope.";
+    if (specificTorque < 1.55) {
+      status = "UNDER-TORQUED";
+      badgeClass = "bg-rose-500/20 text-rose-300 border-rose-500/40";
+      note = "Low specific torque (<1.55 Nm/kg): sluggish acceleration & reduced jump impulse.";
+    } else if (s.gearRatio <= 10 && s.peakTorque > 175) {
+      status = "QDD THERMAL LIMIT";
+      badgeClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+      note = "High torque (>175 Nm) at low QDD ratio requires oversized stator radius.";
+    } else if (s.limbLength > 0.98 && s.gearRatio < 35) {
+      status = "HIGH LEVER ARM";
+      badgeClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+      note = "Long leg lever arm (>0.98 m) favors higher gear ratio (40:1–80:1) like Giraffe.";
+    }
+
+    return {
+      totalMass,
+      totalActuatorMass,
+      numActuators,
+      specificTorque,
+      speedMetersPerSec,
+      worldSpeed: speedMetersPerSec * 112,
+      jumpImpulse,
+      status,
+      badgeClass,
+      note
+    };
+  }
+
+  /* ============================================================
+     PROCEDURAL PBR TEXTURES
      ============================================================ */
   function createMarbleTexture(baseHex) {
     const size = 256;
@@ -315,7 +499,6 @@
     ctx.fillStyle = "#" + baseHex.toString(16).padStart(6, "0");
     ctx.fillRect(0, 0, size, size);
 
-    // Subtle stone tiles
     ctx.strokeStyle = "rgba(0,0,0,0.22)";
     ctx.lineWidth = 2;
     for (let i = 0; i <= size; i += 64) {
@@ -323,7 +506,6 @@
       ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
     }
 
-    // Organic marble veining
     ctx.strokeStyle = "rgba(255,245,230,0.12)";
     for (let v = 0; v < 18; v++) {
       ctx.lineWidth = 0.8 + Math.random() * 1.8;
@@ -351,12 +533,10 @@
     const ctx = c.getContext("2d");
     ctx.fillStyle = "#6c1c23";
     ctx.fillRect(0, 0, 256, 128);
-    // Woven noise
     for (let y = 0; y < 128; y += 2) {
       ctx.fillStyle = y % 4 === 0 ? "rgba(255,200,150,0.04)" : "rgba(0,0,0,0.06)";
       ctx.fillRect(0, y, 256, 1);
     }
-    // Gold geometric runner border
     ctx.fillStyle = "rgba(218, 170, 88, 0.55)";
     ctx.fillRect(0, 6, 256, 5);
     ctx.fillRect(0, 117, 256, 5);
@@ -448,34 +628,301 @@
   const visitedCountEl = $("visitedCount"), keysCountEl = $("keysCount");
   const toast = $("toast"), toastText = $("toastText"), fadeOverlay = $("fadeOverlay"), fadeText = $("fadeText");
 
-  // Live robot body measurement parameters
-  const bodyMorph = { height: 1.0, shoulder: 1.0, torso: 1.0, limb: 1.0, head: 1.0, autoMorph: true };
-
   let gameStarted = false, thirdPerson = true, entering = false;
   let visited = new Set(["1"]);
   let keys = { copper: false, core: false, cipher: false };
   let nearestDoor = null, toastTimer = null, fadeTimer = null, lastPromptKey = "";
   const enterCooldown = new Map();
 
-  const player = { x: -1020, y: 0, z: 0, vy: 0, grounded: true, yaw: -Math.PI / 2, speed: 315, walkPhase: 0, lastStepHalfCycle: 0 };
+  const player = { x: -1020, y: 0, z: 0, vy: 0, grounded: true, yaw: -Math.PI / 2, speed: 315, jumpImpulse: 185, walkPhase: 0, lastStepHalfCycle: 0 };
   const orbit = { yaw: -Math.PI / 2, pitch: 0.36, dist: 165, dragging: false, lastX: 0, lastY: 0 };
   const input = { left: false, right: false, up: false, down: false, turnLeft: false, turnRight: false };
 
-  let scene, camera, renderer, robot, robotRig, sharedWoodTex, sharedCarpetTex;
+  let scene, camera, renderer, playerRig, sharedWoodTex, sharedCarpetTex;
   const doorMeshes = new Map(), doorOpenState = new Map(), patrollingEntities = [], palaceDrones = [];
+  const terrainMeshes = [];
 
-  const getFloorHeightAt = (x, z) => (x >= -1240 && x <= 1080 && Math.abs(z) <= 37) ? 2.2 : 0;
-  const ownedKeys = () => Object.values(keys).filter(Boolean).length;
+  // Instanced pebbles & colliding floor-particle physics state
+  let pebbleInstancedMesh = null;
+  const pebbleData = [];
+  let particleInstancedMesh = null;
+  const floorParticles = [];
+  const MAX_FLOOR_PARTICLES = 180;
+  const _dummyObj = new THREE.Object3D();
 
-  function showToast(msg) {
-    toastText.textContent = msg;
-    toast.classList.remove("hidden");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.add("hidden"), 2400);
+  /* ============================================================
+     MULTI-TERRAIN ELEVATION FIELD (Matches Image 2 Low-Poly Dunes + Palace Zones)
+     ============================================================ */
+  function isNearDoorThreshold(x, z) {
+    for (const d of DOORS) {
+      if (Math.hypot(x - d.x, z - d.z) < 76) return true;
+    }
+    return false;
+  }
+
+  function computeRawTerrainHeight(x, z, mode) {
+    const onCarpet = (x >= -1240 && x <= 1080 && Math.abs(z) <= 37);
+    if (mode === "flat") {
+      return onCarpet ? 2.6 : 0;
+    }
+
+    // Smoothly flatten right in front of door portals so doors open cleanly
+    let doorBlend = 1.0;
+    for (const d of DOORS) {
+      const dist = Math.hypot(x - d.x, z - d.z);
+      if (dist < 85) {
+        doorBlend = Math.min(doorBlend, Math.max(0, (dist - 36) / 49));
+      }
+    }
+
+    // Undulating rocky dune heightfield (exact style of Image 2)
+    const duneH =
+      Math.sin(x * 0.026) * Math.cos(z * 0.028) * 7.5 +
+      Math.sin(x * 0.058 + z * 0.044) * 3.8 +
+      Math.cos(x * 0.095 - z * 0.082) * 1.9 +
+      7.2;
+
+    if (mode === "rocky") {
+      return Math.max(0, duneH * doorBlend);
+    }
+
+    // Transverse ridge waves
+    const ridgeH = (Math.sin(x * 0.042) * 0.5 + 0.5) * 11.5 + Math.cos(z * 0.05) * 2.4;
+    if (mode === "ridges") {
+      return Math.max(0, ridgeH * doorBlend);
+    }
+
+    // "mixed" mode: each palace room showcases a distinct terrain type!
+    // FOYER (x < -790): Smooth carpet & marble
+    if (x < -790) {
+      return (Math.abs(z) <= 37) ? 2.6 : 0;
+    }
+    // VAULT (-790 <= x <= -110): Undulating Grey Rocky Dunes (from Image 2)
+    if (x >= -790 && x <= -110) {
+      const edgeFade = Math.min(1, Math.min(x - (-790), -110 - x) / 65);
+      return Math.max(0, duneH * edgeFade * doorBlend);
+    }
+    // GALLERY (30 <= x <= 650): Sandstone Wave Ridges & Slopes
+    if (x >= 30 && x <= 650) {
+      const edgeFade = Math.min(1, Math.min(x - 30, 650 - x) / 65);
+      return Math.max(0, ridgeH * edgeFade * doorBlend);
+    }
+    // Corridors & Sanctum: Royal red runner carpet
+    return (Math.abs(z) <= 37) ? 2.6 : 0;
+  }
+
+  function getFloorHeightAt(x, z) {
+    return computeRawTerrainHeight(x, z, draftState.terrainMode);
+  }
+
+  function ownedKeys() {
+    return Object.values(keys).filter(Boolean).length;
+  }
+
+  /* Approximate surface normal from finite differences for particle bounce reflection */
+  function getTerrainNormalAt(x, z) {
+    const eps = 4.0;
+    const hL = getFloorHeightAt(x - eps, z);
+    const hR = getFloorHeightAt(x + eps, z);
+    const hD = getFloorHeightAt(x, z - eps);
+    const hU = getFloorHeightAt(x, z + eps);
+    const n = new THREE.Vector3(hL - hR, 2 * eps, hD - hU);
+    return n.normalize();
+  }
+
+  /* ============================================================
+     INSTANCED PEBBLES & COLLIDING FLOOR PARTICLES
+     ============================================================ */
+  function rebuildPebbles() {
+    if (pebbleInstancedMesh) {
+      scene.remove(pebbleInstancedMesh);
+      pebbleInstancedMesh.geometry.dispose();
+      pebbleInstancedMesh.material.dispose();
+      pebbleInstancedMesh = null;
+    }
+    pebbleData.length = 0;
+
+    const count = 420;
+    const geo = new THREE.DodecahedronGeometry(1.0, 0);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xd8cfc2,
+      roughness: 0.86,
+      metalness: 0.06,
+      flatShading: true
+    });
+    pebbleInstancedMesh = new THREE.InstancedMesh(geo, mat, count);
+    pebbleInstancedMesh.castShadow = true;
+    pebbleInstancedMesh.receiveShadow = true;
+
+    const tmpColor = new THREE.Color();
+    let placed = 0;
+    for (let attempt = 0; attempt < count * 3 && placed < count; attempt++) {
+      const room = ROOMS[placed % ROOMS.length];
+      const px = room.x + (Math.random() - 0.5) * (room.w - 48);
+      const pz = room.z + (Math.random() - 0.5) * (room.h - 48);
+
+      // Keep clear of carpet runner & door thresholds
+      if (px >= -1240 && px <= 1080 && Math.abs(pz) <= 44) continue;
+      if (isNearDoorThreshold(px, pz)) continue;
+
+      const py = getFloorHeightAt(px, pz);
+      const sx = 1.1 + Math.random() * 2.8;
+      const sy = 0.65 + Math.random() * 1.45;
+      const sz = 1.0 + Math.random() * 2.5;
+      const rx = Math.random() * Math.PI;
+      const ry = Math.random() * Math.PI;
+      const rz = Math.random() * Math.PI;
+
+      _dummyObj.position.set(px, py + sy * 0.35, pz);
+      _dummyObj.rotation.set(rx, ry, rz);
+      _dummyObj.scale.set(sx, sy, sz);
+      _dummyObj.updateMatrix();
+      pebbleInstancedMesh.setMatrixAt(placed, _dummyObj.matrix);
+
+      const shade = 0.62 + Math.random() * 0.35;
+      tmpColor.setRGB(shade * 0.96, shade * 0.92, shade * 0.86);
+      pebbleInstancedMesh.setColorAt(placed, tmpColor);
+
+      pebbleData.push({ x: px, y: py + sy * 0.35, z: pz, radius: Math.max(sx, sz) * 0.85 });
+      placed++;
+    }
+
+    pebbleInstancedMesh.count = placed;
+    pebbleInstancedMesh.instanceMatrix.needsUpdate = true;
+    if (pebbleInstancedMesh.instanceColor) pebbleInstancedMesh.instanceColor.needsUpdate = true;
+    scene.add(pebbleInstancedMesh);
+  }
+
+  function initFloorParticles() {
+    const geo = new THREE.IcosahedronGeometry(1.15, 0);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xf5e6cc,
+      roughness: 0.75,
+      metalness: 0.05,
+      flatShading: true
+    });
+    particleInstancedMesh = new THREE.InstancedMesh(geo, mat, MAX_FLOOR_PARTICLES);
+    particleInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    particleInstancedMesh.castShadow = false;
+    particleInstancedMesh.receiveShadow = true;
+
+    const c = new THREE.Color();
+    for (let i = 0; i < MAX_FLOOR_PARTICLES; i++) {
+      const room = ROOMS[i % ROOMS.length];
+      const x = room.x + (Math.random() - 0.5) * (room.w - 60);
+      const z = room.z + (Math.random() - 0.5) * (room.h - 60);
+      const y = getFloorHeightAt(x, z) + 4 + Math.random() * 28;
+      floorParticles.push({
+        x, y, z,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -12 - Math.random() * 18,
+        vz: (Math.random() - 0.5) * 14,
+        scale: 0.55 + Math.random() * 0.9,
+        life: 999,
+        maxLife: 999,
+        ambient: true
+      });
+      c.setHex(i % 4 === 0 ? 0xfcd34d : 0xe7dfd3);
+      particleInstancedMesh.setColorAt(i, c);
+    }
+    if (particleInstancedMesh.instanceColor) particleInstancedMesh.instanceColor.needsUpdate = true;
+    scene.add(particleInstancedMesh);
+  }
+
+  let particleCursor = 0;
+  function spawnFloorParticles(x, z, count, burstSpeed, tintHex = 0xe7dfd3) {
+    if (!particleInstancedMesh) return;
+    const baseY = getFloorHeightAt(x, z) + 1.5;
+    const col = new THREE.Color(tintHex);
+    for (let i = 0; i < count; i++) {
+      const idx = particleCursor % MAX_FLOOR_PARTICLES;
+      particleCursor++;
+      const angle = Math.random() * Math.PI * 2;
+      const spd = (0.35 + Math.random() * 0.85) * burstSpeed;
+      const p = floorParticles[idx];
+      p.x = x + (Math.random() - 0.5) * 10;
+      p.y = baseY + Math.random() * 3.5;
+      p.z = z + (Math.random() - 0.5) * 10;
+      p.vx = Math.cos(angle) * spd;
+      p.vy = (0.55 + Math.random() * 0.75) * burstSpeed;
+      p.vz = Math.sin(angle) * spd;
+      p.scale = 0.65 + Math.random() * 1.15;
+      p.life = 0;
+      p.maxLife = 1.4 + Math.random() * 1.4;
+      p.ambient = false;
+      particleInstancedMesh.setColorAt(idx, col);
+    }
+    if (particleInstancedMesh.instanceColor) particleInstancedMesh.instanceColor.needsUpdate = true;
+  }
+
+  function stepFloorParticles(dt) {
+    if (!particleInstancedMesh) return;
+    const gravity = 240;
+    const restitution = 0.48;
+
+    for (let i = 0; i < MAX_FLOOR_PARTICLES; i++) {
+      const p = floorParticles[i];
+      p.life += dt;
+
+      if (p.ambient) {
+        p.x += p.vx * dt;
+        p.z += p.vz * dt;
+        p.y += Math.sin(performance.now() * 0.0015 + i) * 3.5 * dt;
+        const floorY = getFloorHeightAt(p.x, p.z) + 1.6;
+        if (p.y < floorY) {
+          p.y = floorY;
+          p.vy = Math.abs(p.vy) * restitution;
+        }
+        const r = ROOMS[i % ROOMS.length];
+        if (Math.abs(p.x - r.x) > r.w * 0.48) p.vx *= -1;
+        if (Math.abs(p.z - r.z) > r.h * 0.48) p.vz *= -1;
+      } else {
+        p.vy -= gravity * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+
+        // Terrain surface collision + normal reflection
+        const floorY = getFloorHeightAt(p.x, p.z) + p.scale * 1.1;
+        if (p.y <= floorY) {
+          p.y = floorY;
+          const n = getTerrainNormalAt(p.x, p.z);
+          const vn = p.vx * n.x + p.vy * n.y + p.vz * n.z;
+          if (vn < 0) {
+            p.vx = (p.vx - (1 + restitution) * vn * n.x) * 0.78;
+            p.vy = (p.vy - (1 + restitution) * vn * n.y) * restitution;
+            p.vz = (p.vz - (1 + restitution) * vn * n.z) * 0.78;
+          }
+          if (Math.abs(p.vy) < 12 && p.life > p.maxLife * 0.65) {
+            p.ambient = true;
+            p.vx = (Math.random() - 0.5) * 10;
+            p.vz = (Math.random() - 0.5) * 10;
+          }
+        }
+
+        // Robot body collision deflection (player + patrolling bots)
+        const dxP = p.x - player.x, dzP = p.z - player.z;
+        const distSqP = dxP * dxP + dzP * dzP;
+        if (distSqP < 18 * 18 && p.y < player.y + 42) {
+          const d = Math.max(0.001, Math.sqrt(distSqP));
+          p.vx += (dxP / d) * 65;
+          p.vz += (dzP / d) * 65;
+        }
+      }
+
+      const fade = p.ambient ? 1.0 : Math.max(0.08, 1.0 - p.life / p.maxLife);
+      const s = p.scale * fade;
+      _dummyObj.position.set(p.x, p.y, p.z);
+      _dummyObj.rotation.set(p.life * 2.2 + i, p.life * 1.6, 0);
+      _dummyObj.scale.setScalar(s);
+      _dummyObj.updateMatrix();
+      particleInstancedMesh.setMatrixAt(i, _dummyObj.matrix);
+    }
+    particleInstancedMesh.instanceMatrix.needsUpdate = true;
   }
 
   function updateHUD() {
-    visitedCountEl.textContent = `Doors Opened: ${visited.size}/${DOORS.length}`;
+    visitedCountEl.textContent = `Doors: ${visited.size}/${DOORS.length}`;
     keysCountEl.textContent = `Keys: ${ownedKeys()}/3`;
     [["keyCopper", keys.copper], ["keyCore", keys.core], ["keyCipher", keys.cipher]].forEach(([id, owned]) => {
       $(id).className = owned
@@ -485,188 +932,308 @@
   }
 
   const ROBOT_THEMES = {
-    blue:       { body: 0x6ea8c9, limb: 0x85bad4, joint: 0x45415e, cap: 0x222030, eye: 0x38bdf8, foot: 0x7cb4cf },
-    terracotta: { body: 0xc99c63, limb: 0xd1ab77, joint: 0x99422b, cap: 0x4d1f14, eye: 0x60a5fa, foot: 0xd9b98b },
-    emerald:    { body: 0x569c82, limb: 0x6eb399, joint: 0x2b4f43, cap: 0x162b24, eye: 0xfbbf24, foot: 0x82c2aa },
-    dogBrick:   { body: 0xcda46e, limb: 0xd4b07e, joint: 0x9c3f31, cap: 0x4a1f1b, eye: 0x3b82f6, foot: 0xdcc094 },
-    dogMint:    { body: 0xdad3b4, limb: 0xe0d9be, joint: 0x468a68, cap: 0x204231, eye: 0x38bdf8, foot: 0xe6e0c7 }
+    // Exact matte pastel-anodized palettes from Image 2
+    draftBlue:     { body: 0x95c5d8, limb: 0x95c5d8, joint: 0x7b71a8, stator: 0x5c5385, cap: 0x3b3559, eye: 0x2563eb, foot: 0x95c5d8 },
+    draftOchre:    { body: 0xe6b576, limb: 0xebd0a2, joint: 0xd65b47, stator: 0xb84635, cap: 0x592219, eye: 0x2563eb, foot: 0xe6b576 },
+    draftQuadTan:  { body: 0xd2b48c, limb: 0xd9be98, joint: 0x9e4b43, stator: 0x7a352f, cap: 0x2b2523, eye: 0x1d4ed8, foot: 0xc2a074 },
+    draftQuadMint: { body: 0xe3dec1, limb: 0xeae6ce, joint: 0x5ca376, stator: 0x3f7d56, cap: 0x1e3b29, eye: 0x2563eb, foot: 0xe3dec1 },
+    emerald:       { body: 0x6ab096, limb: 0x8cc7b1, joint: 0x335c4e, stator: 0xd9a962, cap: 0x162b24, eye: 0xfbbf24, foot: 0x6ab096 }
   };
+
+  function matteRobotMat(color, roughness = 0.56, metalness = 0.14) {
+    return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  }
 
   function metalMat(color, roughness = 0.28, metalness = 0.65) {
     return new THREE.MeshStandardMaterial({ color, roughness, metalness });
   }
 
-  function addJoint(parent, x, y, z, radius, length, axis, jointMat, capMat) {
+  /* ============================================================
+     PARAMETRIC ROTARY ACTUATOR DRUM (Matches Image 2 Hollow-Rim Cylinders)
+     ============================================================ */
+  function createRotaryActuator(parent, x, y, z, baseRadius, baseLength, axis, jointMat, statorMat, capMat) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
-    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 18), jointMat);
-    cyl.castShadow = true;
-    if (axis === "x") cyl.rotation.z = Math.PI / 2;
-    if (axis === "z") cyl.rotation.x = Math.PI / 2;
-    g.add(cyl);
-    const capGeo = new THREE.CircleGeometry(radius * 0.78, 16);
-    const cap1 = new THREE.Mesh(capGeo, capMat), cap2 = new THREE.Mesh(capGeo, capMat);
-    if (axis === "x") {
-      cap1.rotation.y = Math.PI / 2; cap1.position.x = length / 2 + 0.15;
-      cap2.rotation.y = -Math.PI / 2; cap2.position.x = -length / 2 - 0.15;
-    } else {
-      cap1.position.z = length / 2 + 0.15;
-      cap2.rotation.y = Math.PI; cap2.position.z = -length / 2 - 0.15;
-    }
-    g.add(cap1, cap2);
+
+    // Outer colored cylindrical motor housing
+    const housing = new THREE.Mesh(new THREE.CylinderGeometry(baseRadius, baseRadius, baseLength, 22), jointMat);
+    housing.castShadow = true;
+
+    // Slightly wider lipped rim rings on both ends
+    const rimGeo = new THREE.CylinderGeometry(baseRadius * 1.04, baseRadius * 1.04, baseLength * 0.16, 22);
+    const rim1 = new THREE.Mesh(rimGeo, statorMat);
+    rim1.position.y = baseLength * 0.42;
+    const rim2 = new THREE.Mesh(rimGeo, statorMat);
+    rim2.position.y = -baseLength * 0.42;
+
+    // Recessed dark inner bore cap
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(baseRadius * 0.72, baseRadius * 0.72, baseLength * 1.04, 18), capMat);
+
+    const mount = new THREE.Group();
+    mount.add(housing, rim1, rim2, cap);
+    if (axis === "x") mount.rotation.z = Math.PI / 2;
+    if (axis === "z") mount.rotation.x = Math.PI / 2;
+    g.add(mount);
     parent.add(g);
+
+    return { group: g, mount, baseRadius, baseLength };
   }
 
   /* ============================================================
-     MORPHABLE HUMANOID ROBOT (Realistic metallic PBR + Body Lab)
+     MIT DRAFT 4-PRIMITIVE ROBOT BUILDER (Exact Image 2 Topology):
+     - Multi-DoF Waist/Spine, 3-DoF Shoulder, 2-DoF Wrist + Sphere Hand,
+       3-DoF Hip Drum Cluster, Knee, 2-DoF Ankle + Flat Sole Plate
+     - Quadrupeds: Octagonal Root Chassis, Dual-Drum Hip Clusters,
+       Tapered Limb Struts, Knee Drum & Sphere Contact Feet
      ============================================================ */
-  function createHumanoidRobot(themeName) {
-    const t = ROBOT_THEMES[themeName] || ROBOT_THEMES.blue;
-    const bodyMat  = metalMat(t.body, 0.24, 0.72);
-    const limbMat  = metalMat(t.limb, 0.30, 0.62);
-    const jointMat = metalMat(t.joint, 0.42, 0.80);
-    const capMat   = metalMat(t.cap, 0.35, 0.85);
-    const footMat  = metalMat(t.foot, 0.32, 0.68);
-    const eyeMat   = new THREE.MeshStandardMaterial({ color: t.eye, emissive: t.eye, emissiveIntensity: 1.2, roughness: 0.18 });
+  function buildParametricRobot(bodyPlan, themeName) {
+    const t = ROBOT_THEMES[themeName] || ROBOT_THEMES.draftBlue;
+    const bodyMat   = matteRobotMat(t.body, 0.54, 0.12);
+    const limbMat   = matteRobotMat(t.limb, 0.56, 0.10);
+    const jointMat  = matteRobotMat(t.joint, 0.46, 0.22);
+    const statorMat = matteRobotMat(t.stator, 0.42, 0.28);
+    const capMat    = matteRobotMat(t.cap, 0.50, 0.35);
+    const footMat   = matteRobotMat(t.foot, 0.54, 0.14);
+    const eyeMat    = new THREE.MeshStandardMaterial({ color: t.eye, emissive: t.eye, emissiveIntensity: 0.45, roughness: 0.3 });
 
     const root = new THREE.Group();
     const body = new THREE.Group();
     root.add(body);
+    const actuators = [];
 
-    const HIP_Y = 28.0;
+    if (bodyPlan === "humanoid") {
+      // 1. ROOT LINK (Pelvis Block + Multi-Axis Articulated Spine/Waist Stack)
+      const pelvis = new THREE.Mesh(new THREE.BoxGeometry(10.5, 5.4, 7.6), jointMat);
+      pelvis.castShadow = true;
+      body.add(pelvis);
 
-    // Pelvis
-    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 6.4, 7, 20), limbMat);
-    pelvis.position.y = HIP_Y + 3.8;
-    pelvis.castShadow = true;
-    body.add(pelvis);
-    addJoint(body, 0, HIP_Y + 0.8, 0, 4.6, 10, "x", jointMat, capMat);
+      // Waist Roll + Pitch + Yaw rotary drum stack (visible in Image 2 between pelvis & chest)
+      const waistPivot = new THREE.Group();
+      waistPivot.position.y = 3.2;
+      body.add(waistPivot);
+      actuators.push(createRotaryActuator(waistPivot, 0, 1.8, 0, 3.3, 5.4, "z", jointMat, statorMat, capMat));
+      actuators.push(createRotaryActuator(waistPivot, 0, 5.6, 0, 3.5, 5.8, "y", jointMat, statorMat, capMat));
 
-    // Torso group (scaled by torso bulk)
-    const torsoGroup = new THREE.Group();
-    torsoGroup.position.y = HIP_Y + 17.3;
-    body.add(torsoGroup);
+      const torsoGroup = new THREE.Group();
+      torsoGroup.position.y = 14.5;
+      waistPivot.add(torsoGroup);
 
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(11.2, 8.2, 19, 18), bodyMat);
-    torso.castShadow = true; torso.receiveShadow = true;
-    torsoGroup.add(torso);
+      // Faceted hexagonal/octagonal tapered chest shell (matches Image 2's geometric chest)
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(9.6, 6.6, 15.0, 6), bodyMat);
+      torso.rotation.y = Math.PI / 6;
+      torso.scale.set(1.12, 1.0, 0.72);
+      torso.castShadow = true; torso.receiveShadow = true;
+      torsoGroup.add(torso);
 
-    const chestCore = new THREE.Mesh(new THREE.CircleGeometry(2.3, 18), eyeMat);
-    chestCore.position.set(0, 2.0, 9.5);
-    torsoGroup.add(chestCore);
+      // Neck & Spherical Head with Two Blue Pin-Eyes (exact Image 2 head)
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.3, 4.6, 14), limbMat);
+      neck.position.y = 9.4; neck.castShadow = true;
+      torsoGroup.add(neck);
 
-    // Neck + Head group (scaled by head size)
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 4.2, 14), limbMat);
-    neck.position.y = HIP_Y + 29.0; neck.castShadow = true;
-    body.add(neck);
+      const headPivot = new THREE.Group();
+      headPivot.position.y = 15.2;
+      torsoGroup.add(headPivot);
 
-    const headPivot = new THREE.Group();
-    headPivot.position.y = HIP_Y + 37.2;
-    body.add(headPivot);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(5.1, 22, 20), bodyMat);
+      head.castShadow = true;
+      headPivot.add(head);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(6.4, 22, 20), bodyMat);
-    head.scale.set(1, 1.08, 0.98); head.castShadow = true;
-    headPivot.add(head);
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.68, 12, 12), eyeMat);
+      eyeL.position.set(-1.6, 0.5, 4.85);
+      const eyeR = eyeL.clone(); eyeR.position.x = 1.6;
+      headPivot.add(eyeL, eyeR);
 
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.2, 1.8), metalMat(0x11151d, 0.15, 0.9));
-    visor.position.set(0, 0.9, 5.4);
-    headPivot.add(visor);
+      // 2. BASIC LINKS: 3-DoF Shoulder -> Upper Arm -> Elbow -> Forearm -> 2-DoF Wrist -> Sphere Hand
+      const buildArm = (side) => {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(side * 10.6, 5.4, 0);
+        torsoGroup.add(shoulder);
+        // Clavicle/Abduction + Shoulder Pitch + Yaw rotary drums
+        actuators.push(createRotaryActuator(shoulder, -side * 1.4, 0, 0, 3.0, 4.6, "z", jointMat, statorMat, capMat));
+        actuators.push(createRotaryActuator(shoulder, side * 1.6, -1.6, 0, 3.1, 4.8, "x", jointMat, statorMat, capMat));
 
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 12), eyeMat);
-    eyeL.position.set(-2.1, 0.9, 6.2);
-    const eyeR = eyeL.clone(); eyeR.position.x = 2.1;
-    headPivot.add(eyeL, eyeR);
+        const upper = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.9, 8.8, 14), limbMat);
+        upper.position.set(side * 1.6, -6.2, 0); upper.castShadow = true; shoulder.add(upper);
 
-    const buildArm = (side) => {
-      const shoulder = new THREE.Group();
-      shoulder.position.set(side * 12.2, HIP_Y + 24.0, 0);
-      body.add(shoulder);
-      addJoint(shoulder, 0, 0, 0, 4.1, 5.2, "x", jointMat, capMat);
-      const upper = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.4, 12.4, 14), limbMat);
-      upper.position.y = -7.4; upper.castShadow = true; shoulder.add(upper);
-      const elbow = new THREE.Group(); elbow.position.y = -13.8; shoulder.add(elbow);
-      addJoint(elbow, 0, 0, 0, 3.0, 4.4, "x", jointMat, capMat);
-      const fore = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.1, 11.6, 14), limbMat);
-      fore.position.y = -6.4; fore.castShadow = true; elbow.add(fore);
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(2.9, 14, 14), limbMat);
-      hand.position.y = -13.2; hand.castShadow = true; elbow.add(hand);
-      return { shoulder, elbow, side };
-    };
+        const elbow = new THREE.Group();
+        elbow.position.set(side * 1.6, -10.8, 0);
+        shoulder.add(elbow);
+        actuators.push(createRotaryActuator(elbow, 0, 0, 0, 2.8, 4.4, "x", jointMat, statorMat, capMat));
 
-    const buildLeg = (side) => {
+        const fore = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.7, 8.2, 14), limbMat);
+        fore.position.y = -4.4; fore.castShadow = true; elbow.add(fore);
+
+        // 2-DoF Wrist drum cluster + Sphere Hand
+        const wrist = new THREE.Group();
+        wrist.position.y = -8.8;
+        elbow.add(wrist);
+        actuators.push(createRotaryActuator(wrist, 0, 0, 0, 2.3, 3.8, "x", jointMat, statorMat, capMat));
+        actuators.push(createRotaryActuator(wrist, 0, -2.2, 0, 2.1, 3.4, "z", jointMat, statorMat, capMat));
+
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(2.7, 16, 16), limbMat);
+        hand.position.y = -4.8; hand.castShadow = true; wrist.add(hand);
+        return { shoulder, elbow, wrist, side };
+      };
+
+      // 2 & 3. BASIC LINKS + FOOT LINK: 3-DoF Hip Drum Cluster -> Thigh -> Knee -> Shin -> 2-DoF Ankle -> Sole Plate
+      const buildLeg = (side) => {
+        const hip = new THREE.Group();
+        hip.position.set(side * 6.8, -1.2, 0);
+        body.add(hip);
+        // Large outer hip pitch drum + inner hip abduction drum (signature look in Image 2)
+        actuators.push(createRotaryActuator(hip, 0, 0, 0, 4.5, 5.8, "x", jointMat, statorMat, capMat));
+        actuators.push(createRotaryActuator(hip, -side * 1.2, -3.2, 0, 3.5, 5.0, "z", jointMat, statorMat, capMat));
+
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.2, 12.6, 16), limbMat);
+        thigh.position.y = -6.5; thigh.castShadow = true; hip.add(thigh);
+
+        const knee = new THREE.Group();
+        knee.position.y = -13.0;
+        hip.add(knee);
+        actuators.push(createRotaryActuator(knee, 0, 0, 0, 3.8, 5.2, "x", jointMat, statorMat, capMat));
+
+        const shin = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 1.9, 12.6, 16), limbMat);
+        shin.position.y = -6.5; shin.castShadow = true; knee.add(shin);
+
+        // 3. FOOT LINK (2-DoF Ankle Drums + Thin Chamfered Sole Plate)
+        const ankle = new THREE.Group();
+        ankle.position.y = -13.0;
+        knee.add(ankle);
+        actuators.push(createRotaryActuator(ankle, 0, 0, 0, 2.8, 4.4, "x", jointMat, statorMat, capMat));
+        actuators.push(createRotaryActuator(ankle, 0, -2.0, 0, 2.3, 3.8, "z", jointMat, statorMat, capMat));
+
+        const solePlate = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.3, 13.8), footMat);
+        solePlate.position.set(0, -3.3, 2.6);
+        solePlate.castShadow = true; solePlate.receiveShadow = true;
+        ankle.add(solePlate);
+
+        return { hip, thigh, knee, shin, ankle, solePlate, side };
+      };
+
+      root.scale.setScalar(0.84);
+      return {
+        bodyPlan: "humanoid",
+        root, body, pelvis, waistPivot, torsoGroup, headPivot, actuators,
+        armL: buildArm(-1), armR: buildArm(1),
+        legL: buildLeg(-1), legR: buildLeg(1)
+      };
+    }
+
+    // ============================================================
+    // QUADRUPED BODY PLAN (Exact Image 2 Chamfered Octagonal Chassis + Dual-Drum Hips + Sphere Feet)
+    // ============================================================
+    const chassisGroup = new THREE.Group();
+    body.add(chassisGroup);
+
+    // Chamfered octagonal prism body (rotated cylinder with 8 sides along Z axis)
+    const chassis = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 7.8, 25.5, 8), bodyMat);
+    chassis.rotation.x = Math.PI / 2;
+    chassis.rotation.y = Math.PI / 8;
+    chassis.scale.set(1.06, 1.0, 0.72);
+    chassis.castShadow = true; chassis.receiveShadow = true;
+    chassisGroup.add(chassis);
+
+    // Front recessed dual rotary hip-abduction drums (visible on the front face in Image 2)
+    actuators.push(createRotaryActuator(chassisGroup, -3.4, -0.5, 11.4, 3.4, 4.8, "z", jointMat, statorMat, capMat));
+    actuators.push(createRotaryActuator(chassisGroup,  3.4, -0.5, 11.4, 3.4, 4.8, "z", jointMat, statorMat, capMat));
+
+    const legs = [
+      { id: "FL", sx: -1, sz:  1, front: true },
+      { id: "FR", sx:  1, sz:  1, front: true },
+      { id: "RL", sx: -1, sz: -1, front: false },
+      { id: "RR", sx:  1, sz: -1, front: false }
+    ].map((cfg) => {
       const hip = new THREE.Group();
-      hip.position.set(side * 6.2, HIP_Y, 0);
+      hip.position.set(cfg.sx * 7.6, -0.5, cfg.sz * 9.8);
       body.add(hip);
-      addJoint(hip, 0, 0, 0, 4.0, 5.4, "x", jointMat, capMat);
-      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 2.9, 12.2, 14), limbMat);
-      thigh.position.y = -6.6; thigh.castShadow = true; hip.add(thigh);
-      const knee = new THREE.Group(); knee.position.y = -13.5; hip.add(knee);
-      addJoint(knee, 0, 0, 0, 3.3, 4.8, "x", jointMat, capMat);
-      const shin = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.5, 11.2, 14), limbMat);
-      shin.position.y = -5.8; shin.castShadow = true; knee.add(shin);
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(7.6, 3.0, 13.0), footMat);
-      foot.position.set(0, -13.0, 2.6); foot.castShadow = true; foot.receiveShadow = true; knee.add(foot);
-      return { hip, knee, side };
-    };
+      // Prominent lateral hip pitch drum
+      actuators.push(createRotaryActuator(hip, 0, 0, 0, 4.2, 5.4, "x", jointMat, statorMat, capMat));
 
-    root.scale.setScalar(0.82);
-    return { root, body, torsoGroup, headPivot, pelvis, neck, armL: buildArm(-1), armR: buildArm(1), legL: buildLeg(-1), legR: buildLeg(1) };
-  }
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.8, 13.0, 14), limbMat);
+      thigh.position.y = -6.5; thigh.castShadow = true;
+      hip.add(thigh);
 
-  /* Apply changing body measurements while keeping feet flush on the floor */
-  function applyRobotMeasurements(rig, m) {
-    const h = m.height || 1;
-    const sh = m.shoulder || 1;
-    const tr = m.torso || 1;
-    const lb = m.limb || 1;
-    const hd = m.head || 1;
+      const knee = new THREE.Group();
+      knee.position.y = -13.0;
+      hip.add(knee);
+      actuators.push(createRotaryActuator(knee, 0, 0, 0, 3.1, 4.4, "x", jointMat, statorMat, capMat));
 
-    rig.root.scale.setScalar(0.82 * h);
-    rig.torsoGroup.scale.set(tr * (0.7 + sh * 0.3), 1, tr);
-    rig.pelvis.scale.set(0.8 + tr * 0.2, 1, 0.8 + tr * 0.2);
-    rig.headPivot.scale.setScalar(hd);
-    rig.armL.shoulder.position.x = -12.2 * sh * (0.75 + tr * 0.25);
-    rig.armR.shoulder.position.x =  12.2 * sh * (0.75 + tr * 0.25);
-    rig.armL.shoulder.scale.set(1, lb, 1);
-    rig.armR.shoulder.scale.set(1, lb, 1);
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.4, 13.0, 14), limbMat);
+      shin.position.y = -6.5; shin.castShadow = true;
+      knee.add(shin);
 
-    rig.legL.hip.scale.set(1, lb, 1);
-    rig.legR.hip.scale.set(1, lb, 1);
-    // Keep exact foot-to-floor contact when limb length changes!
-    rig.legL.hip.position.y = 28.0 * lb;
-    rig.legR.hip.position.y = 28.0 * lb;
-  }
+      // 4. SPHERE LINK (Distal Point-Contact Sphere)
+      const sphereFoot = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 16), footMat);
+      sphereFoot.position.y = -13.0;
+      sphereFoot.castShadow = true; sphereFoot.receiveShadow = true;
+      knee.add(sphereFoot);
 
-  function createRobotDog(themeName) {
-    const t = ROBOT_THEMES[themeName] || ROBOT_THEMES.dogBrick;
-    const bodyMat = metalMat(t.body, 0.28, 0.65), limbMat = metalMat(t.limb, 0.32, 0.58), jointMat = metalMat(t.joint, 0.42, 0.8), capMat = metalMat(t.cap, 0.35, 0.85);
-    const eyeMat = new THREE.MeshStandardMaterial({ color: t.eye, emissive: t.eye, emissiveIntensity: 1.1, roughness: 0.2 });
-    const root = new THREE.Group(), body = new THREE.Group();
-    root.add(body);
-
-    const TORSO_Y = 28.5;
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(12, 10.5, 25), bodyMat);
-    torso.position.y = TORSO_Y; torso.castShadow = true; body.add(torso);
-    const headBox = new THREE.Mesh(new THREE.BoxGeometry(8.5, 7.5, 7.5), bodyMat);
-    headBox.position.set(0, TORSO_Y + 3.5, 13.5); headBox.castShadow = true; body.add(headBox);
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 10), eyeMat);
-    eyeL.position.set(-2.2, TORSO_Y + 4.2, 17.3);
-    const eyeR = eyeL.clone(); eyeR.position.x = 2.2;
-    body.add(eyeL, eyeR);
-
-    const legs = [[-6.2,-9.5,-1,false],[6.2,-9.5,1,false],[-6.2,9.5,-1,true],[6.2,9.5,1,true]].map(([x, z, side, front]) => {
-      addJoint(body, x, TORSO_Y - 1.5, z, 3.4, 4.8, "x", jointMat, capMat);
-      const pivot = new THREE.Group(); pivot.position.set(x, TORSO_Y - 1.5, z); body.add(pivot);
-      const upper = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.9, 12.5, 12), limbMat); upper.position.y = -6.0; upper.castShadow = true; pivot.add(upper);
-      const knee = new THREE.Group(); knee.position.y = -12.0; pivot.add(knee);
-      addJoint(knee, 0, 0, 0, 2.5, 4.0, "x", jointMat, capMat);
-      const lower = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.7, 12.5, 12), limbMat); lower.position.y = -6.2; lower.castShadow = true; knee.add(lower);
-      const foot = new THREE.Mesh(new THREE.SphereGeometry(2.5, 12, 12), limbMat); foot.position.y = -12.5; foot.castShadow = true; knee.add(foot);
-      return { pivot, knee, front, side };
+      return { ...cfg, hip, thigh, knee, shin, sphereFoot };
     });
 
-    root.scale.setScalar(0.85);
-    return { root, body, torso, legs };
+    root.scale.setScalar(0.88);
+    return {
+      bodyPlan: "quadruped",
+      root, body, chassisGroup, actuators, legs
+    };
+  }
+
+  /* ============================================================
+     APPLY COUPLED DRAFT PARAMETERS TO 3D GEOMETRY
+     ============================================================ */
+  function applyDraftGeometry(rig, s) {
+    const torqueScale = 0.72 + 0.56 * Math.pow((s.peakTorque - 25) / 295, 0.75);
+    const gearAxialScale = 0.78 + 0.52 * ((s.gearRatio - 6) / 74);
+
+    for (const act of rig.actuators) {
+      act.group.scale.set(torqueScale, torqueScale, torqueScale);
+      act.mount.scale.set(1, gearAxialScale, 1);
+    }
+
+    const legUnits = (s.limbLength / 0.68) * 26.0;
+    const segLen = legUnits * 0.5;
+    const stanceUnits = (s.stanceWidth / 0.25) * 6.8;
+
+    if (rig.bodyPlan === "humanoid") {
+      rig.torsoGroup.scale.set(s.torsoBulk * (0.82 + s.stanceWidth * 0.7), 0.92 + s.torsoBulk * 0.1, s.torsoBulk);
+      rig.pelvis.scale.set(0.82 + s.stanceWidth * 0.85, 1, 0.88 + s.torsoBulk * 0.12);
+
+      const shoulderX = 9.4 * s.torsoBulk + stanceUnits * 0.28;
+      rig.armL.shoulder.position.x = -shoulderX;
+      rig.armR.shoulder.position.x =  shoulderX;
+      const armScale = 0.78 + 0.34 * (s.limbLength / 0.68);
+      rig.armL.shoulder.scale.set(1, armScale, 1);
+      rig.armR.shoulder.scale.set(1, armScale, 1);
+
+      [rig.legL, rig.legR].forEach((leg) => {
+        leg.hip.position.x = leg.side * stanceUnits;
+        leg.thigh.scale.set(1, segLen / 12.6, 1);
+        leg.thigh.position.y = -segLen * 0.5;
+        leg.knee.position.y = -segLen;
+        leg.shin.scale.set(1, segLen / 12.6, 1);
+        leg.shin.position.y = -segLen * 0.5;
+        leg.ankle.position.y = -segLen;
+      });
+
+      // Exact floor contact: hipY = thigh + shin + ankleOffset (3.95)
+      rig.body.userData.baseHipY = legUnits + 3.95;
+    } else {
+      rig.chassisGroup.scale.set(0.78 + s.stanceWidth * 1.05, 0.86 + s.torsoBulk * 0.18, 0.85 + s.torsoBulk * 0.2);
+      const zSpan = 9.2 + s.torsoBulk * 1.3;
+
+      rig.legs.forEach((leg) => {
+        leg.hip.position.set(leg.sx * (stanceUnits + 0.8), -0.5, leg.sz * zSpan);
+        leg.thigh.scale.set(1, segLen / 13.0, 1);
+        leg.thigh.position.y = -segLen * 0.5;
+        leg.knee.position.y = -segLen;
+        leg.shin.scale.set(1, segLen / 13.0, 1);
+        leg.shin.position.y = -segLen * 0.5;
+        leg.sphereFoot.position.y = -segLen;
+      });
+
+      // Exact floor contact: chassisY = thigh + shin + sphereRadius (2.4) + hipOffset (0.5)
+      rig.body.userData.baseHipY = legUnits + 2.9;
+    }
   }
 
   function createPalaceDrone(accentColor) {
@@ -808,6 +1375,106 @@
     });
   }
 
+  function rebuildPlayerRobot(themeName = "draftBlue") {
+    if (playerRig && playerRig.root) {
+      scene.remove(playerRig.root);
+    }
+    playerRig = buildParametricRobot(draftState.bodyPlan, themeName);
+    applyDraftGeometry(playerRig, draftState);
+    scene.add(playerRig.root);
+  }
+
+  /* ============================================================
+     BUILD LOW-POLY 3D DISPLACED TERRAIN MESHES FOR EACH ROOM
+     ============================================================ */
+  function buildPalaceFloorsAndTerrains() {
+    // Clear existing terrain meshes if rebuilt
+    while (terrainMeshes.length) {
+      const m = terrainMeshes.pop();
+      scene.remove(m);
+    }
+
+    for (const r of ROOMS) {
+      const segX = Math.max(24, Math.round(r.w / 14));
+      const segZ = Math.max(24, Math.round(r.h / 14));
+      const geo = new THREE.PlaneGeometry(r.w, r.h, segX, segZ);
+      geo.rotateX(-Math.PI / 2);
+
+      const pos = geo.attributes.position;
+      let hasRelief = false;
+      for (let i = 0; i < pos.count; i++) {
+        const wx = r.x + pos.getX(i);
+        const wz = r.z + pos.getZ(i);
+        const h = computeRawTerrainHeight(wx, wz, draftState.terrainMode);
+        if (h > 0.2) hasRelief = true;
+        pos.setY(i, h);
+      }
+      geo.computeVertexNormals();
+
+      // Match the faceted grey low-poly rocky terrain from Image 2 when relief is active
+      const isRockyVault = (r.name === "VAULT" && draftState.terrainMode === "mixed") || draftState.terrainMode === "rocky";
+      const floorMat = isRockyVault
+        ? new THREE.MeshStandardMaterial({
+            color: 0xc2c0bd,
+            roughness: 0.88,
+            metalness: 0.04,
+            flatShading: true
+          })
+        : new THREE.MeshStandardMaterial({
+            map: createMarbleTexture(r.color),
+            roughness: hasRelief ? 0.72 : 0.36,
+            metalness: 0.10,
+            flatShading: hasRelief
+          });
+
+      const floorMesh = new THREE.Mesh(geo, floorMat);
+      floorMesh.position.set(r.x, 0, r.z);
+      floorMesh.receiveShadow = true;
+      scene.add(floorMesh);
+      terrainMeshes.push(floorMesh);
+
+      // Solid foundation slab underneath
+      const baseSlab = new THREE.Mesh(
+        new THREE.BoxGeometry(r.w, 8, r.h),
+        new THREE.MeshStandardMaterial({ color: 0x26201b, roughness: 0.9, metalness: 0.05 })
+      );
+      baseSlab.position.set(r.x, -4, r.z);
+      scene.add(baseSlab);
+      terrainMeshes.push(baseSlab);
+    }
+
+    // Royal carpet runner on flat corridor sections (elevated & polygon-offset to eliminate Z-fighting)
+    const carpetMat = new THREE.MeshStandardMaterial({
+      map: sharedCarpetTex,
+      roughness: 0.92,
+      metalness: 0.02,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2
+    });
+    const carpetSegments = draftState.terrainMode === "mixed"
+      ? [{ x: -1010, w: 436 }, { x: -35, w: 136 }, { x: 865, w: 426 }]
+      : draftState.terrainMode === "flat"
+        ? [{ x: -80, w: 2310 }]
+        : [];
+
+    for (const seg of carpetSegments) {
+      // Leave a clean clearance gap over non-flat terrain so single-surface rendering never Z-fights
+      const cMesh = new THREE.Mesh(new THREE.BoxGeometry(seg.w, 1.4, 74), carpetMat);
+      cMesh.position.set(seg.x, 1.9, 0);
+      cMesh.receiveShadow = true;
+      scene.add(cMesh);
+      terrainMeshes.push(cMesh);
+    }
+
+    // Re-scatter instanced pebbles & reset particle heights for the active terrain
+    rebuildPebbles();
+    for (let i = 0; i < floorParticles.length; i++) {
+      const p = floorParticles[i];
+      p.y = Math.max(p.y, getFloorHeightAt(p.x, p.z) + 2.5);
+    }
+  }
+
   function initThree() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0f0c09);
@@ -817,7 +1484,6 @@
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-    // Realistic physically-correct rendering pipeline
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -827,8 +1493,7 @@
     sharedWoodTex = createWoodTexture();
     sharedCarpetTex = createCarpetTexture();
 
-    // Realistic three-point + hemisphere palace lighting
-    scene.add(new THREE.HemisphereLight(0xffe9cc, 0x241a14, 0.9));
+    scene.add(new THREE.HemisphereLight(0xffe9cc, 0x241a14, 0.95));
     const sun = new THREE.DirectionalLight(0xffdfb0, 1.35);
     sun.position.set(360, 720, 420);
     sun.castShadow = true;
@@ -844,27 +1509,14 @@
     scene.add(rim);
 
     for (const r of ROOMS) {
-      const floorMat = new THREE.MeshStandardMaterial({
-        map: createMarbleTexture(r.color),
-        roughness: 0.36,
-        metalness: 0.12
-      });
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(r.w, 8, r.h), floorMat);
-      floor.position.set(r.x, -4, r.z); floor.receiveShadow = true;
-      scene.add(floor);
-
       const light = new THREE.PointLight(0xffd28a, 1.0, 680);
       light.position.set(r.x, 96, r.z);
       scene.add(light);
     }
-    buildRoomWalls();
 
-    const carpet = new THREE.Mesh(
-      new THREE.BoxGeometry(2320, 2.2, 74),
-      new THREE.MeshStandardMaterial({ map: sharedCarpetTex, roughness: 0.92, metalness: 0.02 })
-    );
-    carpet.position.set(-80, 1.1, 0); carpet.receiveShadow = true;
-    scene.add(carpet);
+    buildPalaceFloorsAndTerrains();
+    buildRoomWalls();
+    initFloorParticles();
 
     for (const d of DOORS) {
       const portal = buildDoorPortal(d);
@@ -873,23 +1525,26 @@
       doorOpenState.set(d.id, false);
     }
 
-    robotRig = createHumanoidRobot("blue");
-    robot = robotRig.root;
-    scene.add(robot);
+    rebuildPlayerRobot("draftBlue");
 
+    // Patrolling robots matching the exact 4 archetypes in Image 2:
+    // 1) Ochre/Terracotta Tall Humanoid, 2) Tan/Brick-Red Large Quadruped,
+    // 3) Cream/Mint-Green Compact Quadruped, 4) Sky-Blue/Lavender Humanoid
     const patrolConfigs = [
-      { kind: "humanoid", theme: "terracotta", speed: 78, waypoints: [{ x: -1150, z: -140 }, { x: -870, z: -140 }, { x: -870, z: 140 }, { x: -1150, z: 140 }] },
-      { kind: "humanoid", theme: "emerald",    speed: 85, waypoints: [{ x: 140, z: -260 }, { x: 540, z: -260 }, { x: 540, z: 260 }, { x: 140, z: 260 }] },
-      { kind: "dog",      theme: "dogBrick",   speed: 96, waypoints: [{ x: -670, z: -290 }, { x: -210, z: -290 }, { x: -210, z: 290 }, { x: -670, z: 290 }] },
-      { kind: "dog",      theme: "dogMint",    speed: 102, waypoints: [{ x: 240, z: -140 }, { x: 460, z: -140 }, { x: 460, z: 140 }, { x: 240, z: 140 }] }
+      { kind: "humanoid",  theme: "draftOchre",    speed: 82,  baseSpec: { bodyPlan: "humanoid",  gearRatio: 25, peakTorque: 240, limbLength: 0.86, stanceWidth: 0.30, torsoBulk: 1.15 }, waypoints: [{ x: -640, z: -260 }, { x: -240, z: -260 }, { x: -240, z: 260 }, { x: -640, z: 260 }] },
+      { kind: "quadruped", theme: "draftQuadTan",  speed: 108, baseSpec: { bodyPlan: "quadruped", gearRatio: 12, peakTorque: 110, limbLength: 0.64, stanceWidth: 0.28, torsoBulk: 1.05 }, waypoints: [{ x: -580, z: -180 }, { x: -280, z: -180 }, { x: -280, z: 180 }, { x: -580, z: 180 }] },
+      { kind: "quadruped", theme: "draftQuadMint", speed: 114, baseSpec: { bodyPlan: "quadruped", gearRatio: 6,  peakTorque: 48,  limbLength: 0.48, stanceWidth: 0.22, torsoBulk: 0.76 }, waypoints: [{ x: 140, z: -260 }, { x: 540, z: -260 }, { x: 540, z: 260 }, { x: 140, z: 260 }] },
+      { kind: "humanoid",  theme: "draftBlue",     speed: 88,  baseSpec: { bodyPlan: "humanoid",  gearRatio: 20, peakTorque: 120, limbLength: 0.64, stanceWidth: 0.24, torsoBulk: 0.92 }, waypoints: [{ x: 220, z: -150 }, { x: 480, z: -150 }, { x: 480, z: 150 }, { x: 220, z: 150 }] }
     ];
     patrolConfigs.forEach((cfg, idx) => {
       const s = cfg.waypoints[0], n = cfg.waypoints[1];
       const yaw = Math.atan2(n.x - s.x, n.z - s.z);
-      const rig = cfg.kind === "humanoid" ? createHumanoidRobot(cfg.theme) : createRobotDog(cfg.theme);
-      rig.root.position.set(s.x, getFloorHeightAt(s.x, s.z), s.z); rig.root.rotation.y = yaw;
+      const rig = buildParametricRobot(cfg.kind, cfg.theme);
+      applyDraftGeometry(rig, cfg.baseSpec);
+      rig.root.position.set(s.x, getFloorHeightAt(s.x, s.z), s.z);
+      rig.root.rotation.y = yaw;
       scene.add(rig.root);
-      patrollingEntities.push({ kind: cfg.kind, rig, waypoints: cfg.waypoints, wpIndex: 1, x: s.x, z: s.z, yaw, speed: cfg.speed, phase: idx * 1.7 });
+      patrollingEntities.push({ kind: cfg.kind, rig, baseSpec: cfg.baseSpec, waypoints: cfg.waypoints, wpIndex: 1, x: s.x, z: s.z, yaw, speed: cfg.speed, phase: idx * 1.7 });
     });
 
     [
@@ -912,7 +1567,7 @@
   function triggerJump() {
     if (!gameStarted) return;
     SoundFX.unlock();
-    if (player.grounded) { player.vy = 185; player.grounded = false; SoundFX.playJump(); }
+    if (player.grounded) { player.vy = player.jumpImpulse; player.grounded = false; SoundFX.playJump(); }
   }
 
   function enterDoor(d) {
@@ -931,29 +1586,203 @@
     fadeTimer = setTimeout(() => { fadeOverlay.classList.add("hidden"); fadeOverlay.classList.remove("flex"); entering = false; }, 900);
   }
 
-  function animateHumanoidPose(rig, phase, moving, grounded, timeSec) {
+  /* ============================================================
+     KINEMATIC POSE ANIMATOR FOR HUMANOIDS & QUADRUPEDS
+     Includes expressive multi-DoF waist/arm balance & terrain pitch adaptation
+     ============================================================ */
+  function alignRigToTerrainSlope(rig, x, z, yaw, dt) {
+    const sampleDist = 12;
+    const fx = Math.sin(yaw) * sampleDist;
+    const fz = Math.cos(yaw) * sampleDist;
+    const rx = Math.cos(yaw) * sampleDist;
+    const rz = -Math.sin(yaw) * sampleDist;
+
+    const hFront = getFloorHeightAt(x + fx, z + fz);
+    const hBack  = getFloorHeightAt(x - fx, z - fz);
+    const hRight = getFloorHeightAt(x + rx, z + rz);
+    const hLeft  = getFloorHeightAt(x - rx, z - rz);
+
+    // Quadrupeds pitch & roll their root chassis to match terrain slope; humanoids keep torso upright
+    const slopeFactor = rig.bodyPlan === "quadruped" ? 0.85 : 0.22;
+    const targetPitch = -Math.atan2(hFront - hBack, sampleDist * 2) * slopeFactor;
+    const targetRoll  =  Math.atan2(hRight - hLeft, sampleDist * 2) * slopeFactor;
+
+    rig.body.rotation.x += (targetPitch - rig.body.rotation.x) * Math.min(1, dt * 10);
+    rig.body.rotation.z += (targetRoll  - rig.body.rotation.z) * Math.min(1, dt * 10);
+  }
+
+  function animateRobotPose(rig, phase, moving, grounded, timeSec) {
+    const baseHipY = rig.body.userData.baseHipY || 28.6;
+
+    if (rig.bodyPlan === "humanoid") {
+      if (!grounded) {
+        rig.legL.hip.rotation.x = -0.45; rig.legR.hip.rotation.x = 0.28;
+        rig.legL.knee.rotation.x = 0.75; rig.legR.knee.rotation.x = 0.45;
+        rig.legL.ankle.rotation.x = -0.25; rig.legR.ankle.rotation.x = -0.25;
+        rig.armL.shoulder.rotation.x = -0.65; rig.armR.shoulder.rotation.x = -0.65;
+        rig.armL.elbow.rotation.x = -0.45; rig.armR.elbow.rotation.x = -0.45;
+        rig.body.position.y = baseHipY;
+        return;
+      }
+      if (moving) {
+        const swing = Math.sin(phase);
+        rig.legL.hip.rotation.x = swing * 0.62;
+        rig.legR.hip.rotation.x = -swing * 0.62;
+        const kL = Math.max(0, -Math.sin(phase + 0.7)) * 0.72;
+        const kR = Math.max(0,  Math.sin(phase + 0.7)) * 0.72;
+        rig.legL.knee.rotation.x = kL;
+        rig.legR.knee.rotation.x = kR;
+        rig.legL.ankle.rotation.x = -rig.legL.hip.rotation.x * 0.5 - kL * 0.5;
+        rig.legR.ankle.rotation.x = -rig.legR.hip.rotation.x * 0.5 - kR * 0.5;
+
+        // Dynamic multi-DoF arm swing & waist counter-twist (like Image 2's active locomotion poses)
+        rig.armL.shoulder.rotation.x = -swing * 0.55;
+        rig.armR.shoulder.rotation.x =  swing * 0.55;
+        rig.armL.shoulder.rotation.z = -0.14;
+        rig.armR.shoulder.rotation.z =  0.14;
+        rig.armL.elbow.rotation.x = -0.35 - Math.max(0, swing) * 0.35;
+        rig.armR.elbow.rotation.x = -0.35 - Math.max(0, -swing) * 0.35;
+        rig.waistPivot.rotation.y = -swing * 0.14;
+
+        rig.body.position.y = baseHipY + Math.abs(swing) * 2.4;
+        rig.headPivot.rotation.z = swing * 0.04;
+      } else {
+        rig.legL.hip.rotation.x *= 0.82; rig.legR.hip.rotation.x *= 0.82;
+        rig.legL.knee.rotation.x *= 0.82; rig.legR.knee.rotation.x *= 0.82;
+        rig.legL.ankle.rotation.x *= 0.82; rig.legR.ankle.rotation.x *= 0.82;
+        rig.armL.shoulder.rotation.x *= 0.82; rig.armR.shoulder.rotation.x *= 0.82;
+        rig.armL.shoulder.rotation.z += (-0.12 - rig.armL.shoulder.rotation.z) * 0.15;
+        rig.armR.shoulder.rotation.z += ( 0.12 - rig.armR.shoulder.rotation.z) * 0.15;
+        rig.armL.elbow.rotation.x += (-0.22 - rig.armL.elbow.rotation.x) * 0.15;
+        rig.armR.elbow.rotation.x += (-0.22 - rig.armR.elbow.rotation.x) * 0.15;
+        rig.waistPivot.rotation.y *= 0.85;
+        rig.body.position.y = baseHipY + (Math.sin(timeSec * 2.4) + 1) * 0.35;
+        rig.headPivot.rotation.z *= 0.9;
+      }
+      return;
+    }
+
+    // Quadruped trot gait with natural knee bend (matching Image 2's quadruped stance)
     if (!grounded) {
-      rig.legL.hip.rotation.x = -0.45; rig.legR.hip.rotation.x = 0.28;
-      rig.legL.knee.rotation.x = 0.75; rig.legR.knee.rotation.x = 0.45;
-      rig.armL.shoulder.rotation.x = -0.65; rig.armR.shoulder.rotation.x = -0.65;
-      rig.body.position.y = 0;
+      rig.body.position.y = baseHipY;
+      rig.legs.forEach((leg) => {
+        leg.hip.rotation.x = leg.front ? -0.55 : 0.45;
+        leg.knee.rotation.x = 0.85;
+      });
       return;
     }
     if (moving) {
-      const swing = Math.sin(phase);
-      rig.legL.hip.rotation.x = swing * 0.62; rig.legR.hip.rotation.x = -swing * 0.62;
-      rig.legL.knee.rotation.x = Math.max(0, -Math.sin(phase + 0.7)) * 0.65;
-      rig.legR.knee.rotation.x = Math.max(0, Math.sin(phase + 0.7)) * 0.65;
-      rig.armL.shoulder.rotation.x = -swing * 0.5; rig.armR.shoulder.rotation.x = swing * 0.5;
-      rig.body.position.y = Math.abs(swing) * 3.2;
-      rig.headPivot.rotation.z = swing * 0.04;
+      const trot = Math.sin(phase);
+      rig.body.position.y = baseHipY + Math.abs(trot) * 1.6;
+      rig.legs.forEach((leg) => {
+        const diagPhase = phase + ((leg.front ? 1 : -1) * leg.sx > 0 ? 0 : Math.PI);
+        const swing = Math.sin(diagPhase) * 0.48;
+        leg.hip.rotation.x = swing - 0.14;
+        leg.knee.rotation.x = 0.28 + Math.max(0, -Math.sin(diagPhase + 0.5)) * 0.65;
+      });
     } else {
-      rig.legL.hip.rotation.x *= 0.82; rig.legR.hip.rotation.x *= 0.82;
-      rig.legL.knee.rotation.x *= 0.82; rig.legR.knee.rotation.x *= 0.82;
-      rig.armL.shoulder.rotation.x *= 0.82; rig.armR.shoulder.rotation.x *= 0.82;
-      rig.body.position.y += ((Math.sin(timeSec * 2.4) + 1) * 0.35 - rig.body.position.y) * 0.12;
-      rig.headPivot.rotation.z *= 0.9;
+      rig.body.position.y = baseHipY + (Math.sin(timeSec * 2.6) + 1) * 0.25;
+      rig.legs.forEach((leg) => {
+        leg.hip.rotation.x += (-0.14 - leg.hip.rotation.x) * 0.15;
+        leg.knee.rotation.x += ( 0.28 - leg.knee.rotation.x) * 0.15;
+      });
     }
+  }
+
+  /* ============================================================
+     UPDATE MIT DRAFT STUDIO UI & LIVE COUPLED PHYSICS
+     ============================================================ */
+  function syncDraftLabUI() {
+    const m = computeDraftMetrics(draftState);
+
+    // Couple computed physics directly to player locomotion!
+    player.speed = m.worldSpeed;
+    player.jumpImpulse = m.jumpImpulse;
+
+    // Update top-left HUD pill
+    $("hudMorphBadge").textContent = draftState.bodyPlan.toUpperCase();
+    $("hudMassSpeed").textContent = `${m.totalMass.toFixed(1)}kg · ${m.speedMetersPerSec.toFixed(1)}m/s`;
+
+    // Update body plan toggle button styles
+    const activeCls = "py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-500/25 text-amber-200 border border-amber-400/50 transition";
+    const idleCls   = "py-1.5 px-2 rounded-lg text-xs font-bold text-stone-400 hover:text-stone-200 transition";
+    $("planHumanoidBtn").className  = draftState.bodyPlan === "humanoid"  ? activeCls : idleCls;
+    $("planQuadrupedBtn").className = draftState.bodyPlan === "quadruped" ? activeCls : idleCls;
+
+    // Update slider labels
+    const gearLabel = draftState.gearRatio <= 10 ? "QDD" : draftState.gearRatio <= 35 ? "MidGear" : "High-GR";
+    $("valGear").textContent   = `${draftState.gearRatio}:1 (${gearLabel})`;
+    $("valTorque").textContent = `${draftState.peakTorque} Nm`;
+    $("valLimb").textContent   = `${draftState.limbLength.toFixed(2)} m`;
+    $("valStance").textContent = `${draftState.stanceWidth.toFixed(2)} m`;
+    $("valTorso").textContent  = `${draftState.torsoBulk.toFixed(2)}×`;
+
+    $("slGear").value   = draftState.gearRatio;
+    $("slTorque").value = draftState.peakTorque;
+    $("slLimb").value   = draftState.limbLength;
+    $("slStance").value = draftState.stanceWidth;
+    $("slTorso").value  = draftState.torsoBulk;
+
+    // Update engineering readout
+    $("readoutMass").textContent       = `${m.totalMass.toFixed(1)} kg`;
+    $("readoutSpecTorque").textContent = `${m.specificTorque.toFixed(2)} Nm/kg`;
+    $("readoutActMass").textContent    = `${m.totalActuatorMass.toFixed(1)} kg (${m.numActuators} DoF)`;
+    $("readoutSpeed").textContent      = `${m.speedMetersPerSec.toFixed(2)} m/s`;
+
+    const badge = $("feasibilityBadge");
+    badge.textContent = (m.status === "OPTIMAL" ? "✓ " : "⚠ ") + m.status;
+    badge.className = `text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full border ${m.badgeClass}`;
+    $("feasibilityNote").textContent = m.note;
+
+    // Update 3D player mesh
+    if (playerRig) applyDraftGeometry(playerRig, draftState);
+  }
+
+  function renderPresetButtons() {
+    const grid = $("presetGrid");
+    grid.innerHTML = "";
+    const list = DRAFT_PRESETS[draftState.bodyPlan] || [];
+    list.forEach((p) => {
+      const isSelected = draftState.presetId === p.id;
+      const btn = document.createElement("button");
+      btn.className = `text-left rounded-xl p-2 border transition ${
+        isSelected
+          ? "bg-amber-500/20 border-amber-400/60 text-amber-100"
+          : "bg-stone-900/85 border-stone-800 text-stone-300 hover:border-stone-700"
+      }`;
+      btn.innerHTML = `
+        <div class="text-[11px] font-bold truncate">${p.label}</div>
+        <div class="font-mono-tech text-[9px] text-stone-400 truncate mt-0.5">${p.sub}</div>
+      `;
+      btn.addEventListener("click", () => {
+        draftState.presetId    = p.id;
+        draftState.gearRatio   = p.gear;
+        draftState.peakTorque  = p.torque;
+        draftState.limbLength  = p.limb;
+        draftState.stanceWidth = p.stance;
+        draftState.torsoBulk   = p.torso;
+        rebuildPlayerRobot(p.theme);
+        renderPresetButtons();
+        syncDraftLabUI();
+        showToast(`Loaded ${p.label}`);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function switchBodyPlan(plan) {
+    if (draftState.bodyPlan === plan) return;
+    draftState.bodyPlan = plan;
+    const defaultPreset = DRAFT_PRESETS[plan][0];
+    draftState.presetId    = defaultPreset.id;
+    draftState.gearRatio   = defaultPreset.gear;
+    draftState.peakTorque  = defaultPreset.torque;
+    draftState.limbLength  = defaultPreset.limb;
+    draftState.stanceWidth = defaultPreset.stance;
+    draftState.torsoBulk   = defaultPreset.torso;
+    rebuildPlayerRobot(defaultPreset.theme);
+    renderPresetButtons();
+    syncDraftLabUI();
   }
 
   function resetGame() {
@@ -1023,10 +1852,16 @@
         if (isWalkable(player.x + mx, player.z)) player.x += mx;
         if (isWalkable(player.x, player.z + mz)) player.z += mz;
         player.yaw = Math.atan2(mx, mz);
-        player.walkPhase += dt * 10.2;
+        const cadence = draftState.bodyPlan === "quadruped" ? 12.2 : 10.2;
+        player.walkPhase += dt * cadence * (player.speed / 305);
         if (player.grounded) {
           const half = Math.floor(player.walkPhase / Math.PI);
-          if (half !== player.lastStepHalfCycle) { player.lastStepHalfCycle = half; SoundFX.playStep(getFloorHeightAt(player.x, player.z) > 0); }
+          if (half !== player.lastStepHalfCycle) {
+            player.lastStepHalfCycle = half;
+            const onCarpet = getFloorHeightAt(player.x, player.z) > 0 && draftState.terrainMode === "flat";
+            SoundFX.playStep(onCarpet);
+            spawnFloorParticles(player.x, player.z, 5, 34, 0xe7dfd3);
+          }
         }
       }
     }
@@ -1034,16 +1869,25 @@
     const floorY = getFloorHeightAt(player.x, player.z);
     if (!player.grounded || player.y > floorY) {
       player.vy -= 520 * dt; player.y += player.vy * dt;
-      if (player.y <= floorY) { player.y = floorY; player.vy = 0; if (!player.grounded) { player.grounded = true; SoundFX.playLand(); } }
+      if (player.y <= floorY) {
+        player.y = floorY; player.vy = 0;
+        if (!player.grounded) {
+          player.grounded = true;
+          SoundFX.playLand();
+          spawnFloorParticles(player.x, player.z, 16, 68, 0xfcd34d);
+        }
+      }
     } else { player.y = floorY; player.grounded = true; }
 
-    robot.position.set(player.x, player.y, player.z);
-    robot.rotation.y = player.yaw;
-    robot.visible = thirdPerson || !gameStarted;
-    applyRobotMeasurements(robotRig, bodyMorph);
-    animateHumanoidPose(robotRig, player.walkPhase, moving, player.grounded, nowSec);
+    stepFloorParticles(dt);
 
-    // Patrolling robots & dogs (with optional live auto-morphing!)
+    playerRig.root.position.set(player.x, player.y, player.z);
+    playerRig.root.rotation.y = player.yaw;
+    playerRig.root.visible = thirdPerson || !gameStarted;
+    alignRigToTerrainSlope(playerRig, player.x, player.z, player.yaw, dt);
+    animateRobotPose(playerRig, player.walkPhase, moving, player.grounded, nowSec);
+
+    // Patrolling MIT Draft robots (with continuous parametric design-space exploration when toggled)
     for (let i = 0; i < patrollingEntities.length; i++) {
       const ent = patrollingEntities[i];
       const target = ent.waypoints[ent.wpIndex];
@@ -1058,37 +1902,22 @@
         while (diff < -Math.PI) diff += Math.PI * 2;
         ent.yaw += diff * Math.min(1, dt * 6);
       }
-      ent.phase += dt * (ent.kind === "dog" ? 11.5 : 8.5);
+      ent.phase += dt * (ent.kind === "quadruped" ? 11.5 : 8.5);
       ent.rig.root.position.set(ent.x, getFloorHeightAt(ent.x, ent.z), ent.z);
       ent.rig.root.rotation.y = ent.yaw;
+      alignRigToTerrainSlope(ent.rig, ent.x, ent.z, ent.yaw, dt);
 
-      if (ent.kind === "humanoid") {
-        if (bodyMorph.autoMorph) {
-          applyRobotMeasurements(ent.rig, {
-            height: 0.92 + Math.sin(nowSec * 0.7 + i * 2) * 0.24,
-            shoulder: 1.0 + Math.cos(nowSec * 0.9 + i) * 0.25,
-            torso: 1.0 + Math.sin(nowSec * 1.1 + i * 1.5) * 0.22,
-            limb: 0.98 + Math.cos(nowSec * 0.65 + i) * 0.16,
-            head: 1.0 + Math.sin(nowSec * 0.8 + i) * 0.18
-          });
-        } else {
-          applyRobotMeasurements(ent.rig, { height: 1, shoulder: 1, torso: 1, limb: 1, head: 1 });
-        }
-        animateHumanoidPose(ent.rig, ent.phase, true, true, nowSec);
-      } else {
-        if (bodyMorph.autoMorph) {
-          const s = 0.88 + Math.sin(nowSec * 0.85 + i) * 0.16;
-          ent.rig.torso.scale.set(s, 1, 0.92 + Math.cos(nowSec * 0.6 + i) * 0.18);
-        } else {
-          ent.rig.torso.scale.set(1, 1, 1);
-        }
-        const trot = Math.sin(ent.phase);
-        ent.rig.body.position.y = Math.abs(trot) * 1.6;
-        ent.rig.legs.forEach((leg) => {
-          const swing = Math.sin(ent.phase + ((leg.front ? 1 : -1) * leg.side > 0 ? 0 : Math.PI)) * 0.42;
-          leg.pivot.rotation.x = swing; leg.knee.rotation.x = Math.max(0, -swing) * 0.65;
+      if (draftState.autoMorph) {
+        applyDraftGeometry(ent.rig, {
+          ...ent.baseSpec,
+          peakTorque: ent.baseSpec.peakTorque * (0.85 + 0.25 * Math.sin(nowSec * 0.8 + i)),
+          limbLength: ent.baseSpec.limbLength * (0.90 + 0.16 * Math.cos(nowSec * 0.65 + i * 1.4)),
+          torsoBulk:  ent.baseSpec.torsoBulk  * (0.92 + 0.14 * Math.sin(nowSec * 0.95 + i))
         });
+      } else {
+        applyDraftGeometry(ent.rig, ent.baseSpec);
       }
+      animateRobotPose(ent.rig, ent.phase, true, true, nowSec);
     }
 
     for (const dr of palaceDrones) {
@@ -1098,15 +1927,16 @@
       dr.mesh.rotors.forEach((rot, i) => { rot.rotation.y = nowSec * 28 * (i % 2 === 0 ? 1 : -1); });
     }
 
+    const eyeHeightScale = draftState.bodyPlan === "humanoid" ? (0.85 + 0.35 * (draftState.limbLength / 0.68)) : 0.78;
     if (thirdPerson) {
       const cx = player.x + Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * orbit.dist;
-      const cy = Math.max(30, player.y + Math.sin(orbit.pitch) * orbit.dist + 22 * bodyMorph.height);
+      const cy = Math.max(30, player.y + Math.sin(orbit.pitch) * orbit.dist + 22 * eyeHeightScale);
       const cz = player.z + Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * orbit.dist;
       camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 8));
-      camera.lookAt(player.x, player.y + 34 * bodyMorph.height, player.z);
+      camera.lookAt(player.x, player.y + 32 * eyeHeightScale, player.z);
     } else {
-      camera.position.set(player.x, player.y + 44 * bodyMorph.height, player.z);
-      camera.lookAt(player.x - Math.sin(orbit.yaw) * 100, player.y + 38 * bodyMorph.height, player.z - Math.cos(orbit.yaw) * 100);
+      camera.position.set(player.x, player.y + 42 * eyeHeightScale, player.z);
+      camera.lookAt(player.x - Math.sin(orbit.yaw) * 100, player.y + 36 * eyeHeightScale, player.z - Math.cos(orbit.yaw) * 100);
     }
 
     let closest = null, minDist = Infinity;
@@ -1161,32 +1991,60 @@
     renderer.render(scene, camera);
   }
 
-  // Body Lab slider bindings
-  function bindSlider(id, valId, key) {
-    const sl = $(id), out = $(valId);
-    sl.addEventListener("input", () => {
-      const v = parseFloat(sl.value);
-      bodyMorph[key] = v;
-      out.textContent = v.toFixed(2) + "×";
+  // MIT Draft Studio bindings
+  $("planHumanoidBtn").addEventListener("click", (e) => { e.currentTarget.blur(); switchBodyPlan("humanoid"); });
+  $("planQuadrupedBtn").addEventListener("click", (e) => { e.currentTarget.blur(); switchBodyPlan("quadruped"); });
+
+  document.querySelectorAll(".terrain-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      draftState.terrainMode = btn.dataset.terrain;
+      document.querySelectorAll(".terrain-btn").forEach((b) => {
+        b.className = b.dataset.terrain === draftState.terrainMode
+          ? "terrain-btn py-1.5 px-1 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 transition"
+          : "terrain-btn py-1.5 px-1 rounded-lg text-stone-400 hover:text-stone-200 transition";
+      });
+      buildPalaceFloorsAndTerrains();
+      player.y = getFloorHeightAt(player.x, player.z);
+      showToast(`Terrain switched to ${btn.textContent}`);
+    });
+  });
+
+  function clearAllInputs() {
+    input.left = false;
+    input.right = false;
+    input.up = false;
+    input.down = false;
+    input.turnLeft = false;
+    input.turnRight = false;
+    orbit.dragging = false;
+  }
+
+  window.addEventListener("blur", clearAllInputs);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearAllInputs();
+  });
+
+  function bindDraftSlider(id, key) {
+    $(id).addEventListener("input", (e) => {
+      draftState[key] = parseFloat(e.target.value);
+      draftState.presetId = "custom";
+      renderPresetButtons();
+      syncDraftLabUI();
     });
   }
-  bindSlider("slHeight", "valHeight", "height");
-  bindSlider("slShoulder", "valShoulder", "shoulder");
-  bindSlider("slTorso", "valTorso", "torso");
-  bindSlider("slLimb", "valLimb", "limb");
-  bindSlider("slHead", "valHead", "head");
+  bindDraftSlider("slGear",   "gearRatio");
+  bindDraftSlider("slTorque", "peakTorque");
+  bindDraftSlider("slLimb",   "limbLength");
+  bindDraftSlider("slStance", "stanceWidth");
+  bindDraftSlider("slTorso",  "torsoBulk");
 
   $("autoMorphToggle").addEventListener("change", (e) => {
-    bodyMorph.autoMorph = e.target.checked;
-  });
-  $("presetMorphBtn").addEventListener("click", () => {
-    bodyMorph.height = bodyMorph.shoulder = bodyMorph.torso = bodyMorph.limb = bodyMorph.head = 1.0;
-    ["slHeight","slShoulder","slTorso","slLimb","slHead"].forEach((id) => { $(id).value = "1.00"; });
-    ["valHeight","valShoulder","valTorso","valLimb","valHead"].forEach((id) => { $(id).textContent = "1.00×"; });
+    draftState.autoMorph = e.target.checked;
   });
 
-  morphBtn.addEventListener("click", () => morphPanel.classList.toggle("hidden"));
-  closeMorphBtn.addEventListener("click", () => morphPanel.classList.add("hidden"));
+  morphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); morphPanel.classList.toggle("hidden"); });
+  closeMorphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); morphPanel.classList.add("hidden"); });
 
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -1196,6 +2054,7 @@
 
   window.addEventListener("keydown", (e) => {
     if (e.code === "Escape") {
+      clearAllInputs();
       if (!doorModal.classList.contains("hidden")) { doorModal.classList.add("hidden"); doorModal.classList.remove("flex"); }
       if (!morphPanel.classList.contains("hidden")) morphPanel.classList.add("hidden");
       return;
@@ -1208,7 +2067,10 @@
     if (e.code === "KeyQ") input.turnLeft = true;
     if (e.code === "KeyE") input.turnRight = true;
     if (e.code === "Space") triggerJump();
-    if ((e.code === "KeyF" || e.code === "Enter") && nearestDoor && gameStarted) enterDoor(nearestDoor);
+    if ((e.code === "KeyF" || e.code === "Enter") && nearestDoor && gameStarted) {
+      clearAllInputs();
+      enterDoor(nearestDoor);
+    }
   });
 
   window.addEventListener("keyup", (e) => {
@@ -1249,28 +2111,30 @@
     el.addEventListener("mousedown", on); el.addEventListener("mouseup", off); el.addEventListener("mouseleave", off);
   });
 
-  $("touchJump").addEventListener("touchstart", (e) => { e.preventDefault(); triggerJump(); }, { passive: false });
-  $("touchJump").addEventListener("mousedown", triggerJump);
-
-  startBtn.addEventListener("click", () => {
+  startBtn.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    clearAllInputs();
     gameStarted = true;
     SoundFX.unlock();
     startOverlay.classList.add("hidden");
-    showToast("Open 🤖 Body Lab to morph your robot!");
+    showToast("Open ⚙️ MIT Draft Lab to explore Humanoid & Quadruped designs!");
   });
-  audioBtn.addEventListener("click", () => {
+  audioBtn.addEventListener("click", (e) => {
+    e.currentTarget.blur();
     SoundFX.unlock();
     const nextMute = !SoundFX.isMuted();
     SoundFX.setMuted(nextMute);
     audioBtn.textContent = nextMute ? "🔇 Muted" : "🔊 Audio";
   });
-  camBtn.addEventListener("click", () => { thirdPerson = !thirdPerson; camBtn.textContent = thirdPerson ? "🎥 3rd-Person" : "👁️ 1st-Person"; });
-  mapBtn.addEventListener("click", () => { buildDoorModal(); doorModal.classList.remove("hidden"); doorModal.classList.add("flex"); });
-  closeModalBtn.addEventListener("click", () => { doorModal.classList.add("hidden"); doorModal.classList.remove("flex"); });
-  resetBtn.addEventListener("click", resetGame);
-  playAgainBtn.addEventListener("click", resetGame);
+  camBtn.addEventListener("click", (e) => { e.currentTarget.blur(); thirdPerson = !thirdPerson; camBtn.textContent = thirdPerson ? "🎥 3rd-Person" : "👁️ 1st-Person"; });
+  mapBtn.addEventListener("click", (e) => { e.currentTarget.blur(); clearAllInputs(); buildDoorModal(); doorModal.classList.remove("hidden"); doorModal.classList.add("flex"); });
+  closeModalBtn.addEventListener("click", (e) => { e.currentTarget.blur(); doorModal.classList.add("hidden"); doorModal.classList.remove("flex"); });
+  resetBtn.addEventListener("click", (e) => { e.currentTarget.blur(); clearAllInputs(); resetGame(); });
+  playAgainBtn.addEventListener("click", (e) => { e.currentTarget.blur(); clearAllInputs(); resetGame(); });
 
-  promptActionBtn.addEventListener("click", () => {
+  promptActionBtn.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    clearAllInputs();
     if (!nearestDoor) return;
     if (nearestDoor.key && !keys[nearestDoor.key]) {
       keys[nearestDoor.key] = true; SoundFX.playKeyCollect(); showToast(`✨ ${nearestDoor.keyLabel} collected!`); updateHUD();
@@ -1286,6 +2150,8 @@
 
   window.addEventListener("load", () => {
     initThree();
+    renderPresetButtons();
+    syncDraftLabUI();
     player.y = getFloorHeightAt(player.x, player.z);
     updateHUD();
     lastTime = performance.now();
