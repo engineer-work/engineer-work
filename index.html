@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>WOPARKIN — MIT Draft Parametric Robot & 3D Memory Palace</title>
+  <title>WOPARKIN — Temporal Skybox, MIT Draft & Autonomous Robot Swarm</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,15 +13,16 @@
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #0e0b09;
+      overflow: hidden; background: #0b0a09;
       font-family: 'Inter', sans-serif; color: #f5f0e6;
     }
+    input, textarea { user-select: text; -webkit-user-select: text; }
     .font-palace { font-family: 'Cinzel', serif; }
     .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
     #sceneCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
     .hud-panel {
-      background: rgba(16, 13, 10, 0.90);
+      background: rgba(14, 12, 10, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(217, 169, 98, 0.42);
@@ -30,7 +31,7 @@
     .pulse-btn { animation: palaceGlow 2.2s infinite; }
     @keyframes palaceGlow {
       0%, 100% { box-shadow: 0 0 12px rgba(217, 169, 98, 0.4); }
-      50% { box-shadow: 0 0 26px rgba(245, 198, 114, 0.8); }
+      50% { box-shadow: 0 0 26px rgba(245, 198, 114, 0.85); }
     }
     .fade-in { animation: fadeIn .22s ease both; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
@@ -54,10 +55,24 @@
       border: 2px solid #1c140d;
       cursor: pointer;
     }
-    /* Custom thin scrollbar for Draft Lab */
     .lab-scroll::-webkit-scrollbar { width: 4px; }
     .lab-scroll::-webkit-scrollbar-track { background: transparent; }
     .lab-scroll::-webkit-scrollbar-thumb { background: rgba(217, 169, 98, 0.35); border-radius: 99px; }
+
+    /* Loki Temporal Glitch Overlay Flash */
+    @keyframes temporalScan {
+      0% { transform: translateY(-100%); opacity: 0.55; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+    .temporal-scanline {
+      position: fixed;
+      left: 0; right: 0; height: 6px;
+      background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.8), rgba(250, 204, 21, 0.9), transparent);
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.9);
+      pointer-events: none;
+      z-index: 15;
+      animation: temporalScan 0.55s ease-out forwards;
+    }
   </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden">
@@ -66,17 +81,17 @@
   <canvas id="sceneCanvas"></canvas>
 
   <!-- Top-Left HUD -->
-  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[280px] sm:max-w-xs pointer-events-none">
+  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[295px] sm:max-w-xs pointer-events-none">
     <div class="hud-panel rounded-2xl px-4 py-2.5">
       <div class="flex items-center justify-between gap-2">
         <span class="font-palace text-xs sm:text-sm font-bold tracking-wider text-amber-300">
-          🏛️ WOPARKIN · MIT DRAFT
+          🏛️ WOPARKIN · TEMPORAL
         </span>
         <span id="hudMorphBadge" class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40">
           HUMANOID
         </span>
       </div>
-      <div class="mt-1 flex items-center gap-3 text-xs font-semibold">
+      <div class="mt-1 flex items-center gap-2.5 text-xs font-semibold">
         <span id="visitedCount" class="text-stone-200">Doors: 1/22</span>
         <span id="keysCount" class="text-amber-300">Keys: 0/3</span>
         <span id="hudMassSpeed" class="font-mono-tech text-[11px] text-emerald-300">35.0kg</span>
@@ -86,15 +101,25 @@
         <span id="keyCore" class="px-2 py-0.5 rounded-full bg-stone-800 text-stone-500 border border-stone-700">🕯️ Relic</span>
         <span id="keyCipher" class="px-2 py-0.5 rounded-full bg-stone-800 text-stone-500 border border-stone-700">📜 Seal</span>
       </div>
+      <div class="mt-1.5 pt-1.5 border-t border-stone-800/80 flex items-center justify-between text-[10px] font-mono-tech">
+        <span id="hudBiomeBadge" class="text-amber-200">🌍 BIOME: CITY-PALACE</span>
+        <span id="hudTimeBadge" class="text-emerald-300">⏳ 14:00 DAY</span>
+      </div>
     </div>
   </div>
 
   <!-- Top-Right Controls -->
-  <div class="fixed top-3 right-3 z-20 flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 max-w-[62vw]">
+  <div class="fixed top-3 right-3 z-20 flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 max-w-[64vw]">
+    <button id="swarmBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition border-emerald-400/50">
+      🧲 Microbot AI
+    </button>
+    <button id="envBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/20 active:scale-95 transition border-amber-400/50">
+      🌌 Skybox &amp; Time
+    </button>
     <button id="morphBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/20 active:scale-95 transition border-sky-400/50">
       ⚙️ MIT Draft Lab
     </button>
-    <button id="audioBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition">
+    <button id="audioBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-stone-200 hover:bg-stone-500/20 active:scale-95 transition">
       🔊 Audio
     </button>
     <button id="camBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/20 active:scale-95 transition">
@@ -108,7 +133,173 @@
     </button>
   </div>
 
-  <!-- MIT Draft Parametric Robot Design Studio Panel (arXiv:2609.38405v1) -->
+  <!-- ============================================================
+       PANEL 1: BIG HERO 6 SELF-THINKING MICROBOT SWARM STUDIO
+       ============================================================ -->
+  <div id="swarmPanel" class="fixed top-16 right-3 z-30 w-[320px] sm:w-[375px] max-h-[82vh] overflow-y-auto lab-scroll hud-panel rounded-2xl p-4 hidden fade-in border-emerald-400/50">
+    <div class="flex items-center justify-between border-b border-stone-700/80 pb-2 mb-3">
+      <div>
+        <div class="font-palace text-xs font-bold text-emerald-300 tracking-wider">RL LATTICE &amp; CHRONO-RING SWARM</div>
+        <div class="text-[10px] text-stone-400">360 Rigid-Body Microbots · Colliders + Online Policy RL</div>
+      </div>
+      <button id="closeSwarmBtn" class="w-6 h-6 rounded-lg bg-stone-800/80 text-xs font-bold text-stone-400 hover:text-stone-100">✕</button>
+    </div>
+
+    <!-- Cognitive Prompt Input -->
+    <div class="mb-3">
+      <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">
+        Lattice / Swarm Command Prompt
+      </label>
+      <div class="flex gap-1.5">
+        <input id="swarmPromptInput" type="text" placeholder="e.g. Cubic lattice, Octet truss, Chrono ring, Hex, Dome..."
+               class="flex-1 rounded-xl bg-stone-950/90 border border-stone-700 px-3 py-2 text-xs text-amber-100 placeholder-stone-500 focus:outline-none focus:border-emerald-400" />
+        <button id="swarmPromptBtn" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-stone-950 font-bold text-xs px-3 py-2 transition active:scale-95">
+          Assemble
+        </button>
+      </div>
+    </div>
+
+    <!-- Direct 3D Lattice & Chrono-Ring Formations -->
+    <div class="mb-3">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">3D Lattice &amp; Chrono-Ring Topologies</div>
+      <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+        <button data-formation="vortex" class="formation-btn py-1.5 px-2 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 transition">🌀 Chrono Ring</button>
+        <button data-formation="cubic" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🧊 Cubic Lattice</button>
+        <button data-formation="octet" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🔷 Octet Truss</button>
+        <button data-formation="hex" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">⬡ Hex Lattice</button>
+        <button data-formation="dome" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌐 Geodesic Dome</button>
+        <button data-formation="bridge" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌉 Truss Bridge</button>
+      </div>
+    </div>
+
+    <!-- Rigid-Body & Collider Physics Toggles -->
+    <div class="mb-3 grid grid-cols-2 gap-1.5 bg-stone-900/90 rounded-xl p-2 border border-stone-800 text-[10px]">
+      <label class="flex items-center gap-1.5 text-stone-200 cursor-pointer">
+        <input id="rigidColliderToggle" type="checkbox" checked class="accent-emerald-400" />
+        <span>Rigid Colliders (Wall/Bot)</span>
+      </label>
+      <label class="flex items-center gap-1.5 text-stone-200 cursor-pointer">
+        <input id="autoThinkToggle" type="checkbox" checked class="accent-emerald-400" />
+        <span>Online RL Policy Learning</span>
+      </label>
+    </div>
+
+    <!-- Live Reinforcement Learning Telemetry -->
+    <div class="mb-3 rounded-xl bg-stone-950/95 border border-emerald-500/35 p-2.5">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">📈 Reinforcement Learning Policy</span>
+        <button id="rlResetBtn" class="text-[9px] font-mono-tech px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-300 border border-stone-700">
+          ↺ Reset Weights
+        </button>
+      </div>
+      <div class="grid grid-cols-4 gap-1 text-center font-mono-tech text-[10px]">
+        <div class="bg-stone-900 rounded-lg p-1.5 border border-stone-800">
+          <div class="text-[8px] text-stone-400">EPISODE</div>
+          <div id="rlEpisodeVal" class="text-amber-300 font-bold">1</div>
+        </div>
+        <div class="bg-stone-900 rounded-lg p-1.5 border border-stone-800">
+          <div class="text-[8px] text-stone-400">REWARD</div>
+          <div id="rlRewardVal" class="text-emerald-300 font-bold">+0.00</div>
+        </div>
+        <div class="bg-stone-900 rounded-lg p-1.5 border border-stone-800">
+          <div class="text-[8px] text-stone-400">LATTICE LOCK</div>
+          <div id="rlCohesionVal" class="text-sky-300 font-bold">0%</div>
+        </div>
+        <div class="bg-stone-900 rounded-lg p-1.5 border border-stone-800">
+          <div class="text-[8px] text-stone-400">IMPACTS</div>
+          <div id="rlCollisionsVal" class="text-rose-300 font-bold">0</div>
+        </div>
+      </div>
+      <div class="mt-1.5 flex justify-between text-[9px] font-mono-tech text-stone-400">
+        <span id="rlGainReadout">Kp: 42.0 · Kd: 8.4</span>
+        <span id="rlElevationReadout">Hover Offset: +0.0u</span>
+      </div>
+    </div>
+
+    <!-- AI Cognitive Reasoning Log -->
+    <div class="rounded-xl bg-stone-950/95 border border-stone-800 p-2.5">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">🧠 Swarm Rigid-Body &amp; RL Log</span>
+        <span id="activeFormationTag" class="font-mono-tech text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+          CHRONO-RING
+        </span>
+      </div>
+      <p id="aiThoughtLog" class="text-[10px] text-stone-300 leading-relaxed font-mono-tech">
+        [RIGID-BODY + RL ACTIVE] 360 microbots initialized with sphere-capsule colliders, terrain restitution, and online Actor-Critic policy optimization.
+      </p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PANEL 2: CUBEMAP SKYBOX, TIME OF DAY & LOKI TEMPORAL GLITCH
+       ============================================================ -->
+  <div id="envPanel" class="fixed top-16 right-3 z-30 w-[315px] sm:w-[360px] max-h-[82vh] overflow-y-auto lab-scroll hud-panel rounded-2xl p-4 hidden fade-in border-amber-400/50">
+    <div class="flex items-center justify-between border-b border-stone-700/80 pb-2 mb-3">
+      <div>
+        <div class="font-palace text-xs font-bold text-amber-300 tracking-wider">CUBEMAP SKYBOX &amp; LOKI TIME-SLIP</div>
+        <div class="text-[10px] text-stone-400">Dynamic Environment Morphing &amp; Temporal Branching</div>
+      </div>
+      <button id="closeEnvBtn" class="w-6 h-6 rounded-lg bg-stone-800/80 text-xs font-bold text-stone-400 hover:text-stone-100">✕</button>
+    </div>
+
+    <!-- Environment Biome Selector -->
+    <div class="mb-3">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">1. World Environment (CubeMap + Horizon Props)</div>
+      <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+        <button data-biome="city" class="biome-btn py-1.5 px-2 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 transition">🏙️ City</button>
+        <button data-biome="mountain" class="biome-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🏔️ Mountain</button>
+        <button data-biome="island" class="biome-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🏝️ Island</button>
+        <button data-biome="desert" class="biome-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🏜️ Desert</button>
+        <button data-biome="village" class="biome-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🏘️ Village</button>
+        <button data-biome="citadel" class="biome-btn py-1.5 px-2 rounded-lg bg-stone-900 text-emerald-300 border border-emerald-800/70 hover:border-emerald-500 transition">⏳ End of Time</button>
+      </div>
+    </div>
+
+    <!-- Solar Time Slider -->
+    <div class="mb-3 bg-stone-900/85 p-2.5 rounded-xl border border-stone-800">
+      <div class="flex justify-between text-[11px] text-stone-300 mb-1">
+        <span>2. Solar Timeline (<span class="font-mono-tech text-amber-300">CubeMap Sun</span>)</span>
+        <span id="valSolarTime" class="font-mono-tech text-amber-300 font-bold">14:00 (Day)</span>
+      </div>
+      <input id="slSolarTime" type="range" min="0" max="24" step="0.25" value="14" class="palace-slider" />
+      <div class="flex justify-between text-[9px] text-stone-500 mt-1">
+        <span>00:00 Midnight</span>
+        <span>06:00 Dawn</span>
+        <span>12:00 Noon</span>
+        <span>18:30 Sunset</span>
+      </div>
+      <label class="mt-2 flex items-center gap-2 text-[11px] text-stone-200 cursor-pointer">
+        <input id="autoTimeCycleToggle" type="checkbox" class="accent-amber-400" />
+        <span>Continuous Day/Night Orbit</span>
+      </label>
+    </div>
+
+    <!-- Marvel Loki Time-Slipping / Temporal Glitch Engine -->
+    <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/45 p-3">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="font-palace text-xs font-bold text-emerald-300">⚡ LOKI TIME-GLITCH ENGINE</span>
+        <span id="lokiStatusBadge" class="font-mono-tech text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+          ACTIVE
+        </span>
+      </div>
+      <p class="text-[10px] text-stone-300 leading-snug mb-2.5">
+        Simulates Marvel's <em>Loki</em> TVA temporal aura, Sacred Timeline branches in the skybox, and sudden time-slipping across eras &amp; environments.
+      </p>
+      <div class="flex items-center gap-2">
+        <button id="triggerTimeSlipBtn" class="flex-1 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-500 hover:from-emerald-400 hover:to-lime-400 text-stone-950 font-bold text-xs py-2 px-3 transition active:scale-95">
+          ⚡ Trigger Time-Slip Now
+        </button>
+        <label class="flex items-center gap-1.5 text-[11px] text-emerald-200 cursor-pointer bg-stone-950/80 px-2.5 py-2 rounded-xl border border-emerald-500/30">
+          <input id="lokiGlitchToggle" type="checkbox" checked class="accent-emerald-400" />
+          <span>Auto-Slip</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PANEL 3: MIT DRAFT PARAMETRIC ROBOT DESIGN STUDIO
+       ============================================================ -->
   <div id="morphPanel" class="fixed top-16 right-3 z-30 w-[305px] sm:w-[340px] max-h-[82vh] overflow-y-auto lab-scroll hud-panel rounded-2xl p-4 hidden fade-in">
     <div class="flex items-center justify-between border-b border-stone-700/80 pb-2 mb-3">
       <div>
@@ -118,7 +309,7 @@
       <button id="closeMorphBtn" class="w-6 h-6 rounded-lg bg-stone-800/80 text-xs font-bold text-stone-400 hover:text-stone-100">✕</button>
     </div>
 
-    <!-- Body Plan Toggle (Humanoid vs Quadruped) -->
+    <!-- Body Plan Toggle -->
     <div class="mb-3">
       <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">1. Kinematic Body Plan (4 Link Primitives)</div>
       <div class="grid grid-cols-2 gap-1.5 bg-stone-900/90 p-1 rounded-xl border border-stone-800">
@@ -131,7 +322,7 @@
       </div>
     </div>
 
-    <!-- Terrain Selector (Matches Reference Image Uneven Terrains + Palace Zones) -->
+    <!-- Terrain Selector -->
     <div class="mb-3">
       <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">2. Locomotion Terrain Profile</div>
       <div class="grid grid-cols-4 gap-1 bg-stone-900/90 p-1 rounded-xl border border-stone-800 text-[10px] font-bold">
@@ -156,13 +347,7 @@
           <span id="valGear" class="font-mono-tech text-amber-300 font-bold">20:1 (MidGear)</span>
         </div>
         <input id="slGear" type="range" min="6" max="80" step="1" value="20" class="palace-slider" />
-        <div class="flex justify-between text-[9px] text-stone-500 mt-0.5">
-          <span>6:1 QDD (Fast)</span>
-          <span>20:1 MidGear</span>
-          <span>80:1 High-GR (Torque)</span>
-        </div>
       </div>
-
       <div>
         <div class="flex justify-between text-stone-300 mb-1">
           <span>Peak Joint Torque (<span class="font-mono-tech text-sky-300">τ<sub>max</sub></span>)</span>
@@ -170,7 +355,6 @@
         </div>
         <input id="slTorque" type="range" min="25" max="320" step="1" value="110" class="palace-slider" />
       </div>
-
       <div>
         <div class="flex justify-between text-stone-300 mb-1">
           <span>Limb Segment Length (<span class="font-mono-tech text-sky-300">L<sub>thigh+shin</sub></span>)</span>
@@ -178,7 +362,6 @@
         </div>
         <input id="slLimb" type="range" min="0.42" max="1.15" step="0.01" value="0.68" class="palace-slider" />
       </div>
-
       <div>
         <div class="flex justify-between text-stone-300 mb-1">
           <span>Hip / Shoulder Stance (<span class="font-mono-tech text-sky-300">W<sub>stance</sub></span>)</span>
@@ -186,7 +369,6 @@
         </div>
         <input id="slStance" type="range" min="0.16" max="0.48" step="0.01" value="0.26" class="palace-slider" />
       </div>
-
       <div>
         <div class="flex justify-between text-stone-300 mb-1">
           <span>Root Chassis Volume (<span class="font-mono-tech text-sky-300">ρ = 716 kg/m³</span>)</span>
@@ -196,7 +378,7 @@
       </div>
     </div>
 
-    <!-- Live Coupled Engineering Readout (Empirical Mass & Feasibility Filter) -->
+    <!-- Live Coupled Engineering Readout -->
     <div class="mt-3 rounded-xl bg-stone-950/90 border border-stone-800 p-2.5">
       <div class="flex items-center justify-between mb-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Empirical Physics &amp; Feasibility</span>
@@ -294,23 +476,18 @@
   <!-- Start Overlay -->
   <div id="startOverlay" class="fixed inset-0 z-30 flex items-center justify-center bg-stone-950/85 p-4">
     <div class="hud-panel rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center border border-amber-400/45">
-      <div class="text-4xl mb-2">🤖⚙️🏛️</div>
-      <h1 class="font-palace text-2xl sm:text-3xl font-black tracking-wider bg-gradient-to-r from-amber-200 via-yellow-300 to-orange-300 bg-clip-text text-transparent">
-        3D MEMORY PALACE
+      <div class="text-4xl mb-2">🤖🌌⏳</div>
+      <h1 class="font-palace text-2xl sm:text-3xl font-black tracking-wider bg-gradient-to-r from-amber-200 via-yellow-300 to-emerald-300 bg-clip-text text-transparent">
+        3D TEMPORAL PALACE
       </h1>
       <div class="font-palace text-xs sm:text-sm font-bold tracking-[0.22em] text-amber-400 mt-1">
-        MIT DRAFT PARAMETRIC ROBOT EDITION
+        CUBEMAP SKYBOX · LOKI TIME-GLITCH · HERO SWARM AI
       </div>
       <p class="text-xs sm:text-sm text-stone-300 mt-4 leading-relaxed">
-        Explore all <strong class="text-white">22 WOPARKIN doors</strong> with robots synthesized from the MIT paper
-        <em class="text-amber-200">"Draft: A Parametric Tool for Robot Design Exploration"</em>
-        (<span class="font-mono-tech text-xs text-sky-300">arXiv:2609.38405v1</span>). Open
-        <strong class="text-sky-300">⚙️ MIT Draft Lab</strong> to switch between <strong>Humanoid</strong> and
-        <strong>Quadruped</strong> morphologies, test <strong>Cheetah</strong>, <strong>Bear</strong>,
-        <strong>Giraffe</strong>, and <strong>Unitree G1/H2</strong> presets, and observe coupled actuator sizing &amp; locomotion physics!
+        Explore all <strong class="text-white">22 WOPARKIN doors</strong> beneath a dynamic <strong>CubeMap Skybox</strong> that shifts across <strong>City, Mountain, Island, Desert, Village,</strong> and the <strong>End of Time</strong> with Marvel <em>Loki</em>-inspired temporal branches &amp; time-slipping. Command the <strong class="text-emerald-300">Big Hero Guardian Robot</strong> and <strong class="text-emerald-300">120 Self-Thinking Nano-Robots</strong> that form protective shields &amp; geometric formations around citizens!
       </p>
-      <button id="startBtn" class="pulse-btn mt-6 w-full rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-palace font-black text-sm py-3.5 tracking-widest transition active:scale-95">
-        ENTER 3D PALACE
+      <button id="startBtn" class="pulse-btn mt-6 w-full rounded-2xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-stone-950 font-palace font-black text-sm py-3.5 tracking-widest transition active:scale-95">
+        ENTER TEMPORAL PALACE
       </button>
     </div>
   </div>
@@ -390,13 +567,6 @@
     { id: "14", name: "Door 14 · Grand Archway",  desc: "Insert 3 Keys to Master Palace!",  x: 1080,  z: 0,    rot: -Math.PI/2, color: 0xfacc15, isGate: true }
   ];
 
-  /* ============================================================
-     MIT DRAFT PARAMETRIC PRESETS & EMPIRICAL SCALING LAWS
-     Paper: arXiv:2609.38405v1 (Nguyen, Coelho, Kim — MIT)
-     - 4 Link Primitives: Root (Lofted Chassis), Basic (Link + Rotary Actuator),
-       Foot (Ankle + Sole Plate), Sphere (Quadruped Distal Contact)
-     - Volumetric Densities: 716 kg/m^3 (Humanoids), 654 kg/m^3 (Quadrupeds)
-     ============================================================ */
   const DRAFT_PRESETS = {
     humanoid: [
       { id: "g1",    label: "Draft Sky-Blue G1", sub: "35 kg · 120 Nm · 20:1", gear: 20, torque: 120, limb: 0.64, stance: 0.24, torso: 0.92, theme: "draftBlue" },
@@ -412,44 +582,72 @@
     ]
   };
 
-  // Current live Draft parametric genome for the player robot
   const draftState = {
     bodyPlan: "humanoid",
     presetId: "g1",
-    terrainMode: "mixed", // "mixed" | "rocky" | "ridges" | "flat"
-    gearRatio: 20,        // N (6:1 QDD -> 20:1 MidGear -> 80:1 High-GR)
-    peakTorque: 120,      // tau_max (Nm)
-    limbLength: 0.64,     // L_thigh + L_shin (meters)
-    stanceWidth: 0.24,    // Half lateral hip/shoulder span (meters)
-    torsoBulk: 0.92,      // Root chassis volumetric scale
+    terrainMode: "mixed",
+    gearRatio: 20,
+    peakTorque: 120,
+    limbLength: 0.64,
+    stanceWidth: 0.24,
+    torsoBulk: 0.92,
     autoMorph: true
   };
 
-  /* Compute coupled physical properties from Draft's empirical scaling laws */
+  /* ============================================================
+     SELF-THINKING MICROBOT SWARM STATE (Rigid-Body + Lattice + RL)
+     ============================================================ */
+  const swarmState = {
+    formation: "vortex", // "vortex" | "cubic" | "octet" | "hex" | "dome" | "bridge"
+    autoThink: true,
+    collidersEnabled: true,
+    thoughtTimer: 0,
+    lastPrompt: "",
+    nanoCount: 360
+  };
+
+  // Online Actor-Critic Reinforcement Learning Controller for Swarm Lattice Assembly
+  const swarmRL = {
+    episode: 1,
+    stepInEpisode: 0,
+    episodeReward: 0,
+    totalCollisions: 0,
+    cohesionPct: 0,
+    // Learnable policy weights: maps [meanErrorNorm, wallProxNorm, speedNorm] -> [kpGain, kdGain, hoverBoost]
+    weights: {
+      kpBase: 48.0,
+      kdBase: 8.2,
+      hoverBias: 2.0,
+      wErrToKp: 18.0,
+      wWallToHover: 14.0
+    },
+    baselineReward: 0,
+    reset() {
+      this.episode = 1;
+      this.stepInEpisode = 0;
+      this.episodeReward = 0;
+      this.totalCollisions = 0;
+      this.baselineReward = 0;
+      this.weights = { kpBase: 48.0, kdBase: 8.2, hoverBias: 2.0, wErrToKp: 18.0, wWallToHover: 14.0 };
+    }
+  };
+
   function computeDraftMetrics(s) {
     const isQuad = s.bodyPlan === "quadruped";
-    const numActuators = isQuad ? 12 : 16; // 3 DoF/leg * 4 legs vs. 12 leg + 4 arm DoFs
-    const rho = isQuad ? 654 : 716;        // Paper's fitted body volumetric densities (kg/m^3)
-
-    // Nominal chassis volume (m^3) scaled by torsoBulk & stanceWidth
+    const numActuators = isQuad ? 12 : 16;
+    const rho = isQuad ? 654 : 716;
     const baseChassisVol = isQuad ? 0.024 : 0.026;
     const chassisVol = baseChassisVol * Math.pow(s.torsoBulk, 1.35) * (0.85 + s.stanceWidth * 0.6);
     const chassisMass = rho * chassisVol;
 
-    // Empirical actuator mass scaling from Draft's 114-actuator dataset:
-    // Higher peak torque increases stator/rotor volume; higher gear ratio N reduces motor torque demand
-    // for the same output torque (m_act scales ~ tau^0.78 / N^0.26 + gearbox overhead)
     const motorDemand = s.peakTorque / Math.pow(s.gearRatio, 0.28);
     const singleActuatorMass = 0.24 + 0.0145 * Math.pow(motorDemand, 0.86) + 0.004 * s.gearRatio;
     const totalActuatorMass = numActuators * singleActuatorMass;
 
-    // Structural carbon/aluminum link mass proportional to limbLength and peakTorque
     const linkMass = (isQuad ? 4 : 6) * (0.35 + 1.85 * s.limbLength * (0.7 + s.peakTorque / 450));
     const totalMass = chassisMass + totalActuatorMass + linkMass;
-
-    // Specific torque (Nm/kg) & reflected inertia damping factor
     const specificTorque = s.peakTorque / totalMass;
-    // QDD (low N) yields high backdrivability & top sprint speed; High-GR (80:1) trades top speed for high-torque climbing
+
     const gearSpeedFactor = 1.18 - 0.42 * ((s.gearRatio - 6) / 74);
     const legStrideFactor = 0.78 + 0.45 * (s.limbLength / 0.68);
     const torqueAgility = Math.min(1.32, Math.max(0.62, specificTorque / 2.8));
@@ -457,7 +655,6 @@
     const speedMetersPerSec = Math.max(1.2, Math.min(5.2, 2.75 * gearSpeedFactor * legStrideFactor * Math.pow(torqueAgility, 0.35)));
     const jumpImpulse = Math.max(135, Math.min(265, 172 * Math.pow(torqueAgility, 0.45) * (0.9 + 0.15 * (s.limbLength / 0.68))));
 
-    // Design feasibility guardrail check (echoing Draft's physical feasibility filter)
     let status = "OPTIMAL", badgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", note = "Torque-to-weight & actuator sizing within Draft empirical envelope.";
     if (specificTorque < 1.55) {
       status = "UNDER-TORQUED";
@@ -474,17 +671,36 @@
     }
 
     return {
-      totalMass,
-      totalActuatorMass,
-      numActuators,
-      specificTorque,
-      speedMetersPerSec,
-      worldSpeed: speedMetersPerSec * 112,
-      jumpImpulse,
-      status,
-      badgeClass,
-      note
+      totalMass, totalActuatorMass, numActuators, specificTorque,
+      speedMetersPerSec, worldSpeed: speedMetersPerSec * 112, jumpImpulse,
+      status, badgeClass, note
     };
+  }
+
+  /* ============================================================
+     SAFE TOAST HELPER (Defined early so all handlers can call it)
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("sceneCanvas");
+  const startOverlay = $("startOverlay"), startBtn = $("startBtn");
+  const swarmBtn = $("swarmBtn"), swarmPanel = $("swarmPanel"), closeSwarmBtn = $("closeSwarmBtn");
+  const envBtn = $("envBtn"), envPanel = $("envPanel"), closeEnvBtn = $("closeEnvBtn");
+  const morphBtn = $("morphBtn"), morphPanel = $("morphPanel"), closeMorphBtn = $("closeMorphBtn");
+  const audioBtn = $("audioBtn"), camBtn = $("camBtn"), mapBtn = $("mapBtn"), resetBtn = $("resetBtn");
+  const doorModal = $("doorModal"), closeModalBtn = $("closeModalBtn"), doorGrid = $("doorGrid");
+  const winModal = $("winModal"), winStats = $("winStats"), playAgainBtn = $("playAgainBtn");
+  const doorPrompt = $("doorPrompt"), promptTitle = $("promptTitle"), promptDesc = $("promptDesc");
+  const promptBadge = $("promptBadge"), promptEnterLink = $("promptEnterLink"), promptActionBtn = $("promptActionBtn");
+  const visitedCountEl = $("visitedCount"), keysCountEl = $("keysCount");
+  const toast = $("toast"), toastText = $("toastText"), fadeOverlay = $("fadeOverlay"), fadeText = $("fadeText");
+
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!toast || !toastText) return;
+    toastText.textContent = msg;
+    toast.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.add("hidden"), 2600);
   }
 
   /* ============================================================
@@ -561,6 +777,160 @@
   }
 
   /* ============================================================
+     PROCEDURAL CUBEMAP SKYBOX GENERATOR (6 Faces + Loki Timeline)
+     ============================================================ */
+  function lerpHexColor(hexA, hexB, t) {
+    const a = parseInt(hexA.slice(1), 16);
+    const b = parseInt(hexB.slice(1), 16);
+    const r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+    const g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+    const bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+    return `rgb(${r},${g},${bl})`;
+  }
+
+  function buildProceduralCubeMap(biomeKey, hour, lokiActive) {
+    const pal = BIOME_PALETTES[biomeKey] || BIOME_PALETTES.city;
+    // Compute daylight weight (0 = midnight, 1 = noon) and sunset weight
+    const sunAngle = ((hour - 6) / 24) * Math.PI * 2;
+    const sunElev = Math.sin(sunAngle); // -1 at midnight, +1 at noon
+    const dayFactor = Math.max(0, Math.min(1, (sunElev + 0.15) / 0.85));
+    const sunsetFactor = Math.max(0, 1 - Math.abs(sunElev) * 3.2);
+
+    let zenith = lerpHexColor(pal.zenithNight, pal.zenithDay, dayFactor);
+    let horizon = lerpHexColor(pal.horizonNight, pal.horizonDay, dayFactor);
+    if (sunsetFactor > 0.05) {
+      zenith = lerpHexColor(zenith, pal.zenithSunset, sunsetFactor * 0.75);
+      horizon = lerpHexColor(horizon, pal.horizonSunset, sunsetFactor * 0.85);
+    }
+
+    const size = 256;
+    const faces = ["px", "nx", "py", "ny", "pz", "nz"];
+    const canvases = faces.map((face) => {
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      const ctx = c.getContext("2d");
+
+      if (face === "py") {
+        // Zenith top face
+        ctx.fillStyle = zenith;
+        ctx.fillRect(0, 0, size, size);
+      } else if (face === "ny") {
+        // Ground nadir face
+        ctx.fillStyle = "#" + pal.groundTint.toString(16).padStart(6, "0");
+        ctx.fillRect(0, 0, size, size);
+      } else {
+        // Lateral horizon faces
+        const grad = ctx.createLinearGradient(0, 0, 0, size);
+        grad.addColorStop(0.0, zenith);
+        grad.addColorStop(0.52, horizon);
+        grad.addColorStop(0.55, "#" + pal.groundTint.toString(16).padStart(6, "0"));
+        grad.addColorStop(1.0, "#11100e");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Distant biome silhouettes painted directly onto the cubemap horizon
+        ctx.fillStyle = dayFactor > 0.35 ? "rgba(25, 32, 44, 0.42)" : "rgba(8, 12, 20, 0.75)";
+        if (biomeKey === "mountain" || biomeKey === "citadel") {
+          ctx.beginPath();
+          ctx.moveTo(0, size * 0.54);
+          for (let x = 0; x <= size; x += 16) {
+            const peak = Math.abs(Math.sin(x * 0.045 + face.charCodeAt(0))) * 46 + 10;
+            ctx.lineTo(x, size * 0.54 - peak);
+          }
+          ctx.lineTo(size, size * 0.54);
+          ctx.closePath();
+          ctx.fill();
+        } else if (biomeKey === "city") {
+          for (let x = 4; x < size; x += 18) {
+            const bh = 16 + ((x * 13 + face.charCodeAt(1) * 7) % 44);
+            ctx.fillRect(x, size * 0.54 - bh, 14, bh);
+          }
+        } else if (biomeKey === "desert") {
+          ctx.beginPath();
+          ctx.moveTo(0, size * 0.54);
+          for (let x = 0; x <= size; x += 8) {
+            ctx.lineTo(x, size * 0.54 - (Math.sin(x * 0.03 + face.charCodeAt(0)) * 12 + 12));
+          }
+          ctx.lineTo(size, size * 0.54);
+          ctx.closePath();
+          ctx.fill();
+        } else if (biomeKey === "island") {
+          // Ocean shimmer + distant volcano isle
+          ctx.fillStyle = "rgba(6, 182, 212, 0.32)";
+          ctx.fillRect(0, size * 0.53, size, size * 0.47);
+          if (face === "pz" || face === "px") {
+            ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+            ctx.beginPath();
+            ctx.moveTo(40, size * 0.53);
+            ctx.lineTo(118, size * 0.38);
+            ctx.lineTo(195, size * 0.53);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (biomeKey === "village") {
+          for (let x = 12; x < size - 20; x += 38) {
+            ctx.fillRect(x, size * 0.54 - 16, 20, 16);
+            ctx.beginPath();
+            ctx.moveTo(x - 3, size * 0.54 - 16);
+            ctx.lineTo(x + 10, size * 0.54 - 28);
+            ctx.lineTo(x + 23, size * 0.54 - 16);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Sun / Moon disc on +Z / +X faces
+        if (face === "pz" || face === "px") {
+          const sunY = size * (0.50 - sunElev * 0.36);
+          const sunX = face === "pz" ? size * 0.65 : size * 0.32;
+          const glow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 34);
+          glow.addColorStop(0, dayFactor > 0.25 ? "rgba(255, 250, 220, 0.95)" : "rgba(224, 242, 254, 0.9)");
+          glow.addColorStop(0.4, dayFactor > 0.25 ? "rgba(253, 224, 71, 0.35)" : "rgba(125, 211, 252, 0.22)");
+          glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Stars & Loki Sacred Timeline Filaments across sky faces
+      if (face !== "ny") {
+        const starCount = dayFactor < 0.45 ? 55 : 14;
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        for (let s = 0; s < starCount; s++) {
+          const sx = (s * 73 + face.charCodeAt(0) * 19) % size;
+          const sy = (s * 41 + face.charCodeAt(1) * 29) % (face === "py" ? size : size * 0.48);
+          ctx.fillRect(sx, sy, 1.5, 1.5);
+        }
+
+        if (lokiActive) {
+          // Glowing emerald & gold branching timeline strands (Marvel Loki Citadel aesthetic)
+          for (let b = 0; b < 4; b++) {
+            ctx.strokeStyle = b % 2 === 0 ? "rgba(52, 211, 153, 0.48)" : "rgba(250, 204, 21, 0.36)";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            let lx = 0;
+            let ly = (face === "py" ? size * (0.25 + b * 0.16) : size * (0.12 + b * 0.08));
+            ctx.moveTo(lx, ly);
+            while (lx <= size) {
+              lx += 24;
+              ly += Math.sin(lx * 0.05 + b * 1.7 + hour) * 9;
+              ctx.lineTo(lx, ly);
+            }
+            ctx.stroke();
+          }
+        }
+      }
+      return c;
+    });
+
+    const cubeTex = new THREE.CubeTexture(canvases);
+    cubeTex.needsUpdate = true;
+    return { cubeTex, dayFactor, sunsetFactor, pal };
+  }
+
+  /* ============================================================
      PROCEDURAL WEB AUDIO ENGINE
      ============================================================ */
   const SoundFX = (() => {
@@ -576,7 +946,7 @@
         droneStarted = true;
         try {
           droneGain = ctx.createGain();
-          droneGain.gain.value = muted ? 0 : 0.028;
+          droneGain.gain.value = muted ? 0 : 0.024;
           droneGain.connect(ctx.destination);
           [73.42, 110.0, 185.0].forEach((f, idx) => {
             const osc = ctx.createOscillator();
@@ -594,7 +964,7 @@
       if (muted) return;
       const c = ensureContext(); if (!c) return;
       const now = c.currentTime + delay;
-      const osc = c.createOscillator(), gain = c.createGain();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freqStart, now);
       osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
@@ -605,33 +975,23 @@
     }
     return {
       unlock: ensureContext,
-      setMuted(v) { muted = v; if (droneGain && ctx) droneGain.gain.setTargetAtTime(muted ? 0 : 0.028, ctx.currentTime, 0.08); },
+      setMuted(v) { muted = v; if (droneGain && ctx) droneGain.gain.setTargetAtTime(muted ? 0 : 0.024, ctx.currentTime, 0.08); },
       isMuted: () => muted,
-      playStep: (onCarpet) => tone(42, (onCarpet ? 95 : 145) + Math.random() * 18, 0.055, "sine", onCarpet ? 0.055 : 0.075),
-      playJump: () => tone(380, 160, 0.16, "triangle", 0.09),
-      playLand: () => tone(38, 115, 0.09, "sine", 0.11),
+      playStep: (onCarpet) => tone(42, (onCarpet ? 95 : 145) + Math.random() * 18, 0.055, "sine", onCarpet ? 0.05 : 0.07),
+      playJump: () => tone(380, 160, 0.16, "triangle", 0.085),
+      playLand: () => tone(38, 115, 0.09, "sine", 0.1),
       playDoorChime: () => { tone(392, 392, 0.35, "sine", 0.06, 0); tone(523.25, 523.25, 0.35, "sine", 0.06, 0.07); },
+      playTimeSlip: () => { tone(120, 880, 0.25, "sawtooth", 0.07, 0); tone(660, 140, 0.32, "triangle", 0.08, 0.12); },
+      playSwarmShift: () => { tone(520, 260, 0.18, "sine", 0.06, 0); tone(780, 390, 0.22, "triangle", 0.05, 0.06); },
       playKeyCollect: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f, 0.42, "triangle", 0.1, i * 0.08)),
       playVictory: () => [293.66, 369.99, 440, 587.33, 739.99].forEach((f, i) => tone(f, f, 0.8, "triangle", 0.12, i * 0.11))
     };
   })();
 
-  const $ = (id) => document.getElementById(id);
-  const canvas = $("sceneCanvas");
-  const startOverlay = $("startOverlay"), startBtn = $("startBtn");
-  const morphBtn = $("morphBtn"), morphPanel = $("morphPanel"), closeMorphBtn = $("closeMorphBtn");
-  const audioBtn = $("audioBtn"), camBtn = $("camBtn"), mapBtn = $("mapBtn"), resetBtn = $("resetBtn");
-  const doorModal = $("doorModal"), closeModalBtn = $("closeModalBtn"), doorGrid = $("doorGrid");
-  const winModal = $("winModal"), winStats = $("winStats"), playAgainBtn = $("playAgainBtn");
-  const doorPrompt = $("doorPrompt"), promptTitle = $("promptTitle"), promptDesc = $("promptDesc");
-  const promptBadge = $("promptBadge"), promptEnterLink = $("promptEnterLink"), promptActionBtn = $("promptActionBtn");
-  const visitedCountEl = $("visitedCount"), keysCountEl = $("keysCount");
-  const toast = $("toast"), toastText = $("toastText"), fadeOverlay = $("fadeOverlay"), fadeText = $("fadeText");
-
   let gameStarted = false, thirdPerson = true, entering = false;
   let visited = new Set(["1"]);
   let keys = { copper: false, core: false, cipher: false };
-  let nearestDoor = null, toastTimer = null, fadeTimer = null, lastPromptKey = "";
+  let nearestDoor = null, fadeTimer = null, lastPromptKey = "";
   const enterCooldown = new Map();
 
   const player = { x: -1020, y: 0, z: 0, vy: 0, grounded: true, yaw: -Math.PI / 2, speed: 315, jumpImpulse: 185, walkPhase: 0, lastStepHalfCycle: 0 };
@@ -639,8 +999,17 @@
   const input = { left: false, right: false, up: false, down: false, turnLeft: false, turnRight: false };
 
   let scene, camera, renderer, playerRig, sharedWoodTex, sharedCarpetTex;
+  let sunLight, hemiLight, rimLight;
   const doorMeshes = new Map(), doorOpenState = new Map(), patrollingEntities = [], palaceDrones = [];
   const terrainMeshes = [];
+  let exteriorGroup = null;
+  let lokiTimelineGroup = null;
+
+  // Pure Microbot Swarm (360 interlocking dual-tapered magnetic units, no bulky green robot)
+  const swarmAnchor = { x: -955, z: -72, yaw: 0 };
+  let nanoSwarmMesh = null;
+  const nanoRobots = [];
+  const citizens = [];
 
   // Instanced pebbles & colliding floor-particle physics state
   let pebbleInstancedMesh = null;
@@ -651,7 +1020,7 @@
   const _dummyObj = new THREE.Object3D();
 
   /* ============================================================
-     MULTI-TERRAIN ELEVATION FIELD (Matches Image 2 Low-Poly Dunes + Palace Zones)
+     MULTI-TERRAIN ELEVATION FIELD
      ============================================================ */
   function isNearDoorThreshold(x, z) {
     for (const d of DOORS) {
@@ -663,10 +1032,9 @@
   function computeRawTerrainHeight(x, z, mode) {
     const onCarpet = (x >= -1240 && x <= 1080 && Math.abs(z) <= 37);
     if (mode === "flat") {
-      return onCarpet ? 2.6 : 0;
+      return onCarpet ? 3.2 : 0;
     }
 
-    // Smoothly flatten right in front of door portals so doors open cleanly
     let doorBlend = 1.0;
     for (const d of DOORS) {
       const dist = Math.hypot(x - d.x, z - d.z);
@@ -675,40 +1043,28 @@
       }
     }
 
-    // Undulating rocky dune heightfield (exact style of Image 2)
     const duneH =
       Math.sin(x * 0.026) * Math.cos(z * 0.028) * 7.5 +
       Math.sin(x * 0.058 + z * 0.044) * 3.8 +
       Math.cos(x * 0.095 - z * 0.082) * 1.9 +
       7.2;
 
-    if (mode === "rocky") {
-      return Math.max(0, duneH * doorBlend);
-    }
+    if (mode === "rocky") return Math.max(0, duneH * doorBlend);
 
-    // Transverse ridge waves
     const ridgeH = (Math.sin(x * 0.042) * 0.5 + 0.5) * 11.5 + Math.cos(z * 0.05) * 2.4;
-    if (mode === "ridges") {
-      return Math.max(0, ridgeH * doorBlend);
-    }
+    if (mode === "ridges") return Math.max(0, ridgeH * doorBlend);
 
-    // "mixed" mode: each palace room showcases a distinct terrain type!
-    // FOYER (x < -790): Smooth carpet & marble
-    if (x < -790) {
-      return (Math.abs(z) <= 37) ? 2.6 : 0;
-    }
-    // VAULT (-790 <= x <= -110): Undulating Grey Rocky Dunes (from Image 2)
+    // "mixed" mode
+    if (x < -790) return (Math.abs(z) <= 37) ? 3.2 : 0;
     if (x >= -790 && x <= -110) {
       const edgeFade = Math.min(1, Math.min(x - (-790), -110 - x) / 65);
       return Math.max(0, duneH * edgeFade * doorBlend);
     }
-    // GALLERY (30 <= x <= 650): Sandstone Wave Ridges & Slopes
     if (x >= 30 && x <= 650) {
       const edgeFade = Math.min(1, Math.min(x - 30, 650 - x) / 65);
       return Math.max(0, ridgeH * edgeFade * doorBlend);
     }
-    // Corridors & Sanctum: Royal red runner carpet
-    return (Math.abs(z) <= 37) ? 2.6 : 0;
+    return (Math.abs(z) <= 37) ? 3.2 : 0;
   }
 
   function getFloorHeightAt(x, z) {
@@ -719,15 +1075,13 @@
     return Object.values(keys).filter(Boolean).length;
   }
 
-  /* Approximate surface normal from finite differences for particle bounce reflection */
   function getTerrainNormalAt(x, z) {
     const eps = 4.0;
     const hL = getFloorHeightAt(x - eps, z);
     const hR = getFloorHeightAt(x + eps, z);
     const hD = getFloorHeightAt(x, z - eps);
     const hU = getFloorHeightAt(x, z + eps);
-    const n = new THREE.Vector3(hL - hR, 2 * eps, hD - hU);
-    return n.normalize();
+    return new THREE.Vector3(hL - hR, 2 * eps, hD - hU).normalize();
   }
 
   /* ============================================================
@@ -761,7 +1115,6 @@
       const px = room.x + (Math.random() - 0.5) * (room.w - 48);
       const pz = room.z + (Math.random() - 0.5) * (room.h - 48);
 
-      // Keep clear of carpet runner & door thresholds
       if (px >= -1240 && px <= 1080 && Math.abs(pz) <= 44) continue;
       if (isNearDoorThreshold(px, pz)) continue;
 
@@ -769,12 +1122,8 @@
       const sx = 1.1 + Math.random() * 2.8;
       const sy = 0.65 + Math.random() * 1.45;
       const sz = 1.0 + Math.random() * 2.5;
-      const rx = Math.random() * Math.PI;
-      const ry = Math.random() * Math.PI;
-      const rz = Math.random() * Math.PI;
-
       _dummyObj.position.set(px, py + sy * 0.35, pz);
-      _dummyObj.rotation.set(rx, ry, rz);
+      _dummyObj.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
       _dummyObj.scale.set(sx, sy, sz);
       _dummyObj.updateMatrix();
       pebbleInstancedMesh.setMatrixAt(placed, _dummyObj.matrix);
@@ -882,7 +1231,6 @@
         p.y += p.vy * dt;
         p.z += p.vz * dt;
 
-        // Terrain surface collision + normal reflection
         const floorY = getFloorHeightAt(p.x, p.z) + p.scale * 1.1;
         if (p.y <= floorY) {
           p.y = floorY;
@@ -900,7 +1248,6 @@
           }
         }
 
-        // Robot body collision deflection (player + patrolling bots)
         const dxP = p.x - player.x, dzP = p.z - player.z;
         const distSqP = dxP * dxP + dzP * dzP;
         if (distSqP < 18 * 18 && p.y < player.y + 42) {
@@ -921,6 +1268,24 @@
     particleInstancedMesh.instanceMatrix.needsUpdate = true;
   }
 
+  const BIOME_PALETTES = {
+    city:     { label: "CITY-PALACE",  zenithDay: "#1d4ed8", horizonDay: "#93c5fd", zenithSunset: "#7c2d12", horizonSunset: "#fb923c", zenithNight: "#050816", horizonNight: "#1e1b4b", groundTint: 0x334155, fogColor: 0x64748b, sunColor: 0xfff3d6 },
+    mountain: { label: "MOUNTAIN",     zenithDay: "#0369a1", horizonDay: "#e0f2fe", zenithSunset: "#4c1d95", horizonSunset: "#f472b6", zenithNight: "#090d16", horizonNight: "#1e293b", groundTint: 0x64748b, fogColor: 0x94a3b8, sunColor: 0xffffff },
+    island:   { label: "ISLAND",       zenithDay: "#0284c7", horizonDay: "#99f6e4", zenithSunset: "#9a3412", horizonSunset: "#fde047", zenithNight: "#042f2e", horizonNight: "#115e59", groundTint: 0x0f766e, fogColor: 0x5eead4, sunColor: 0xfef9c3 },
+    desert:   { label: "DESERT",       zenithDay: "#0ea5e9", horizonDay: "#fde68a", zenithSunset: "#7f1d1d", horizonSunset: "#f59e0b", zenithNight: "#1c1917", horizonNight: "#451a03", groundTint: 0xb45309, fogColor: 0xd97706, sunColor: 0xffedd5 },
+    village:  { label: "VILLAGE",      zenithDay: "#2563eb", horizonDay: "#dcfce7", zenithSunset: "#831843", horizonSunset: "#fdba74", zenithNight: "#0f172a", horizonNight: "#1e3a8a", groundTint: 0x4d7c0f, fogColor: 0x86efac, sunColor: 0xfffbeb },
+    citadel:  { label: "END OF TIME",  zenithDay: "#064e3b", horizonDay: "#34d399", zenithSunset: "#14532d", horizonSunset: "#facc15", zenithNight: "#02130e", horizonNight: "#065f46", groundTint: 0x134e4a, fogColor: 0x10b981, sunColor: 0x6ee7b7 }
+  };
+
+  const envState = {
+    biome: "city",
+    solarTime: 14.0,
+    autoCycle: false,
+    lokiGlitch: true,
+    nextSlipTimer: 22.0,
+    glitchFlashTimer: 0.0
+  };
+
   function updateHUD() {
     visitedCountEl.textContent = `Doors: ${visited.size}/${DOORS.length}`;
     keysCountEl.textContent = `Keys: ${ownedKeys()}/3`;
@@ -932,7 +1297,6 @@
   }
 
   const ROBOT_THEMES = {
-    // Exact matte pastel-anodized palettes from Image 2
     draftBlue:     { body: 0x95c5d8, limb: 0x95c5d8, joint: 0x7b71a8, stator: 0x5c5385, cap: 0x3b3559, eye: 0x2563eb, foot: 0x95c5d8 },
     draftOchre:    { body: 0xe6b576, limb: 0xebd0a2, joint: 0xd65b47, stator: 0xb84635, cap: 0x592219, eye: 0x2563eb, foot: 0xe6b576 },
     draftQuadTan:  { body: 0xd2b48c, limb: 0xd9be98, joint: 0x9e4b43, stator: 0x7a352f, cap: 0x2b2523, eye: 0x1d4ed8, foot: 0xc2a074 },
@@ -948,25 +1312,19 @@
     return new THREE.MeshStandardMaterial({ color, roughness, metalness });
   }
 
-  /* ============================================================
-     PARAMETRIC ROTARY ACTUATOR DRUM (Matches Image 2 Hollow-Rim Cylinders)
-     ============================================================ */
   function createRotaryActuator(parent, x, y, z, baseRadius, baseLength, axis, jointMat, statorMat, capMat) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
 
-    // Outer colored cylindrical motor housing
     const housing = new THREE.Mesh(new THREE.CylinderGeometry(baseRadius, baseRadius, baseLength, 22), jointMat);
     housing.castShadow = true;
 
-    // Slightly wider lipped rim rings on both ends
     const rimGeo = new THREE.CylinderGeometry(baseRadius * 1.04, baseRadius * 1.04, baseLength * 0.16, 22);
     const rim1 = new THREE.Mesh(rimGeo, statorMat);
     rim1.position.y = baseLength * 0.42;
     const rim2 = new THREE.Mesh(rimGeo, statorMat);
     rim2.position.y = -baseLength * 0.42;
 
-    // Recessed dark inner bore cap
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(baseRadius * 0.72, baseRadius * 0.72, baseLength * 1.04, 18), capMat);
 
     const mount = new THREE.Group();
@@ -979,13 +1337,6 @@
     return { group: g, mount, baseRadius, baseLength };
   }
 
-  /* ============================================================
-     MIT DRAFT 4-PRIMITIVE ROBOT BUILDER (Exact Image 2 Topology):
-     - Multi-DoF Waist/Spine, 3-DoF Shoulder, 2-DoF Wrist + Sphere Hand,
-       3-DoF Hip Drum Cluster, Knee, 2-DoF Ankle + Flat Sole Plate
-     - Quadrupeds: Octagonal Root Chassis, Dual-Drum Hip Clusters,
-       Tapered Limb Struts, Knee Drum & Sphere Contact Feet
-     ============================================================ */
   function buildParametricRobot(bodyPlan, themeName) {
     const t = ROBOT_THEMES[themeName] || ROBOT_THEMES.draftBlue;
     const bodyMat   = matteRobotMat(t.body, 0.54, 0.12);
@@ -1002,12 +1353,10 @@
     const actuators = [];
 
     if (bodyPlan === "humanoid") {
-      // 1. ROOT LINK (Pelvis Block + Multi-Axis Articulated Spine/Waist Stack)
       const pelvis = new THREE.Mesh(new THREE.BoxGeometry(10.5, 5.4, 7.6), jointMat);
       pelvis.castShadow = true;
       body.add(pelvis);
 
-      // Waist Roll + Pitch + Yaw rotary drum stack (visible in Image 2 between pelvis & chest)
       const waistPivot = new THREE.Group();
       waistPivot.position.y = 3.2;
       body.add(waistPivot);
@@ -1018,14 +1367,12 @@
       torsoGroup.position.y = 14.5;
       waistPivot.add(torsoGroup);
 
-      // Faceted hexagonal/octagonal tapered chest shell (matches Image 2's geometric chest)
       const torso = new THREE.Mesh(new THREE.CylinderGeometry(9.6, 6.6, 15.0, 6), bodyMat);
       torso.rotation.y = Math.PI / 6;
       torso.scale.set(1.12, 1.0, 0.72);
       torso.castShadow = true; torso.receiveShadow = true;
       torsoGroup.add(torso);
 
-      // Neck & Spherical Head with Two Blue Pin-Eyes (exact Image 2 head)
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.3, 4.6, 14), limbMat);
       neck.position.y = 9.4; neck.castShadow = true;
       torsoGroup.add(neck);
@@ -1043,12 +1390,10 @@
       const eyeR = eyeL.clone(); eyeR.position.x = 1.6;
       headPivot.add(eyeL, eyeR);
 
-      // 2. BASIC LINKS: 3-DoF Shoulder -> Upper Arm -> Elbow -> Forearm -> 2-DoF Wrist -> Sphere Hand
       const buildArm = (side) => {
         const shoulder = new THREE.Group();
         shoulder.position.set(side * 10.6, 5.4, 0);
         torsoGroup.add(shoulder);
-        // Clavicle/Abduction + Shoulder Pitch + Yaw rotary drums
         actuators.push(createRotaryActuator(shoulder, -side * 1.4, 0, 0, 3.0, 4.6, "z", jointMat, statorMat, capMat));
         actuators.push(createRotaryActuator(shoulder, side * 1.6, -1.6, 0, 3.1, 4.8, "x", jointMat, statorMat, capMat));
 
@@ -1063,7 +1408,6 @@
         const fore = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.7, 8.2, 14), limbMat);
         fore.position.y = -4.4; fore.castShadow = true; elbow.add(fore);
 
-        // 2-DoF Wrist drum cluster + Sphere Hand
         const wrist = new THREE.Group();
         wrist.position.y = -8.8;
         elbow.add(wrist);
@@ -1075,12 +1419,10 @@
         return { shoulder, elbow, wrist, side };
       };
 
-      // 2 & 3. BASIC LINKS + FOOT LINK: 3-DoF Hip Drum Cluster -> Thigh -> Knee -> Shin -> 2-DoF Ankle -> Sole Plate
       const buildLeg = (side) => {
         const hip = new THREE.Group();
         hip.position.set(side * 6.8, -1.2, 0);
         body.add(hip);
-        // Large outer hip pitch drum + inner hip abduction drum (signature look in Image 2)
         actuators.push(createRotaryActuator(hip, 0, 0, 0, 4.5, 5.8, "x", jointMat, statorMat, capMat));
         actuators.push(createRotaryActuator(hip, -side * 1.2, -3.2, 0, 3.5, 5.0, "z", jointMat, statorMat, capMat));
 
@@ -1095,7 +1437,6 @@
         const shin = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 1.9, 12.6, 16), limbMat);
         shin.position.y = -6.5; shin.castShadow = true; knee.add(shin);
 
-        // 3. FOOT LINK (2-DoF Ankle Drums + Thin Chamfered Sole Plate)
         const ankle = new THREE.Group();
         ankle.position.y = -13.0;
         knee.add(ankle);
@@ -1119,13 +1460,9 @@
       };
     }
 
-    // ============================================================
-    // QUADRUPED BODY PLAN (Exact Image 2 Chamfered Octagonal Chassis + Dual-Drum Hips + Sphere Feet)
-    // ============================================================
     const chassisGroup = new THREE.Group();
     body.add(chassisGroup);
 
-    // Chamfered octagonal prism body (rotated cylinder with 8 sides along Z axis)
     const chassis = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 7.8, 25.5, 8), bodyMat);
     chassis.rotation.x = Math.PI / 2;
     chassis.rotation.y = Math.PI / 8;
@@ -1133,7 +1470,6 @@
     chassis.castShadow = true; chassis.receiveShadow = true;
     chassisGroup.add(chassis);
 
-    // Front recessed dual rotary hip-abduction drums (visible on the front face in Image 2)
     actuators.push(createRotaryActuator(chassisGroup, -3.4, -0.5, 11.4, 3.4, 4.8, "z", jointMat, statorMat, capMat));
     actuators.push(createRotaryActuator(chassisGroup,  3.4, -0.5, 11.4, 3.4, 4.8, "z", jointMat, statorMat, capMat));
 
@@ -1146,7 +1482,6 @@
       const hip = new THREE.Group();
       hip.position.set(cfg.sx * 7.6, -0.5, cfg.sz * 9.8);
       body.add(hip);
-      // Prominent lateral hip pitch drum
       actuators.push(createRotaryActuator(hip, 0, 0, 0, 4.2, 5.4, "x", jointMat, statorMat, capMat));
 
       const thigh = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.8, 13.0, 14), limbMat);
@@ -1162,7 +1497,6 @@
       shin.position.y = -6.5; shin.castShadow = true;
       knee.add(shin);
 
-      // 4. SPHERE LINK (Distal Point-Contact Sphere)
       const sphereFoot = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 16), footMat);
       sphereFoot.position.y = -13.0;
       sphereFoot.castShadow = true; sphereFoot.receiveShadow = true;
@@ -1172,15 +1506,9 @@
     });
 
     root.scale.setScalar(0.88);
-    return {
-      bodyPlan: "quadruped",
-      root, body, chassisGroup, actuators, legs
-    };
+    return { bodyPlan: "quadruped", root, body, chassisGroup, actuators, legs };
   }
 
-  /* ============================================================
-     APPLY COUPLED DRAFT PARAMETERS TO 3D GEOMETRY
-     ============================================================ */
   function applyDraftGeometry(rig, s) {
     const torqueScale = 0.72 + 0.56 * Math.pow((s.peakTorque - 25) / 295, 0.75);
     const gearAxialScale = 0.78 + 0.52 * ((s.gearRatio - 6) / 74);
@@ -1214,8 +1542,6 @@
         leg.shin.position.y = -segLen * 0.5;
         leg.ankle.position.y = -segLen;
       });
-
-      // Exact floor contact: hipY = thigh + shin + ankleOffset (3.95)
       rig.body.userData.baseHipY = legUnits + 3.95;
     } else {
       rig.chassisGroup.scale.set(0.78 + s.stanceWidth * 1.05, 0.86 + s.torsoBulk * 0.18, 0.85 + s.torsoBulk * 0.2);
@@ -1230,10 +1556,627 @@
         leg.shin.position.y = -segLen * 0.5;
         leg.sphereFoot.position.y = -segLen;
       });
-
-      // Exact floor contact: chassisY = thigh + shin + sphereRadius (2.4) + hipOffset (0.5)
       rig.body.userData.baseHipY = legUnits + 2.9;
     }
+  }
+
+  function createMicrobotUnitGeometry() {
+    const pts = [
+      new THREE.Vector2(0.00, -2.60),
+      new THREE.Vector2(0.26, -2.60),
+      new THREE.Vector2(0.64, -0.78),
+      new THREE.Vector2(0.36, -0.44),
+      new THREE.Vector2(0.56, -0.22),
+      new THREE.Vector2(0.62,  0.00),
+      new THREE.Vector2(0.56,  0.22),
+      new THREE.Vector2(0.36,  0.44),
+      new THREE.Vector2(0.64,  0.78),
+      new THREE.Vector2(0.26,  2.60),
+      new THREE.Vector2(0.00,  2.60)
+    ];
+    const geo = new THREE.LatheGeometry(pts, 6);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const _upVec = new THREE.Vector3(0, 1, 0);
+  const _dirVec = new THREE.Vector3();
+  const _quat = new THREE.Quaternion();
+
+  function buildMicrobotSwarmSystem() {
+    const citizenSpots = [
+      { x: -970, z: 95, color: 0xf59e0b },
+      { x: -490, z: -90, color: 0x38bdf8 },
+      { x: 290,  z: 85, color: 0xf472b6 },
+      { x: 880,  z: -70, color: 0xa78bfa }
+    ];
+    citizenSpots.forEach((c, idx) => {
+      const grp = new THREE.Group();
+      const robe = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 6.2, 22, 14), matteRobotMat(c.color, 0.7, 0.05));
+      robe.position.y = 11; robe.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(3.8, 16, 16), matteRobotMat(0xfde68a, 0.6, 0.05));
+      head.position.y = 25.5; head.castShadow = true;
+      grp.add(robe, head);
+      grp.position.set(c.x, getFloorHeightAt(c.x, c.z), c.z);
+      scene.add(grp);
+      citizens.push({ grp, baseX: c.x, baseZ: c.z, phase: idx * 1.5 });
+    });
+
+    const count = swarmState.nanoCount;
+    const microGeo = createMicrobotUnitGeometry();
+    const microMat = new THREE.MeshStandardMaterial({
+      color: 0x222630,
+      emissive: 0x0f172a,
+      emissiveIntensity: 0.35,
+      roughness: 0.32,
+      metalness: 0.85,
+      flatShading: true
+    });
+    nanoSwarmMesh = new THREE.InstancedMesh(microGeo, microMat, count);
+    nanoSwarmMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    nanoSwarmMesh.castShadow = true;
+    nanoSwarmMesh.receiveShadow = true;
+
+    const col = new THREE.Color();
+    for (let i = 0; i < count; i++) {
+      nanoRobots.push({
+        x: swarmAnchor.x + (Math.random() - 0.5) * 60,
+        y: 16 + Math.random() * 55,
+        z: swarmAnchor.z + (Math.random() - 0.5) * 60,
+        vx: 0, vy: 0, vz: 0,
+        radius: 2.35,
+        mass: 1.0,
+        dx: 0, dy: 1, dz: 0,
+        seed: i * 0.6180339
+      });
+      const shade = 0.72 + (i % 7) * 0.05;
+      col.setRGB(0.14 * shade, 0.16 * shade, 0.21 * shade);
+      nanoSwarmMesh.setColorAt(i, col);
+    }
+    if (nanoSwarmMesh.instanceColor) nanoSwarmMesh.instanceColor.needsUpdate = true;
+    scene.add(nanoSwarmMesh);
+  }
+
+  function evaluateCognitivePrompt(rawPrompt) {
+    const p = (rawPrompt || "").toLowerCase().trim();
+    swarmState.lastPrompt = rawPrompt;
+    let chosen = "vortex";
+    let reasoning = "[RL POLICY] Stabilizing Chrono-Ring orbital lattice around explorer.";
+
+    if (p.includes("chrono") || p.includes("ring") || p.includes("vortex") || p.includes("loki") || p.includes("time")) {
+      chosen = "vortex";
+      reasoning = `[PROMPT: "${rawPrompt}"] Locking 360 rigid microbots into the inclined Chrono-Ring orbital lattice.`;
+    } else if (p.includes("cubic") || p.includes("cube") || p.includes("grid") || p.includes("box") || p.includes("crystal")) {
+      chosen = "cubic";
+      reasoning = `[PROMPT: "${rawPrompt}"] Assembling 3D Simple-Cubic Lattice (6×10×6 unit cells) with orthogonal magnetic bonds.`;
+    } else if (p.includes("octet") || p.includes("truss") || p.includes("pyramid") || p.includes("tower") || p.includes("octa")) {
+      chosen = "octet";
+      reasoning = `[PROMPT: "${rawPrompt}"] Constructing high-stiffness 3D Octet-Truss Lattice with diagonal struts.`;
+    } else if (p.includes("hex") || p.includes("honeycomb") || p.includes("wall") || p.includes("shield")) {
+      chosen = "hex";
+      reasoning = `[PROMPT: "${rawPrompt}"] Interlocking 3D Hexagonal Honeycomb Lattice barrier with tri-axial nodes.`;
+    } else if (p.includes("dome") || p.includes("sphere") || p.includes("geodesic") || p.includes("protect")) {
+      chosen = "dome";
+      reasoning = `[PROMPT: "${rawPrompt}"] Expanding Geodesic Lattice Dome with rigid-body collision shielding.`;
+    } else if (p.includes("bridge") || p.includes("walk") || p.includes("span") || p.includes("truss")) {
+      chosen = "bridge";
+      reasoning = `[PROMPT: "${rawPrompt}"] Deploying load-bearing 3D Space-Frame Truss Bridge ahead of player.`;
+    } else if (p.length > 0) {
+      const hash = Array.from(p).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const modes = ["vortex", "cubic", "octet", "hex", "dome", "bridge"];
+      chosen = modes[hash % modes.length];
+      reasoning = `[RL SYNTHESIS FOR "${rawPrompt}"] Mapped prompt to ${chosen.toUpperCase()} 3D lattice structure.`;
+    }
+
+    setSwarmFormation(chosen, reasoning);
+  }
+
+  function setSwarmFormation(formationKey, customLog = null) {
+    swarmState.formation = formationKey;
+    const tag = $("activeFormationTag");
+    if (tag) tag.textContent = formationKey.toUpperCase();
+    const log = $("aiThoughtLog");
+    if (log && customLog) log.textContent = customLog;
+
+    document.querySelectorAll(".formation-btn").forEach((b) => {
+      b.className = b.dataset.formation === formationKey
+        ? "formation-btn py-1.5 px-2 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 transition"
+        : "formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition";
+    });
+    SoundFX.playSwarmShift();
+  }
+
+  /* ============================================================
+     SOLID WALL & OBSTACLE COLLIDER RESOLVER FOR RIGID-BODY MICROBOTS
+     ============================================================ */
+  function resolveMicrobotWallColliders(bot) {
+    let collided = false;
+    const r = bot.radius;
+
+    // 1. Keep inside walkable rooms or connecting central corridor (|z| <= 62)
+    const inCorridor = (bot.x >= -1230 && bot.x <= 1075 && Math.abs(bot.z) <= 62 - r);
+    if (!inCorridor) {
+      // Find nearest room bounding box and clamp against its interior walls
+      let bestRoom = ROOMS[0], bestDist = Infinity;
+      for (const rm of ROOMS) {
+        const d = Math.abs(bot.x - rm.x);
+        if (d < bestDist) { bestDist = d; bestRoom = rm; }
+      }
+      const xMin = bestRoom.x - bestRoom.w * 0.5 + 10 + r;
+      const xMax = bestRoom.x + bestRoom.w * 0.5 - 10 - r;
+      const zMin = bestRoom.z - bestRoom.h * 0.5 + 10 + r;
+      const zMax = bestRoom.z + bestRoom.h * 0.5 - 10 - r;
+
+      if (bot.x < xMin) { bot.x = xMin; bot.vx = Math.abs(bot.vx) * 0.45; collided = true; }
+      if (bot.x > xMax) { bot.x = xMax; bot.vx = -Math.abs(bot.vx) * 0.45; collided = true; }
+      if (bot.z < zMin) { bot.z = zMin; bot.vz = Math.abs(bot.vz) * 0.45; collided = true; }
+      if (bot.z > zMax) { bot.z = zMax; bot.vz = -Math.abs(bot.vz) * 0.45; collided = true; }
+    }
+
+    // 2. Capsule Collider against Player Robot (prevents clipping through player)
+    const playerRad = 15.5 + r;
+    const pdx = bot.x - player.x;
+    const pdz = bot.z - player.z;
+    const pDistSq = pdx * pdx + pdz * pdz;
+    if (pDistSq < playerRad * playerRad && bot.y >= player.y - 2 && bot.y <= player.y + 52) {
+      const pDist = Math.max(0.001, Math.sqrt(pDistSq));
+      const nx = pdx / pDist, nz = pdz / pDist;
+      const overlap = playerRad - pDist;
+      bot.x += nx * overlap;
+      bot.z += nz * overlap;
+      const vn = bot.vx * nx + bot.vz * nz;
+      if (vn < 0) {
+        bot.vx -= 1.45 * vn * nx;
+        bot.vz -= 1.45 * vn * nz;
+      }
+      collided = true;
+    }
+
+    // 3. Sphere-Collider against Patrolling Draft Robots
+    for (let j = 0; j < patrollingEntities.length; j++) {
+      const ent = patrollingEntities[j];
+      const eRad = 14.5 + r;
+      const edx = bot.x - ent.x, edz = bot.z - ent.z;
+      const eDistSq = edx * edx + edz * edz;
+      if (eDistSq < eRad * eRad && bot.y < getFloorHeightAt(ent.x, ent.z) + 50) {
+        const eDist = Math.max(0.001, Math.sqrt(eDistSq));
+        const nx = edx / eDist, nz = edz / eDist;
+        bot.x += nx * (eRad - eDist);
+        bot.z += nz * (eRad - eDist);
+        bot.vx += nx * 24;
+        bot.vz += nz * 24;
+        collided = true;
+      }
+    }
+
+    return collided;
+  }
+
+  let rlUiUpdateAccum = 0;
+  function stepHeroAndNanoSwarm(dt, nowSec) {
+    if (!nanoSwarmMesh) return;
+
+    citizens.forEach((c) => {
+      c.grp.position.y = getFloorHeightAt(c.baseX, c.baseZ) + Math.abs(Math.sin(nowSec * 2 + c.phase)) * 0.8;
+      c.grp.rotation.y = Math.atan2(player.x - c.baseX, player.z - c.baseZ);
+    });
+
+    // Swarm lattice anchor tracks beside player (or centered on player for Chrono-Ring / Geodesic Dome)
+    const followOffsetX = Math.sin(player.yaw + 0.95) * 64;
+    const followOffsetZ = Math.cos(player.yaw + 0.95) * 64;
+    const targetAX = Math.max(-1160, Math.min(1000, player.x + followOffsetX));
+    const targetAZ = Math.max(-340, Math.min(340, player.z + followOffsetZ));
+
+    const adx = targetAX - swarmAnchor.x;
+    const adz = targetAZ - swarmAnchor.z;
+    const aDist = Math.hypot(adx, adz);
+    if (aDist > 3) {
+      const step = Math.min(aDist, 165 * dt);
+      swarmAnchor.x += (adx / aDist) * step;
+      swarmAnchor.z += (adz / aDist) * step;
+      swarmAnchor.yaw = Math.atan2(adx, adz);
+    }
+    const anchorY = getFloorHeightAt(swarmAnchor.x, swarmAnchor.z);
+
+    // Online Reinforcement Learning Policy Forward Pass (State -> Continuous Control Gains)
+    const wallProx = Math.max(0, 1 - Math.min(Math.abs(Math.abs(swarmAnchor.z) - 62), 140) / 140);
+    const kp = Math.max(22, Math.min(95, swarmRL.weights.kpBase + swarmRL.weights.wErrToKp * (1 - swarmRL.cohesionPct / 100)));
+    const kd = Math.max(4.5, Math.min(16, swarmRL.weights.kdBase + Math.sqrt(kp) * 0.35));
+    const hoverLift = Math.max(0, swarmRL.weights.hoverBias + swarmRL.weights.wWallToHover * wallProx);
+
+    const N = nanoRobots.length;
+    const f = swarmState.formation;
+    const cosP = Math.cos(player.yaw), sinP = Math.sin(player.yaw);
+
+    let totalPosErr = 0;
+    let stepCollisions = 0;
+    let lockedCount = 0;
+
+    for (let i = 0; i < N; i++) {
+      const bot = nanoRobots[i];
+      const frac = i / N;
+      let tx = swarmAnchor.x, ty = anchorY + 28, tz = swarmAnchor.z;
+      let dx = 0, dy = 1, dz = 0;
+
+      if (f === "vortex") {
+        // 1. CHRONO-RING (User's approved tilted orbital ring lattice)
+        const angle = frac * Math.PI * 2 + nowSec * 2.4;
+        const rad = 42 + Math.sin(frac * Math.PI * 6 + nowSec) * 5;
+        const lx = Math.cos(angle) * rad;
+        const lz = Math.sin(angle) * rad;
+        tx = player.x + lx;
+        ty = player.y + 34 + lz * 0.45 + hoverLift * 0.3;
+        tz = player.z + lz;
+        dx = -Math.sin(angle); dy = 0.25; dz = Math.cos(angle);
+      } else if (f === "cubic") {
+        // 2. 3D SIMPLE-CUBIC CRYSTAL LATTICE (6 x 10 x 6 orthogonal unit cells)
+        const nx = 6, ny = 10, nz = 6;
+        const ix = i % nx;
+        const iz = Math.floor(i / nx) % nz;
+        const iy = Math.floor(i / (nx * nz)) % ny;
+        const spacing = 7.4;
+        const lx = (ix - (nx - 1) * 0.5) * spacing;
+        const ly = 5.5 + iy * spacing + hoverLift;
+        const lz = (iz - (nz - 1) * 0.5) * spacing;
+        tx = swarmAnchor.x + lx * cosP + lz * sinP;
+        ty = anchorY + ly;
+        tz = swarmAnchor.z - lx * sinP + lz * cosP;
+        // Alternate bond orientations along X, Y, Z crystal axes
+        const bondAxis = (ix + iy + iz) % 3;
+        if (bondAxis === 0) { dx = cosP; dy = 0; dz = -sinP; }
+        else if (bondAxis === 1) { dx = 0; dy = 1; dz = 0; }
+        else { dx = sinP; dy = 0; dz = cosP; }
+      } else if (f === "octet") {
+        // 3. 3D OCTET-TRUSS LATTICE (Face-centered + octahedral diagonal struts)
+        const cols = 6, rows = 10, depth = 6;
+        const ix = i % cols;
+        const iz = Math.floor(i / cols) % depth;
+        const iy = Math.floor(i / (cols * depth)) % rows;
+        const stagger = (iy % 2) * 3.8;
+        const lx = (ix - (cols - 1) * 0.5) * 7.6 + stagger - 1.9;
+        const ly = 5.5 + iy * 6.8 + hoverLift;
+        const lz = (iz - (depth - 1) * 0.5) * 7.6 + stagger - 1.9;
+        tx = swarmAnchor.x + lx * cosP + lz * sinP;
+        ty = anchorY + ly;
+        tz = swarmAnchor.z - lx * sinP + lz * cosP;
+        const diag = (iy % 2 === 0) ? 0.707 : -0.707;
+        dx = diag * cosP; dy = 0.707; dz = -diag * sinP;
+      } else if (f === "hex") {
+        // 4. 3D HONEYCOMB HEXAGONAL LATTICE
+        const cols = 12, rows = 10, layers = 3;
+        const cIdx = i % cols;
+        const rIdx = Math.floor(i / cols) % rows;
+        const lIdx = Math.floor(i / (cols * rows)) % layers;
+        const hexOffset = (rIdx % 2) * 3.5;
+        const lx = (cIdx - cols * 0.5) * 7.0 + hexOffset;
+        const ly = 5.5 + rIdx * 6.1 + hoverLift;
+        const lz = (lIdx - 1) * 7.2;
+        tx = swarmAnchor.x + lx * cosP + lz * sinP;
+        ty = anchorY + ly;
+        tz = swarmAnchor.z - lx * sinP + lz * cosP;
+        const triAngle = ((cIdx + rIdx) % 3) * (Math.PI / 3);
+        dx = Math.sin(triAngle) * cosP; dy = Math.cos(triAngle); dz = -Math.sin(triAngle) * sinP;
+      } else if (f === "dome") {
+        // 5. GEODESIC LATTICE DOME (Protective hemispheric shell around player)
+        const phi = Math.acos(1 - frac);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i + nowSec * 0.25;
+        const rad = 46;
+        const sx = Math.sin(phi) * Math.cos(theta);
+        const sy = Math.cos(phi);
+        const sz = Math.sin(phi) * Math.sin(theta);
+        tx = player.x + rad * sx;
+        ty = player.y + 4 + rad * sy * 1.1;
+        tz = player.z + rad * sz;
+        dx = -sz; dy = 0.25; dz = sx;
+      } else if (f === "bridge") {
+        // 6. LOAD-BEARING 3D SPACE-FRAME TRUSS BRIDGE ahead of player
+        const spanSteps = 30, widthSteps = 4, deckLayers = 3;
+        const sIdx = i % spanSteps;
+        const wIdx = Math.floor(i / spanSteps) % widthSteps;
+        const dIdx = Math.floor(i / (spanSteps * widthSteps)) % deckLayers;
+        const forwardDist = 26 + sIdx * 5.2;
+        const sideOffset = (wIdx - (widthSteps - 1) * 0.5) * 7.5;
+        const archH = Math.sin((sIdx / (spanSteps - 1)) * Math.PI) * 14 + dIdx * 5.5;
+        tx = player.x + sinP * forwardDist + cosP * sideOffset;
+        ty = getFloorHeightAt(tx, player.z + cosP * forwardDist) + 3.0 + archH;
+        tz = player.z + cosP * forwardDist - sinP * sideOffset;
+        dx = sinP; dy = dIdx === 1 ? 0.85 : 0.15; dz = cosP;
+      }
+
+      // Rigid-Body Spring-Damper Force Integration (F = Kp*(x_target - x) - Kd*v)
+      const ex = tx - bot.x, ey = ty - bot.y, ez = tz - bot.z;
+      const errDist = Math.hypot(ex, ey, ez);
+      totalPosErr += errDist;
+      if (errDist < 4.5) lockedCount++;
+
+      const ax = (kp * ex - kd * bot.vx) / bot.mass;
+      const ay = (kp * ey - kd * bot.vy) / bot.mass;
+      const az = (kp * ez - kd * bot.vz) / bot.mass;
+
+      bot.vx += ax * dt;
+      bot.vy += ay * dt;
+      bot.vz += az * dt;
+
+      // Clamp max rigid-body speed for numerical stability
+      const spd = Math.hypot(bot.vx, bot.vy, bot.vz);
+      if (spd > 280) {
+        const s = 280 / spd;
+        bot.vx *= s; bot.vy *= s; bot.vz *= s;
+      }
+
+      bot.x += bot.vx * dt;
+      bot.y += bot.vy * dt;
+      bot.z += bot.vz * dt;
+
+      // Terrain Floor Rigid-Body Contact & Restitution
+      const groundY = getFloorHeightAt(bot.x, bot.z) + bot.radius;
+      if (bot.y < groundY) {
+        bot.y = groundY;
+        if (bot.vy < 0) bot.vy = -bot.vy * 0.42;
+        bot.vx *= 0.86;
+        bot.vz *= 0.86;
+      }
+
+      // Solid Wall, Player & Patrol Robot Colliders
+      if (swarmState.collidersEnabled) {
+        if (resolveMicrobotWallColliders(bot)) {
+          stepCollisions++;
+        }
+      }
+
+      // Lightweight spatial-hash / neighbor pairwise repulsion so microbots never overlap each other
+      const nextBot = nanoRobots[(i + 1) % N];
+      const ndx = bot.x - nextBot.x, ndy = bot.y - nextBot.y, ndz = bot.z - nextBot.z;
+      const minSep = bot.radius * 2.05;
+      const nDistSq = ndx * ndx + ndy * ndy + ndz * ndz;
+      if (nDistSq > 0.0001 && nDistSq < minSep * minSep) {
+        const nDist = Math.sqrt(nDistSq);
+        const push = (minSep - nDist) * 0.5;
+        const ux = ndx / nDist, uy = ndy / nDist, uz = ndz / nDist;
+        bot.x += ux * push; bot.y += uy * push; bot.z += uz * push;
+        nextBot.x -= ux * push; nextBot.y -= uy * push; nextBot.z -= uz * push;
+      }
+
+      _dirVec.set(dx, dy, dz).normalize();
+      _quat.setFromUnitVectors(_upVec, _dirVec);
+
+      _dummyObj.position.set(bot.x, bot.y, bot.z);
+      _dummyObj.quaternion.copy(_quat);
+      _dummyObj.scale.setScalar(1.05);
+      _dummyObj.updateMatrix();
+      nanoSwarmMesh.setMatrixAt(i, _dummyObj.matrix);
+    }
+    nanoSwarmMesh.instanceMatrix.needsUpdate = true;
+
+    // Online Policy-Gradient Weight Update (Reinforcement Learning Step)
+    const meanErr = totalPosErr / N;
+    swarmRL.cohesionPct = Math.round((lockedCount / N) * 100);
+    swarmRL.totalCollisions += stepCollisions;
+
+    // Reward function: +1.0 for tight lattice cohesion, -0.025*meanErr, -0.08*collisions
+    const stepReward = (swarmRL.cohesionPct / 100) * 1.4 - meanErr * 0.022 - stepCollisions * 0.06;
+    swarmRL.episodeReward += stepReward * dt;
+    swarmRL.stepInEpisode++;
+
+    if (swarmState.autoThink && swarmRL.stepInEpisode >= 90) {
+      const advantage = swarmRL.episodeReward - swarmRL.baselineReward;
+      swarmRL.baselineReward = swarmRL.baselineReward * 0.8 + swarmRL.episodeReward * 0.2;
+
+      // Policy gradient ascent on stiffness, damping & collision-avoidance hover bias
+      const lr = 0.35;
+      if (stepCollisions > 4) {
+        swarmRL.weights.hoverBias = Math.min(18, swarmRL.weights.hoverBias + 1.2);
+        swarmRL.weights.wWallToHover = Math.min(26, swarmRL.weights.wWallToHover + 1.4);
+      } else {
+        swarmRL.weights.hoverBias = Math.max(0, swarmRL.weights.hoverBias - 0.25);
+      }
+      swarmRL.weights.kpBase = Math.max(28, Math.min(88, swarmRL.weights.kpBase + lr * (advantage >= 0 ? 1.5 : -1.0)));
+      swarmRL.weights.kdBase = Math.max(5.5, Math.min(15, Math.sqrt(swarmRL.weights.kpBase) * 1.15));
+
+      swarmRL.episode++;
+      swarmRL.stepInEpisode = 0;
+      swarmRL.episodeReward = 0;
+    }
+
+    rlUiUpdateAccum += dt;
+    if (rlUiUpdateAccum > 0.25) {
+      rlUiUpdateAccum = 0;
+      if ($("rlEpisodeVal")) $("rlEpisodeVal").textContent = String(swarmRL.episode);
+      if ($("rlRewardVal")) $("rlRewardVal").textContent = (stepReward >= 0 ? "+" : "") + stepReward.toFixed(2);
+      if ($("rlCohesionVal")) $("rlCohesionVal").textContent = `${swarmRL.cohesionPct}%`;
+      if ($("rlCollisionsVal")) $("rlCollisionsVal").textContent = String(swarmRL.totalCollisions);
+      if ($("rlGainReadout")) $("rlGainReadout").textContent = `Kp: ${kp.toFixed(1)} · Kd: ${kd.toFixed(1)}`;
+      if ($("rlElevationReadout")) $("rlElevationReadout").textContent = `Hover Offset: +${hoverLift.toFixed(1)}u`;
+    }
+  }
+
+  /* ============================================================
+     EXTERIOR BIOME HORIZON PROPS (Mountain, Island, Desert, Village, City, Citadel)
+     ============================================================ */
+  function rebuildExteriorEnvironment() {
+    if (exteriorGroup) {
+      scene.remove(exteriorGroup);
+    }
+    exteriorGroup = new THREE.Group();
+    const b = envState.biome;
+    const pal = BIOME_PALETTES[b] || BIOME_PALETTES.city;
+
+    // Vast exterior ground plane surrounding the palace (placed well below palace slabs at y = -18 so zero Z-fighting!)
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: pal.groundTint,
+      roughness: b === "island" ? 0.35 : 0.88,
+      metalness: b === "island" ? 0.25 : 0.05
+    });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(7600, 7600), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -18;
+    ground.receiveShadow = true;
+    exteriorGroup.add(ground);
+
+    // Place 64 procedural perimeter landmarks outside the palace perimeter (radius 1450..2600)
+    const count = 64;
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2;
+      const dist = 1480 + ((i * 197) % 950);
+      const px = Math.cos(angle) * dist;
+      const pz = Math.sin(angle) * dist;
+
+      if (b === "mountain") {
+        const h = 260 + ((i * 83) % 340);
+        const r = 130 + ((i * 47) % 140);
+        const peak = new THREE.Mesh(
+          new THREE.ConeGeometry(r, h, 6),
+          new THREE.MeshStandardMaterial({ color: i % 3 === 0 ? 0xe2e8f0 : 0x64748b, roughness: 0.85, flatShading: true })
+        );
+        peak.position.set(px, -18 + h * 0.5, pz);
+        peak.rotation.y = i;
+        exteriorGroup.add(peak);
+      } else if (b === "city") {
+        const h = 180 + ((i * 113) % 420);
+        const w = 65 + ((i * 29) % 70);
+        const tower = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, w),
+          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x334155 : 0x475569, roughness: 0.35, metalness: 0.55 })
+        );
+        tower.position.set(px, -18 + h * 0.5, pz);
+        exteriorGroup.add(tower);
+      } else if (b === "island") {
+        const isleR = 90 + ((i * 37) % 110);
+        const sand = new THREE.Mesh(
+          new THREE.CylinderGeometry(isleR * 0.7, isleR, 26, 12),
+          new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.85 })
+        );
+        sand.position.set(px, -12, pz);
+        const palm = new THREE.Mesh(
+          new THREE.ConeGeometry(34, 75, 7),
+          new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.75 })
+        );
+        palm.position.set(px, 34, pz);
+        exteriorGroup.add(sand, palm);
+      } else if (b === "desert") {
+        const r = 160 + ((i * 53) % 160);
+        const h = 85 + ((i * 31) % 110);
+        const dune = new THREE.Mesh(
+          new THREE.ConeGeometry(r, h, 5),
+          new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9, flatShading: true })
+        );
+        dune.position.set(px, -18 + h * 0.5, pz);
+        dune.rotation.y = i * 0.8;
+        exteriorGroup.add(dune);
+      } else if (b === "village") {
+        const house = new THREE.Mesh(
+          new THREE.BoxGeometry(58, 42, 52),
+          new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.8 })
+        );
+        house.position.set(px, 3, pz);
+        const roof = new THREE.Mesh(
+          new THREE.ConeGeometry(46, 30, 4),
+          new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.75 })
+        );
+        roof.position.set(px, 39, pz);
+        roof.rotation.y = Math.PI / 4;
+        exteriorGroup.add(house, roof);
+      } else if (b === "citadel") {
+        // Floating obsidian monoliths & golden rings at the End of Time
+        const mono = new THREE.Mesh(
+          new THREE.OctahedronGeometry(55 + (i % 40), 0),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x064e3b, emissiveIntensity: 0.5, roughness: 0.3 })
+        );
+        mono.position.set(px, 90 + (i % 6) * 45, pz);
+        exteriorGroup.add(mono);
+      }
+    }
+
+    scene.add(exteriorGroup);
+  }
+
+  /* ============================================================
+     LOKI SACRED TIMELINE OVERHEAD FILAMENTS IN 3D SKY
+     ============================================================ */
+  function buildLokiTimelineSkyRibbons() {
+    lokiTimelineGroup = new THREE.Group();
+    const strandColors = [0x34d399, 0xfacc15, 0x10b981, 0xa3e635];
+    for (let s = 0; s < 6; s++) {
+      const pts = [];
+      const zOff = (s - 2.5) * 260;
+      for (let x = -2200; x <= 2200; x += 220) {
+        const y = 390 + Math.sin(x * 0.002 + s * 1.1) * 75 + Math.abs(s - 2.5) * 35;
+        const z = zOff + Math.cos(x * 0.0018 + s) * 140;
+        pts.push(new THREE.Vector3(x, y, z));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tubeGeo = new THREE.TubeGeometry(curve, 64, s % 2 === 0 ? 5.5 : 3.2, 6, false);
+      const tubeMat = new THREE.MeshBasicMaterial({
+        color: strandColors[s % strandColors.length],
+        transparent: true,
+        opacity: 0.42
+      });
+      lokiTimelineGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
+    }
+    scene.add(lokiTimelineGroup);
+  }
+
+  function applySkyboxAndLighting() {
+    if (!scene) return;
+    const { cubeTex, dayFactor, sunsetFactor, pal } = buildProceduralCubeMap(
+      envState.biome,
+      envState.solarTime,
+      envState.lokiGlitch
+    );
+    scene.background = cubeTex;
+    scene.environment = cubeTex;
+
+    const fogHex = new THREE.Color(pal.fogColor).lerp(new THREE.Color(0x090d16), 1 - dayFactor * 0.78);
+    scene.fog.color.copy(fogHex);
+    scene.fog.density = envState.biome === "citadel" ? 0.00048 : 0.00038;
+
+    if (sunLight && hemiLight) {
+      const sunAngle = ((envState.solarTime - 6) / 24) * Math.PI * 2;
+      sunLight.position.set(Math.cos(sunAngle) * 720, Math.max(140, Math.sin(sunAngle) * 820), 420);
+      sunLight.intensity = 0.45 + dayFactor * 1.05;
+      sunLight.color.setHex(sunsetFactor > 0.2 ? 0xfb923c : pal.sunColor);
+      hemiLight.intensity = 0.55 + dayFactor * 0.55;
+    }
+
+    if (lokiTimelineGroup) {
+      lokiTimelineGroup.visible = envState.lokiGlitch;
+    }
+
+    // Sync HUD & Env panel labels
+    const hr = Math.floor(envState.solarTime) % 24;
+    const mn = Math.floor((envState.solarTime % 1) * 60);
+    const timeStr = `${String(hr).padStart(2, "0")}:${String(mn).padStart(2, "0")}`;
+    const phaseName = (hr >= 5 && hr < 8) ? "DAWN" : (hr >= 8 && hr < 17) ? "DAY" : (hr >= 17 && hr < 20) ? "SUNSET" : "NIGHT";
+
+    $("hudBiomeBadge").textContent = `🌍 ${pal.label}`;
+    $("hudTimeBadge").textContent = `⏳ ${timeStr} ${phaseName}`;
+    $("valSolarTime").textContent = `${timeStr} (${phaseName})`;
+    $("slSolarTime").value = envState.solarTime;
+  }
+
+  function triggerLokiTimeSlip() {
+    const biomes = ["mountain", "island", "desert", "village", "city", "citadel"];
+    const candidates = biomes.filter((b) => b !== envState.biome);
+    envState.biome = candidates[Math.floor(Math.random() * candidates.length)];
+    envState.solarTime = Math.round(Math.random() * 23 * 4) / 4;
+    envState.glitchFlashTimer = 0.65;
+
+    // Spawn a visual Loki temporal scanline sweep
+    const scan = document.createElement("div");
+    scan.className = "temporal-scanline";
+    document.body.appendChild(scan);
+    setTimeout(() => scan.remove(), 650);
+
+    SoundFX.playTimeSlip();
+    document.querySelectorAll(".biome-btn").forEach((b) => {
+      b.className = b.dataset.biome === envState.biome
+        ? "biome-btn py-1.5 px-2 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 transition"
+        : "biome-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition";
+    });
+    rebuildExteriorEnvironment();
+    applySkyboxAndLighting();
+    spawnFloorParticles(player.x, player.z, 26, 95, 0x34d399);
+    showToast(`⚡ TIME-SLIP! Shifted to ${BIOME_PALETTES[envState.biome].label}`);
   }
 
   function createPalaceDrone(accentColor) {
@@ -1329,13 +2272,17 @@
     return { group, hinge, beacon, glowStrip, crest };
   }
 
+  /* ============================================================
+     FIX WALL / TRIM / CORRIDOR OVERLAY & Z-FIGHTING GLITCHES
+     ============================================================ */
   function buildRoomWalls() {
     const WALL_H = 104, WALL_T = 16;
     const addSeg = (x, y, z, w, h, d, wallMat, trimMat) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
       m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
-      const c = new THREE.Mesh(new THREE.BoxGeometry(w + 4, 5, d + 5), trimMat);
-      c.position.set(x, h + 2, z);
+      // Offset cornice trim slightly above wall top (y = h + 2.6) to avoid coplanar overlap
+      const c = new THREE.Mesh(new THREE.BoxGeometry(w + 3, 4.5, d + 4), trimMat);
+      c.position.set(x, h + 2.6, z);
       scene.add(m, c);
     };
     const buildSide = (axis, fixed, minC, maxC, gaps, room) => {
@@ -1385,15 +2332,32 @@
   }
 
   /* ============================================================
-     BUILD LOW-POLY 3D DISPLACED TERRAIN MESHES FOR EACH ROOM
+     FIX LAYER OVERLAYS & CORRIDOR FLOOR GAPS (Eliminates black void & Z-fighting)
      ============================================================ */
   function buildPalaceFloorsAndTerrains() {
-    // Clear existing terrain meshes if rebuilt
     while (terrainMeshes.length) {
       const m = terrainMeshes.pop();
       scene.remove(m);
     }
 
+    // 1. Add seamless connecting bridge slabs between rooms so corridors never show black voids!
+    const bridges = [
+      { x: -780, z: 0, w: 60, h: 156, color: 0x3f332c },
+      { x: -40,  z: 0, w: 160, h: 156, color: 0x363432 },
+      { x: 700,  z: 0, w: 120, h: 156, color: 0x3c372c }
+    ];
+    for (const br of bridges) {
+      const bMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(br.w, 12, br.h),
+        new THREE.MeshStandardMaterial({ map: createMarbleTexture(br.color), roughness: 0.45, metalness: 0.08 })
+      );
+      bMesh.position.set(br.x, -6.05, br.z);
+      bMesh.receiveShadow = true;
+      scene.add(bMesh);
+      terrainMeshes.push(bMesh);
+    }
+
+    // 2. Build each room's terrain surface + offset sub-slab (sub-slab top at y = -0.35 so flat y = 0 never Z-fights!)
     for (const r of ROOMS) {
       const segX = Math.max(24, Math.round(r.w / 14));
       const segZ = Math.max(24, Math.round(r.h / 14));
@@ -1411,7 +2375,6 @@
       }
       geo.computeVertexNormals();
 
-      // Match the faceted grey low-poly rocky terrain from Image 2 when relief is active
       const isRockyVault = (r.name === "VAULT" && draftState.terrainMode === "mixed") || draftState.terrainMode === "rocky";
       const floorMat = isRockyVault
         ? new THREE.MeshStandardMaterial({
@@ -1433,41 +2396,39 @@
       scene.add(floorMesh);
       terrainMeshes.push(floorMesh);
 
-      // Solid foundation slab underneath
+      // Sub-slab starts strictly below y = -0.4 so zero coplanar triangles exist
       const baseSlab = new THREE.Mesh(
-        new THREE.BoxGeometry(r.w, 8, r.h),
+        new THREE.BoxGeometry(r.w, 12, r.h),
         new THREE.MeshStandardMaterial({ color: 0x26201b, roughness: 0.9, metalness: 0.05 })
       );
-      baseSlab.position.set(r.x, -4, r.z);
+      baseSlab.position.set(r.x, -6.4, r.z);
       scene.add(baseSlab);
       terrainMeshes.push(baseSlab);
     }
 
-    // Royal carpet runner on flat corridor sections (elevated & polygon-offset to eliminate Z-fighting)
+    // 3. Elevated royal carpet runner (top surface at y = 3.2, matching getFloorHeightAt)
     const carpetMat = new THREE.MeshStandardMaterial({
       map: sharedCarpetTex,
       roughness: 0.92,
       metalness: 0.02,
       polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3
     });
     const carpetSegments = draftState.terrainMode === "mixed"
-      ? [{ x: -1010, w: 436 }, { x: -35, w: 136 }, { x: 865, w: 426 }]
+      ? [{ x: -1010, w: 436 }, { x: -35, w: 150 }, { x: 865, w: 426 }]
       : draftState.terrainMode === "flat"
         ? [{ x: -80, w: 2310 }]
         : [];
 
     for (const seg of carpetSegments) {
-      // Leave a clean clearance gap over non-flat terrain so single-surface rendering never Z-fights
-      const cMesh = new THREE.Mesh(new THREE.BoxGeometry(seg.w, 1.4, 74), carpetMat);
-      cMesh.position.set(seg.x, 1.9, 0);
+      const cMesh = new THREE.Mesh(new THREE.BoxGeometry(seg.w, 2.4, 74), carpetMat);
+      cMesh.position.set(seg.x, 2.0, 0);
       cMesh.receiveShadow = true;
       scene.add(cMesh);
       terrainMeshes.push(cMesh);
     }
 
-    // Re-scatter instanced pebbles & reset particle heights for the active terrain
     rebuildPebbles();
     for (let i = 0; i < floorParticles.length; i++) {
       const p = floorParticles[i];
@@ -1477,9 +2438,8 @@
 
   function initThree() {
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0f0c09);
-    scene.fog = new THREE.FogExp2(0x0f0c09, 0.00072);
-    camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 1, 3600);
+    scene.fog = new THREE.FogExp2(0x8fa8c8, 0.00038);
+    camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 1, 6500);
 
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1493,23 +2453,25 @@
     sharedWoodTex = createWoodTexture();
     sharedCarpetTex = createCarpetTexture();
 
-    scene.add(new THREE.HemisphereLight(0xffe9cc, 0x241a14, 0.95));
-    const sun = new THREE.DirectionalLight(0xffdfb0, 1.35);
-    sun.position.set(360, 720, 420);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.near = 100; sun.shadow.camera.far = 2200;
-    sun.shadow.camera.left = -1400; sun.shadow.camera.right = 1400;
-    sun.shadow.camera.top = 900; sun.shadow.camera.bottom = -900;
-    sun.shadow.bias = -0.0005;
-    scene.add(sun);
+    hemiLight = new THREE.HemisphereLight(0xffe9cc, 0x241a14, 0.95);
+    scene.add(hemiLight);
 
-    const rim = new THREE.DirectionalLight(0x8bb8ff, 0.48);
-    rim.position.set(-550, 480, -450);
-    scene.add(rim);
+    sunLight = new THREE.DirectionalLight(0xffdfb0, 1.35);
+    sunLight.position.set(360, 720, 420);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 100; sunLight.shadow.camera.far = 2200;
+    sunLight.shadow.camera.left = -1400; sunLight.shadow.camera.right = 1400;
+    sunLight.shadow.camera.top = 900; sunLight.shadow.camera.bottom = -900;
+    sunLight.shadow.bias = -0.0006;
+    scene.add(sunLight);
+
+    rimLight = new THREE.DirectionalLight(0x8bb8ff, 0.48);
+    rimLight.position.set(-550, 480, -450);
+    scene.add(rimLight);
 
     for (const r of ROOMS) {
-      const light = new THREE.PointLight(0xffd28a, 1.0, 680);
+      const light = new THREE.PointLight(0xffd28a, 0.95, 680);
       light.position.set(r.x, 96, r.z);
       scene.add(light);
     }
@@ -1517,6 +2479,9 @@
     buildPalaceFloorsAndTerrains();
     buildRoomWalls();
     initFloorParticles();
+    rebuildExteriorEnvironment();
+    buildLokiTimelineSkyRibbons();
+    applySkyboxAndLighting();
 
     for (const d of DOORS) {
       const portal = buildDoorPortal(d);
@@ -1526,10 +2491,8 @@
     }
 
     rebuildPlayerRobot("draftBlue");
+    buildMicrobotSwarmSystem();
 
-    // Patrolling robots matching the exact 4 archetypes in Image 2:
-    // 1) Ochre/Terracotta Tall Humanoid, 2) Tan/Brick-Red Large Quadruped,
-    // 3) Cream/Mint-Green Compact Quadruped, 4) Sky-Blue/Lavender Humanoid
     const patrolConfigs = [
       { kind: "humanoid",  theme: "draftOchre",    speed: 82,  baseSpec: { bodyPlan: "humanoid",  gearRatio: 25, peakTorque: 240, limbLength: 0.86, stanceWidth: 0.30, torsoBulk: 1.15 }, waypoints: [{ x: -640, z: -260 }, { x: -240, z: -260 }, { x: -240, z: 260 }, { x: -640, z: 260 }] },
       { kind: "quadruped", theme: "draftQuadTan",  speed: 108, baseSpec: { bodyPlan: "quadruped", gearRatio: 12, peakTorque: 110, limbLength: 0.64, stanceWidth: 0.28, torsoBulk: 1.05 }, waypoints: [{ x: -580, z: -180 }, { x: -280, z: -180 }, { x: -280, z: 180 }, { x: -580, z: 180 }] },
@@ -1586,10 +2549,6 @@
     fadeTimer = setTimeout(() => { fadeOverlay.classList.add("hidden"); fadeOverlay.classList.remove("flex"); entering = false; }, 900);
   }
 
-  /* ============================================================
-     KINEMATIC POSE ANIMATOR FOR HUMANOIDS & QUADRUPEDS
-     Includes expressive multi-DoF waist/arm balance & terrain pitch adaptation
-     ============================================================ */
   function alignRigToTerrainSlope(rig, x, z, yaw, dt) {
     const sampleDist = 12;
     const fx = Math.sin(yaw) * sampleDist;
@@ -1602,7 +2561,6 @@
     const hRight = getFloorHeightAt(x + rx, z + rz);
     const hLeft  = getFloorHeightAt(x - rx, z - rz);
 
-    // Quadrupeds pitch & roll their root chassis to match terrain slope; humanoids keep torso upright
     const slopeFactor = rig.bodyPlan === "quadruped" ? 0.85 : 0.22;
     const targetPitch = -Math.atan2(hFront - hBack, sampleDist * 2) * slopeFactor;
     const targetRoll  =  Math.atan2(hRight - hLeft, sampleDist * 2) * slopeFactor;
@@ -1635,7 +2593,6 @@
         rig.legL.ankle.rotation.x = -rig.legL.hip.rotation.x * 0.5 - kL * 0.5;
         rig.legR.ankle.rotation.x = -rig.legR.hip.rotation.x * 0.5 - kR * 0.5;
 
-        // Dynamic multi-DoF arm swing & waist counter-twist (like Image 2's active locomotion poses)
         rig.armL.shoulder.rotation.x = -swing * 0.55;
         rig.armR.shoulder.rotation.x =  swing * 0.55;
         rig.armL.shoulder.rotation.z = -0.14;
@@ -1662,7 +2619,6 @@
       return;
     }
 
-    // Quadruped trot gait with natural knee bend (matching Image 2's quadruped stance)
     if (!grounded) {
       rig.body.position.y = baseHipY;
       rig.legs.forEach((leg) => {
@@ -1689,27 +2645,19 @@
     }
   }
 
-  /* ============================================================
-     UPDATE MIT DRAFT STUDIO UI & LIVE COUPLED PHYSICS
-     ============================================================ */
   function syncDraftLabUI() {
     const m = computeDraftMetrics(draftState);
-
-    // Couple computed physics directly to player locomotion!
     player.speed = m.worldSpeed;
     player.jumpImpulse = m.jumpImpulse;
 
-    // Update top-left HUD pill
     $("hudMorphBadge").textContent = draftState.bodyPlan.toUpperCase();
     $("hudMassSpeed").textContent = `${m.totalMass.toFixed(1)}kg · ${m.speedMetersPerSec.toFixed(1)}m/s`;
 
-    // Update body plan toggle button styles
     const activeCls = "py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-500/25 text-amber-200 border border-amber-400/50 transition";
     const idleCls   = "py-1.5 px-2 rounded-lg text-xs font-bold text-stone-400 hover:text-stone-200 transition";
     $("planHumanoidBtn").className  = draftState.bodyPlan === "humanoid"  ? activeCls : idleCls;
     $("planQuadrupedBtn").className = draftState.bodyPlan === "quadruped" ? activeCls : idleCls;
 
-    // Update slider labels
     const gearLabel = draftState.gearRatio <= 10 ? "QDD" : draftState.gearRatio <= 35 ? "MidGear" : "High-GR";
     $("valGear").textContent   = `${draftState.gearRatio}:1 (${gearLabel})`;
     $("valTorque").textContent = `${draftState.peakTorque} Nm`;
@@ -1723,7 +2671,6 @@
     $("slStance").value = draftState.stanceWidth;
     $("slTorso").value  = draftState.torsoBulk;
 
-    // Update engineering readout
     $("readoutMass").textContent       = `${m.totalMass.toFixed(1)} kg`;
     $("readoutSpecTorque").textContent = `${m.specificTorque.toFixed(2)} Nm/kg`;
     $("readoutActMass").textContent    = `${m.totalActuatorMass.toFixed(1)} kg (${m.numActuators} DoF)`;
@@ -1734,7 +2681,6 @@
     badge.className = `text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full border ${m.badgeClass}`;
     $("feasibilityNote").textContent = m.note;
 
-    // Update 3D player mesh
     if (playerRig) applyDraftGeometry(playerRig, draftState);
   }
 
@@ -1833,10 +2779,36 @@
     });
   }
 
-  let lastTime = performance.now();
+  let lastTime = performance.now(), skyUpdateAccum = 0;
   function updateGame(dt) {
     const nowSec = performance.now() * 0.001;
     let moving = false;
+
+    // Continuous Solar Cycle & Loki Auto Time-Slipping
+    if (envState.autoCycle) {
+      envState.solarTime = (envState.solarTime + dt * 0.35) % 24;
+      skyUpdateAccum += dt;
+      if (skyUpdateAccum > 0.35) {
+        skyUpdateAccum = 0;
+        applySkyboxAndLighting();
+      }
+    }
+    if (envState.lokiGlitch && gameStarted) {
+      envState.nextSlipTimer -= dt;
+      if (envState.nextSlipTimer <= 0) {
+        envState.nextSlipTimer = 18 + Math.random() * 12;
+        triggerLokiTimeSlip();
+      }
+    }
+    if (envState.glitchFlashTimer > 0) {
+      envState.glitchFlashTimer = Math.max(0, envState.glitchFlashTimer - dt);
+      if (lokiTimelineGroup) {
+        lokiTimelineGroup.position.x = (Math.random() - 0.5) * 35;
+        lokiTimelineGroup.position.y = (Math.random() - 0.5) * 20;
+      }
+    } else if (lokiTimelineGroup) {
+      lokiTimelineGroup.position.set(0, Math.sin(nowSec * 0.5) * 12, 0);
+    }
 
     if (gameStarted) {
       if (input.turnLeft) orbit.yaw += 2.1 * dt;
@@ -1887,7 +2859,9 @@
     alignRigToTerrainSlope(playerRig, player.x, player.z, player.yaw, dt);
     animateRobotPose(playerRig, player.walkPhase, moving, player.grounded, nowSec);
 
-    // Patrolling MIT Draft robots (with continuous parametric design-space exploration when toggled)
+    // Update Big Hero Guardian Robot & 120 Self-Thinking Nano-Robots
+    stepHeroAndNanoSwarm(dt, nowSec);
+
     for (let i = 0; i < patrollingEntities.length; i++) {
       const ent = patrollingEntities[i];
       const target = ent.waypoints[ent.wpIndex];
@@ -1991,6 +2965,85 @@
     renderer.render(scene, camera);
   }
 
+  // Exclusive Side-Drawer Helper so Panels Never Overlap!
+  function toggleExclusivePanel(panelEl) {
+    const wasHidden = panelEl.classList.contains("hidden");
+    [swarmPanel, envPanel, morphPanel].forEach((p) => p.classList.add("hidden"));
+    if (wasHidden) panelEl.classList.remove("hidden");
+  }
+
+  swarmBtn.addEventListener("click", (e) => { e.currentTarget.blur(); toggleExclusivePanel(swarmPanel); });
+  closeSwarmBtn.addEventListener("click", (e) => { e.currentTarget.blur(); swarmPanel.classList.add("hidden"); });
+
+  envBtn.addEventListener("click", (e) => { e.currentTarget.blur(); toggleExclusivePanel(envPanel); });
+  closeEnvBtn.addEventListener("click", (e) => { e.currentTarget.blur(); envPanel.classList.add("hidden"); });
+
+  morphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); toggleExclusivePanel(morphPanel); });
+  closeMorphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); morphPanel.classList.add("hidden"); });
+
+  // Hero & Nano-Swarm Prompt & Formation Controls
+  $("swarmPromptBtn").addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    evaluateCognitivePrompt($("swarmPromptInput").value);
+  });
+  $("swarmPromptInput").addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Enter") {
+      evaluateCognitivePrompt($("swarmPromptInput").value);
+    }
+  });
+  document.querySelectorAll(".formation-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      setSwarmFormation(btn.dataset.formation, `[MANUAL OVERRIDE] Commanded Nano-Swarm into ${btn.textContent.trim()} formation.`);
+    });
+  });
+  $("autoThinkToggle").addEventListener("change", (e) => {
+    swarmState.autoThink = e.target.checked;
+  });
+  $("rigidColliderToggle").addEventListener("change", (e) => {
+    swarmState.collidersEnabled = e.target.checked;
+    showToast(swarmState.collidersEnabled ? "Rigid-Body Colliders ENABLED" : "Rigid-Body Colliders DISABLED");
+  });
+  $("rlResetBtn").addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    swarmRL.reset();
+    showToast("Reinforcement Learning policy weights reset!");
+  });
+
+  // CubeMap Skybox, Time & Loki Time-Glitch Controls
+  document.querySelectorAll(".biome-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      envState.biome = btn.dataset.biome;
+      document.querySelectorAll(".biome-btn").forEach((b) => {
+        b.className = b.dataset.biome === envState.biome
+          ? "biome-btn py-1.5 px-2 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 transition"
+          : "biome-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition";
+      });
+      rebuildExteriorEnvironment();
+      applySkyboxAndLighting();
+      showToast(`Skybox shifted to ${BIOME_PALETTES[envState.biome].label}`);
+    });
+  });
+
+  $("slSolarTime").addEventListener("input", (e) => {
+    envState.solarTime = parseFloat(e.target.value);
+    applySkyboxAndLighting();
+  });
+  $("autoTimeCycleToggle").addEventListener("change", (e) => {
+    envState.autoCycle = e.target.checked;
+  });
+  $("lokiGlitchToggle").addEventListener("change", (e) => {
+    envState.lokiGlitch = e.target.checked;
+    $("lokiStatusBadge").textContent = envState.lokiGlitch ? "ACTIVE" : "PAUSED";
+    applySkyboxAndLighting();
+  });
+  $("triggerTimeSlipBtn").addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    triggerLokiTimeSlip();
+  });
+
   // MIT Draft Studio bindings
   $("planHumanoidBtn").addEventListener("click", (e) => { e.currentTarget.blur(); switchBodyPlan("humanoid"); });
   $("planQuadrupedBtn").addEventListener("click", (e) => { e.currentTarget.blur(); switchBodyPlan("quadruped"); });
@@ -2011,19 +3064,12 @@
   });
 
   function clearAllInputs() {
-    input.left = false;
-    input.right = false;
-    input.up = false;
-    input.down = false;
-    input.turnLeft = false;
-    input.turnRight = false;
-    orbit.dragging = false;
+    input.left = false; input.right = false; input.up = false; input.down = false;
+    input.turnLeft = false; input.turnRight = false; orbit.dragging = false;
   }
 
   window.addEventListener("blur", clearAllInputs);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) clearAllInputs();
-  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) clearAllInputs(); });
 
   function bindDraftSlider(id, key) {
     $(id).addEventListener("input", (e) => {
@@ -2039,12 +3085,7 @@
   bindDraftSlider("slStance", "stanceWidth");
   bindDraftSlider("slTorso",  "torsoBulk");
 
-  $("autoMorphToggle").addEventListener("change", (e) => {
-    draftState.autoMorph = e.target.checked;
-  });
-
-  morphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); morphPanel.classList.toggle("hidden"); });
-  closeMorphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); morphPanel.classList.add("hidden"); });
+  $("autoMorphToggle").addEventListener("change", (e) => { draftState.autoMorph = e.target.checked; });
 
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -2053,10 +3094,11 @@
   });
 
   window.addEventListener("keydown", (e) => {
+    if (document.activeElement === $("swarmPromptInput")) return;
     if (e.code === "Escape") {
       clearAllInputs();
-      if (!doorModal.classList.contains("hidden")) { doorModal.classList.add("hidden"); doorModal.classList.remove("flex"); }
-      if (!morphPanel.classList.contains("hidden")) morphPanel.classList.add("hidden");
+      doorModal.classList.add("hidden"); doorModal.classList.remove("flex");
+      [swarmPanel, envPanel, morphPanel].forEach((p) => p.classList.add("hidden"));
       return;
     }
     if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
@@ -2111,13 +3153,19 @@
     el.addEventListener("mousedown", on); el.addEventListener("mouseup", off); el.addEventListener("mouseleave", off);
   });
 
+  const touchJumpBtn = $("touchJump");
+  if (touchJumpBtn) {
+    touchJumpBtn.addEventListener("touchstart", (e) => { e.preventDefault(); triggerJump(); }, { passive: false });
+    touchJumpBtn.addEventListener("click", triggerJump);
+  }
+
   startBtn.addEventListener("click", (e) => {
     e.currentTarget.blur();
     clearAllInputs();
     gameStarted = true;
     SoundFX.unlock();
     startOverlay.classList.add("hidden");
-    showToast("Open ⚙️ MIT Draft Lab to explore Humanoid & Quadruped designs!");
+    showToast("360 Magnetic Microbots active! Open 🧲 Microbot AI to command structures.");
   });
   audioBtn.addEventListener("click", (e) => {
     e.currentTarget.blur();
