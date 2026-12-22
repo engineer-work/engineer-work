@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>WOPARKIN — Temporal Skybox, MIT Draft & Autonomous Robot Swarm</title>
+  <title>WOPARKIN — Temporal Skybox, MIT Draft & Combat Microbot Swarm</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -59,7 +59,6 @@
     .lab-scroll::-webkit-scrollbar-track { background: transparent; }
     .lab-scroll::-webkit-scrollbar-thumb { background: rgba(217, 169, 98, 0.35); border-radius: 99px; }
 
-    /* Loki Temporal Glitch Overlay Flash */
     @keyframes temporalScan {
       0% { transform: translateY(-100%); opacity: 0.55; }
       100% { transform: translateY(100vh); opacity: 0; }
@@ -81,17 +80,29 @@
   <canvas id="sceneCanvas"></canvas>
 
   <!-- Top-Left HUD -->
-  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[295px] sm:max-w-xs pointer-events-none">
+  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[310px] sm:max-w-xs pointer-events-none">
     <div class="hud-panel rounded-2xl px-4 py-2.5">
       <div class="flex items-center justify-between gap-2">
         <span class="font-palace text-xs sm:text-sm font-bold tracking-wider text-amber-300">
-          🏛️ WOPARKIN · TEMPORAL
+          🏛️ WOPARKIN · COMBAT SWARM
         </span>
         <span id="hudMorphBadge" class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40">
           HUMANOID
         </span>
       </div>
-      <div class="mt-1 flex items-center gap-2.5 text-xs font-semibold">
+
+      <!-- Player Integrity / Shield Bar -->
+      <div class="mt-2">
+        <div class="flex justify-between text-[10px] font-mono-tech mb-0.5">
+          <span class="text-stone-300">SUIT INTEGRITY</span>
+          <span id="hudHpText" class="text-emerald-300 font-bold">100% · PROTECTED</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-stone-900 overflow-hidden border border-stone-700/80">
+          <div id="hudHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-150" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="mt-1.5 flex items-center gap-2.5 text-xs font-semibold">
         <span id="visitedCount" class="text-stone-200">Doors: 1/22</span>
         <span id="keysCount" class="text-amber-300">Keys: 0/3</span>
         <span id="hudMassSpeed" class="font-mono-tech text-[11px] text-emerald-300">35.0kg</span>
@@ -102,7 +113,7 @@
         <span id="keyCipher" class="px-2 py-0.5 rounded-full bg-stone-800 text-stone-500 border border-stone-700">📜 Seal</span>
       </div>
       <div class="mt-1.5 pt-1.5 border-t border-stone-800/80 flex items-center justify-between text-[10px] font-mono-tech">
-        <span id="hudBiomeBadge" class="text-amber-200">🌍 BIOME: CITY-PALACE</span>
+        <span id="hudBiomeBadge" class="text-amber-200">🌍 CITY-PALACE</span>
         <span id="hudTimeBadge" class="text-emerald-300">⏳ 14:00 DAY</span>
       </div>
     </div>
@@ -136,22 +147,41 @@
   <!-- ============================================================
        PANEL 1: BIG HERO 6 SELF-THINKING MICROBOT SWARM STUDIO
        ============================================================ -->
-  <div id="swarmPanel" class="fixed top-16 right-3 z-30 w-[320px] sm:w-[375px] max-h-[82vh] overflow-y-auto lab-scroll hud-panel rounded-2xl p-4 hidden fade-in border-emerald-400/50">
+  <div id="swarmPanel" class="fixed top-16 right-3 z-30 w-[330px] sm:w-[390px] max-h-[82vh] overflow-y-auto lab-scroll hud-panel rounded-2xl p-4 hidden fade-in border-emerald-400/50">
     <div class="flex items-center justify-between border-b border-stone-700/80 pb-2 mb-3">
       <div>
-        <div class="font-palace text-xs font-bold text-emerald-300 tracking-wider">RL LATTICE &amp; CHRONO-RING SWARM</div>
-        <div class="text-[10px] text-stone-400">360 Rigid-Body Microbots · Colliders + Online Policy RL</div>
+        <div class="font-palace text-xs font-bold text-emerald-300 tracking-wider">TACTICAL MICROBOT SWARM &amp; RL</div>
+        <div class="text-[10px] text-stone-400">360 Rigid-Body Microbots · Weapon Deflection &amp; Walkable Surfaces</div>
       </div>
       <button id="closeSwarmBtn" class="w-6 h-6 rounded-lg bg-stone-800/80 text-xs font-bold text-stone-400 hover:text-stone-100">✕</button>
+    </div>
+
+    <!-- Enemy Weapon Attack Simulator -->
+    <div class="mb-3 rounded-xl bg-rose-950/35 border border-rose-500/45 p-2.5">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-300">⚔️ Enemy Robot Weapon Test</span>
+        <label class="flex items-center gap-1.5 text-[10px] text-rose-200 cursor-pointer">
+          <input id="enemyAttackToggle" type="checkbox" checked class="accent-rose-500" />
+          <span>Hostile Fire Active</span>
+        </label>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+        <button data-weapon="laser" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-rose-500/25 text-rose-200 border border-rose-500/40 transition">🔴 Laser Beam</button>
+        <button data-weapon="gun" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 transition">🔫 Kinetic Gun</button>
+        <button data-weapon="plasma" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-purple-500/25 text-purple-200 border border-purple-500/40 transition">🟣 Plasma Cannon</button>
+      </div>
+      <div class="mt-1.5 text-[9px] text-stone-300 leading-snug">
+        <strong>Defense Matrix:</strong> <span class="text-emerald-300">Shield / Dome / Hex</span> block &amp; reflect Laser, Gun, and Plasma. <span class="text-amber-300">Bridge &amp; Steps</span> are solid platforms you can walk, run, and jump across!
+      </div>
     </div>
 
     <!-- Cognitive Prompt Input -->
     <div class="mb-3">
       <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">
-        Lattice / Swarm Command Prompt
+        Tactical Structure / Defense Prompt
       </label>
       <div class="flex gap-1.5">
-        <input id="swarmPromptInput" type="text" placeholder="e.g. Cubic lattice, Octet truss, Chrono ring, Hex, Dome..."
+        <input id="swarmPromptInput" type="text" placeholder="e.g. Shield, Bridge, Steps, Matrix Cube, Dome..."
                class="flex-1 rounded-xl bg-stone-950/90 border border-stone-700 px-3 py-2 text-xs text-amber-100 placeholder-stone-500 focus:outline-none focus:border-emerald-400" />
         <button id="swarmPromptBtn" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-stone-950 font-bold text-xs px-3 py-2 transition active:scale-95">
           Assemble
@@ -159,24 +189,24 @@
       </div>
     </div>
 
-    <!-- Direct 3D Lattice & Chrono-Ring Formations -->
+    <!-- Direct 3D Formations (Includes Shield, Steps, Bridge, Matrix Cube, Dome, Chrono Ring) -->
     <div class="mb-3">
-      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">3D Lattice &amp; Chrono-Ring Topologies</div>
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Swarm Formations (Defense &amp; Traversable)</div>
       <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
-        <button data-formation="vortex" class="formation-btn py-1.5 px-2 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 transition">🌀 Chrono Ring</button>
-        <button data-formation="cubic" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🧊 Cubic Lattice</button>
-        <button data-formation="octet" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🔷 Octet Truss</button>
-        <button data-formation="hex" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">⬡ Hex Lattice</button>
-        <button data-formation="dome" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌐 Geodesic Dome</button>
-        <button data-formation="bridge" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌉 Truss Bridge</button>
+        <button data-formation="shield" class="formation-btn py-1.5 px-2 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 transition">🛡️ Aegis Shield</button>
+        <button data-formation="bridge" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌉 Walk Bridge</button>
+        <button data-formation="steps" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🪜 Sky Steps</button>
+        <button data-formation="cubic" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🧊 Matrix Cube</button>
+        <button data-formation="dome" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌐 Force Dome</button>
+        <button data-formation="vortex" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌀 Chrono Ring</button>
       </div>
     </div>
 
-    <!-- Rigid-Body & Collider Physics Toggles -->
+    <!-- Rigid-Body & Auto-Defense Toggles -->
     <div class="mb-3 grid grid-cols-2 gap-1.5 bg-stone-900/90 rounded-xl p-2 border border-stone-800 text-[10px]">
       <label class="flex items-center gap-1.5 text-stone-200 cursor-pointer">
-        <input id="rigidColliderToggle" type="checkbox" checked class="accent-emerald-400" />
-        <span>Rigid Colliders (Wall/Bot)</span>
+        <input id="autoDefendToggle" type="checkbox" checked class="accent-emerald-400" />
+        <span>Auto-Shield Incoming Fire</span>
       </label>
       <label class="flex items-center gap-1.5 text-stone-200 cursor-pointer">
         <input id="autoThinkToggle" type="checkbox" checked class="accent-emerald-400" />
@@ -184,48 +214,48 @@
       </label>
     </div>
 
-    <!-- Live Reinforcement Learning Telemetry -->
+    <!-- Live Reinforcement Learning & Combat Telemetry -->
     <div class="mb-3 rounded-xl bg-stone-950/95 border border-emerald-500/35 p-2.5">
       <div class="flex items-center justify-between mb-1.5">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">📈 Reinforcement Learning Policy</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">📈 RL Defense &amp; Structure Telemetry</span>
         <button id="rlResetBtn" class="text-[9px] font-mono-tech px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-300 border border-stone-700">
           ↺ Reset Weights
         </button>
       </div>
       <div class="grid grid-cols-4 gap-1 text-center font-mono-tech text-[10px]">
         <div class="bg-stone-900 rounded-lg p-1.5 border border-stone-800">
-          <div class="text-[8px] text-stone-400">EPISODE</div>
-          <div id="rlEpisodeVal" class="text-amber-300 font-bold">1</div>
+          <div class="text-[8px] text-stone-400">DEFLECTED</div>
+          <div id="rlDeflectedVal" class="text-emerald-300 font-bold">0</div>
         </div>
         <div class="bg-stone-900 rounded-lg p-1.5 border border-stone-800">
           <div class="text-[8px] text-stone-400">REWARD</div>
-          <div id="rlRewardVal" class="text-emerald-300 font-bold">+0.00</div>
+          <div id="rlRewardVal" class="text-amber-300 font-bold">+0.00</div>
         </div>
         <div class="bg-stone-900 rounded-lg p-1.5 border border-stone-800">
           <div class="text-[8px] text-stone-400">LATTICE LOCK</div>
           <div id="rlCohesionVal" class="text-sky-300 font-bold">0%</div>
         </div>
         <div class="bg-stone-900 rounded-lg p-1.5 border border-stone-800">
-          <div class="text-[8px] text-stone-400">IMPACTS</div>
-          <div id="rlCollisionsVal" class="text-rose-300 font-bold">0</div>
+          <div class="text-[8px] text-stone-400">SURFACE</div>
+          <div id="rlSurfaceVal" class="text-purple-300 font-bold">FLOOR</div>
         </div>
       </div>
       <div class="mt-1.5 flex justify-between text-[9px] font-mono-tech text-stone-400">
-        <span id="rlGainReadout">Kp: 42.0 · Kd: 8.4</span>
-        <span id="rlElevationReadout">Hover Offset: +0.0u</span>
+        <span id="rlGainReadout">Kp: 52.0 · Kd: 8.6</span>
+        <span id="rlProtectionReadout">Shield: 100% Intercept</span>
       </div>
     </div>
 
     <!-- AI Cognitive Reasoning Log -->
     <div class="rounded-xl bg-stone-950/95 border border-stone-800 p-2.5">
       <div class="flex items-center justify-between mb-1">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">🧠 Swarm Rigid-Body &amp; RL Log</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">🧠 Tactical Swarm AI Log</span>
         <span id="activeFormationTag" class="font-mono-tech text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-          CHRONO-RING
+          SHIELD
         </span>
       </div>
       <p id="aiThoughtLog" class="text-[10px] text-stone-300 leading-relaxed font-mono-tech">
-        [RIGID-BODY + RL ACTIVE] 360 microbots initialized with sphere-capsule colliders, terrain restitution, and online Actor-Critic policy optimization.
+        [AEGIS SHIELD ACTIVE] 360 magnetic microbots formed an active energy-deflection barrier that intercepts Laser, Kinetic Gun, and Plasma projectiles. Switch to Bridge or Steps to walk/jump across them!
       </p>
     </div>
   </div>
@@ -242,7 +272,6 @@
       <button id="closeEnvBtn" class="w-6 h-6 rounded-lg bg-stone-800/80 text-xs font-bold text-stone-400 hover:text-stone-100">✕</button>
     </div>
 
-    <!-- Environment Biome Selector -->
     <div class="mb-3">
       <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">1. World Environment (CubeMap + Horizon Props)</div>
       <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
@@ -255,7 +284,6 @@
       </div>
     </div>
 
-    <!-- Solar Time Slider -->
     <div class="mb-3 bg-stone-900/85 p-2.5 rounded-xl border border-stone-800">
       <div class="flex justify-between text-[11px] text-stone-300 mb-1">
         <span>2. Solar Timeline (<span class="font-mono-tech text-amber-300">CubeMap Sun</span>)</span>
@@ -274,7 +302,6 @@
       </label>
     </div>
 
-    <!-- Marvel Loki Time-Slipping / Temporal Glitch Engine -->
     <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/45 p-3">
       <div class="flex items-center justify-between mb-1.5">
         <span class="font-palace text-xs font-bold text-emerald-300">⚡ LOKI TIME-GLITCH ENGINE</span>
@@ -309,7 +336,6 @@
       <button id="closeMorphBtn" class="w-6 h-6 rounded-lg bg-stone-800/80 text-xs font-bold text-stone-400 hover:text-stone-100">✕</button>
     </div>
 
-    <!-- Body Plan Toggle -->
     <div class="mb-3">
       <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">1. Kinematic Body Plan (4 Link Primitives)</div>
       <div class="grid grid-cols-2 gap-1.5 bg-stone-900/90 p-1 rounded-xl border border-stone-800">
@@ -322,7 +348,6 @@
       </div>
     </div>
 
-    <!-- Terrain Selector -->
     <div class="mb-3">
       <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">2. Locomotion Terrain Profile</div>
       <div class="grid grid-cols-4 gap-1 bg-stone-900/90 p-1 rounded-xl border border-stone-800 text-[10px] font-bold">
@@ -333,13 +358,11 @@
       </div>
     </div>
 
-    <!-- Validated Paper Presets -->
     <div class="mb-3">
       <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">3. Paper Benchmarks &amp; RL Case Studies</div>
       <div id="presetGrid" class="grid grid-cols-2 gap-1.5"></div>
     </div>
 
-    <!-- Coupled Parametric Sliders -->
     <div class="space-y-2.5 text-[11px] border-t border-stone-800 pt-2.5">
       <div>
         <div class="flex justify-between text-stone-300 mb-1">
@@ -378,7 +401,6 @@
       </div>
     </div>
 
-    <!-- Live Coupled Engineering Readout -->
     <div class="mt-3 rounded-xl bg-stone-950/90 border border-stone-800 p-2.5">
       <div class="flex items-center justify-between mb-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Empirical Physics &amp; Feasibility</span>
@@ -409,7 +431,6 @@
       </div>
     </div>
 
-    <!-- Patrolling Bots Toggle -->
     <div class="mt-2.5 pt-2 border-t border-stone-800 flex items-center justify-between text-[11px]">
       <label class="flex items-center gap-2 text-stone-200 cursor-pointer">
         <input id="autoMorphToggle" type="checkbox" checked class="accent-amber-400" />
@@ -462,13 +483,13 @@
 
   <!-- Desktop Controls Hint -->
   <div class="fixed bottom-3 right-4 z-10 hidden sm:flex items-center gap-2 text-[11px] text-stone-300 bg-stone-950/80 px-3 py-1.5 rounded-full border border-stone-800 pointer-events-none">
-    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">WASD</kbd> Move</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">WASD</kbd> Walk/Run</span>
     <span>•</span>
     <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Space</kbd> Jump</span>
     <span>•</span>
-    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Drag</kbd> Orbit</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Shift</kbd> Sprint</span>
     <span>•</span>
-    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Q/E</kbd> Turn</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">1-6</kbd> Swarm Form</span>
     <span>•</span>
     <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">F</kbd> Enter</span>
   </div>
@@ -476,18 +497,18 @@
   <!-- Start Overlay -->
   <div id="startOverlay" class="fixed inset-0 z-30 flex items-center justify-center bg-stone-950/85 p-4">
     <div class="hud-panel rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center border border-amber-400/45">
-      <div class="text-4xl mb-2">🤖🌌⏳</div>
+      <div class="text-4xl mb-2">🛡️🌉⚡</div>
       <h1 class="font-palace text-2xl sm:text-3xl font-black tracking-wider bg-gradient-to-r from-amber-200 via-yellow-300 to-emerald-300 bg-clip-text text-transparent">
-        3D TEMPORAL PALACE
+        COMBAT SWARM &amp; TEMPORAL PALACE
       </h1>
       <div class="font-palace text-xs sm:text-sm font-bold tracking-[0.22em] text-amber-400 mt-1">
-        CUBEMAP SKYBOX · LOKI TIME-GLITCH · HERO SWARM AI
+        DEFLECT LASERS &amp; PLASMA · WALK ON MICROBOT BRIDGES &amp; STEPS
       </div>
       <p class="text-xs sm:text-sm text-stone-300 mt-4 leading-relaxed">
-        Explore all <strong class="text-white">22 WOPARKIN doors</strong> beneath a dynamic <strong>CubeMap Skybox</strong> that shifts across <strong>City, Mountain, Island, Desert, Village,</strong> and the <strong>End of Time</strong> with Marvel <em>Loki</em>-inspired temporal branches &amp; time-slipping. Command the <strong class="text-emerald-300">Big Hero Guardian Robot</strong> and <strong class="text-emerald-300">120 Self-Thinking Nano-Robots</strong> that form protective shields &amp; geometric formations around citizens!
+        Command <strong class="text-emerald-300">360 Self-Thinking Magnetic Microbots</strong>! Form an <strong class="text-emerald-300">Aegis Shield</strong> or <strong class="text-emerald-300">Force Dome</strong> to intercept and deflect enemy <strong class="text-rose-300">Lasers, Kinetic Bullets, and Plasma Blasts</strong>—or deploy a <strong class="text-amber-300">Truss Bridge</strong> and <strong class="text-amber-300">Sky Steps</strong> and physically walk, run, and jump across them!
       </p>
       <button id="startBtn" class="pulse-btn mt-6 w-full rounded-2xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-stone-950 font-palace font-black text-sm py-3.5 tracking-widest transition active:scale-95">
-        ENTER TEMPORAL PALACE
+        DEPLOY MICROBOT SWARM
       </button>
     </div>
   </div>
@@ -595,40 +616,50 @@
   };
 
   /* ============================================================
-     SELF-THINKING MICROBOT SWARM STATE (Rigid-Body + Lattice + RL)
+     TACTICAL MICROBOT SWARM STATE (Defense + Walkable Structures)
      ============================================================ */
   const swarmState = {
-    formation: "vortex", // "vortex" | "cubic" | "octet" | "hex" | "dome" | "bridge"
+    formation: "shield", // "shield" | "bridge" | "steps" | "cubic" | "dome" | "vortex"
     autoThink: true,
+    autoDefend: true,
+    enemyAttackActive: true,
     collidersEnabled: true,
-    thoughtTimer: 0,
     lastPrompt: "",
-    nanoCount: 360
+    nanoCount: 360,
+    // Anchored pose for traversable structures (Bridge, Steps, Matrix Cube) so you can walk on them steadily!
+    anchoredStructure: {
+      active: false,
+      type: "bridge",
+      originX: -960,
+      originY: 0,
+      originZ: 0,
+      yaw: Math.PI / 2
+    }
   };
 
-  // Online Actor-Critic Reinforcement Learning Controller for Swarm Lattice Assembly
   const swarmRL = {
     episode: 1,
     stepInEpisode: 0,
     episodeReward: 0,
+    totalDeflected: 0,
     totalCollisions: 0,
     cohesionPct: 0,
-    // Learnable policy weights: maps [meanErrorNorm, wallProxNorm, speedNorm] -> [kpGain, kdGain, hoverBoost]
     weights: {
-      kpBase: 48.0,
-      kdBase: 8.2,
-      hoverBias: 2.0,
-      wErrToKp: 18.0,
-      wWallToHover: 14.0
+      kpBase: 54.0,
+      kdBase: 8.6,
+      hoverBias: 1.5,
+      wErrToKp: 20.0,
+      wWallToHover: 12.0
     },
     baselineReward: 0,
     reset() {
       this.episode = 1;
       this.stepInEpisode = 0;
       this.episodeReward = 0;
+      this.totalDeflected = 0;
       this.totalCollisions = 0;
       this.baselineReward = 0;
-      this.weights = { kpBase: 48.0, kdBase: 8.2, hoverBias: 2.0, wErrToKp: 18.0, wWallToHover: 14.0 };
+      this.weights = { kpBase: 54.0, kdBase: 8.6, hoverBias: 1.5, wErrToKp: 20.0, wWallToHover: 12.0 };
     }
   };
 
@@ -653,7 +684,7 @@
     const torqueAgility = Math.min(1.32, Math.max(0.62, specificTorque / 2.8));
 
     const speedMetersPerSec = Math.max(1.2, Math.min(5.2, 2.75 * gearSpeedFactor * legStrideFactor * Math.pow(torqueAgility, 0.35)));
-    const jumpImpulse = Math.max(135, Math.min(265, 172 * Math.pow(torqueAgility, 0.45) * (0.9 + 0.15 * (s.limbLength / 0.68))));
+    const jumpImpulse = Math.max(145, Math.min(285, 185 * Math.pow(torqueAgility, 0.45) * (0.9 + 0.15 * (s.limbLength / 0.68))));
 
     let status = "OPTIMAL", badgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", note = "Torque-to-weight & actuator sizing within Draft empirical envelope.";
     if (specificTorque < 1.55) {
@@ -672,13 +703,13 @@
 
     return {
       totalMass, totalActuatorMass, numActuators, specificTorque,
-      speedMetersPerSec, worldSpeed: speedMetersPerSec * 112, jumpImpulse,
+      speedMetersPerSec, worldSpeed: speedMetersPerSec * 115, jumpImpulse,
       status, badgeClass, note
     };
   }
 
   /* ============================================================
-     SAFE TOAST HELPER (Defined early so all handlers can call it)
+     SAFE TOAST HELPER
      ============================================================ */
   const $ = (id) => document.getElementById(id);
   const canvas = $("sceneCanvas");
@@ -777,7 +808,7 @@
   }
 
   /* ============================================================
-     PROCEDURAL CUBEMAP SKYBOX GENERATOR (6 Faces + Loki Timeline)
+     PROCEDURAL CUBEMAP SKYBOX GENERATOR
      ============================================================ */
   function lerpHexColor(hexA, hexB, t) {
     const a = parseInt(hexA.slice(1), 16);
@@ -790,9 +821,8 @@
 
   function buildProceduralCubeMap(biomeKey, hour, lokiActive) {
     const pal = BIOME_PALETTES[biomeKey] || BIOME_PALETTES.city;
-    // Compute daylight weight (0 = midnight, 1 = noon) and sunset weight
     const sunAngle = ((hour - 6) / 24) * Math.PI * 2;
-    const sunElev = Math.sin(sunAngle); // -1 at midnight, +1 at noon
+    const sunElev = Math.sin(sunAngle);
     const dayFactor = Math.max(0, Math.min(1, (sunElev + 0.15) / 0.85));
     const sunsetFactor = Math.max(0, 1 - Math.abs(sunElev) * 3.2);
 
@@ -811,15 +841,12 @@
       const ctx = c.getContext("2d");
 
       if (face === "py") {
-        // Zenith top face
         ctx.fillStyle = zenith;
         ctx.fillRect(0, 0, size, size);
       } else if (face === "ny") {
-        // Ground nadir face
         ctx.fillStyle = "#" + pal.groundTint.toString(16).padStart(6, "0");
         ctx.fillRect(0, 0, size, size);
       } else {
-        // Lateral horizon faces
         const grad = ctx.createLinearGradient(0, 0, 0, size);
         grad.addColorStop(0.0, zenith);
         grad.addColorStop(0.52, horizon);
@@ -828,7 +855,6 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, size, size);
 
-        // Distant biome silhouettes painted directly onto the cubemap horizon
         ctx.fillStyle = dayFactor > 0.35 ? "rgba(25, 32, 44, 0.42)" : "rgba(8, 12, 20, 0.75)";
         if (biomeKey === "mountain" || biomeKey === "citadel") {
           ctx.beginPath();
@@ -855,7 +881,6 @@
           ctx.closePath();
           ctx.fill();
         } else if (biomeKey === "island") {
-          // Ocean shimmer + distant volcano isle
           ctx.fillStyle = "rgba(6, 182, 212, 0.32)";
           ctx.fillRect(0, size * 0.53, size, size * 0.47);
           if (face === "pz" || face === "px") {
@@ -879,7 +904,6 @@
           }
         }
 
-        // Sun / Moon disc on +Z / +X faces
         if (face === "pz" || face === "px") {
           const sunY = size * (0.50 - sunElev * 0.36);
           const sunX = face === "pz" ? size * 0.65 : size * 0.32;
@@ -894,7 +918,6 @@
         }
       }
 
-      // Stars & Loki Sacred Timeline Filaments across sky faces
       if (face !== "ny") {
         const starCount = dayFactor < 0.45 ? 55 : 14;
         ctx.fillStyle = "rgba(255,255,255,0.75)";
@@ -905,7 +928,6 @@
         }
 
         if (lokiActive) {
-          // Glowing emerald & gold branching timeline strands (Marvel Loki Citadel aesthetic)
           for (let b = 0; b < 4; b++) {
             ctx.strokeStyle = b % 2 === 0 ? "rgba(52, 211, 153, 0.48)" : "rgba(250, 204, 21, 0.36)";
             ctx.lineWidth = 2.2;
@@ -983,6 +1005,8 @@
       playDoorChime: () => { tone(392, 392, 0.35, "sine", 0.06, 0); tone(523.25, 523.25, 0.35, "sine", 0.06, 0.07); },
       playTimeSlip: () => { tone(120, 880, 0.25, "sawtooth", 0.07, 0); tone(660, 140, 0.32, "triangle", 0.08, 0.12); },
       playSwarmShift: () => { tone(520, 260, 0.18, "sine", 0.06, 0); tone(780, 390, 0.22, "triangle", 0.05, 0.06); },
+      playDeflect: () => { tone(980, 420, 0.11, "sine", 0.08, 0); tone(1320, 740, 0.09, "triangle", 0.05, 0.03); },
+      playLaserFire: () => tone(240, 960, 0.12, "sawtooth", 0.04, 0),
       playKeyCollect: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f, 0.42, "triangle", 0.1, i * 0.08)),
       playVictory: () => [293.66, 369.99, 440, 587.33, 739.99].forEach((f, i) => tone(f, f, 0.8, "triangle", 0.12, i * 0.11))
     };
@@ -994,9 +1018,14 @@
   let nearestDoor = null, fadeTimer = null, lastPromptKey = "";
   const enterCooldown = new Map();
 
-  const player = { x: -1020, y: 0, z: 0, vy: 0, grounded: true, yaw: -Math.PI / 2, speed: 315, jumpImpulse: 185, walkPhase: 0, lastStepHalfCycle: 0 };
+  const player = {
+    x: -1020, y: 0, z: 0, vy: 0, grounded: true,
+    yaw: -Math.PI / 2, speed: 325, jumpImpulse: 195,
+    walkPhase: 0, lastStepHalfCycle: 0,
+    hp: 100, sprinting: false
+  };
   const orbit = { yaw: -Math.PI / 2, pitch: 0.36, dist: 165, dragging: false, lastX: 0, lastY: 0 };
-  const input = { left: false, right: false, up: false, down: false, turnLeft: false, turnRight: false };
+  const input = { left: false, right: false, up: false, down: false, turnLeft: false, turnRight: false, shift: false };
 
   let scene, camera, renderer, playerRig, sharedWoodTex, sharedCarpetTex;
   let sunLight, hemiLight, rimLight;
@@ -1005,11 +1034,15 @@
   let exteriorGroup = null;
   let lokiTimelineGroup = null;
 
-  // Pure Microbot Swarm (360 interlocking dual-tapered magnetic units, no bulky green robot)
+  // Microbot Swarm + Visual Force-Field Dome/Shield Overlay + Enemy Projectiles
   const swarmAnchor = { x: -955, z: -72, yaw: 0 };
   let nanoSwarmMesh = null;
+  let energyShieldMesh = null;
+  let shieldFlashTimer = 0;
   const nanoRobots = [];
   const citizens = [];
+  const enemyProjectiles = [];
+  let enemyFireCooldown = 2.2;
 
   // Instanced pebbles & colliding floor-particle physics state
   let pebbleInstancedMesh = null;
@@ -1020,7 +1053,7 @@
   const _dummyObj = new THREE.Object3D();
 
   /* ============================================================
-     MULTI-TERRAIN ELEVATION FIELD
+     MULTI-TERRAIN + TRAVERSABLE MICROBOT BRIDGE & STEPS HEIGHTFIELD
      ============================================================ */
   function isNearDoorThreshold(x, z) {
     for (const d of DOORS) {
@@ -1054,7 +1087,6 @@
     const ridgeH = (Math.sin(x * 0.042) * 0.5 + 0.5) * 11.5 + Math.cos(z * 0.05) * 2.4;
     if (mode === "ridges") return Math.max(0, ridgeH * doorBlend);
 
-    // "mixed" mode
     if (x < -790) return (Math.abs(z) <= 37) ? 3.2 : 0;
     if (x >= -790 && x <= -110) {
       const edgeFade = Math.min(1, Math.min(x - (-790), -110 - x) / 65);
@@ -1067,8 +1099,52 @@
     return (Math.abs(z) <= 37) ? 3.2 : 0;
   }
 
+  // Returns the solid deck elevation of the Microbot Bridge, Sky Steps, or Matrix Cube at (x, z)
+  function getSwarmStructureHeightAt(x, z) {
+    const f = swarmState.formation;
+    if (f !== "bridge" && f !== "steps" && f !== "cubic") return -Infinity;
+
+    const st = swarmState.anchoredStructure;
+    const dx = x - st.originX;
+    const dz = z - st.originZ;
+    const sinY = Math.sin(st.yaw);
+    const cosY = Math.cos(st.yaw);
+
+    // Project world (x, z) into structure local coordinates:
+    // forward = distance along structure length, side = lateral offset from centerline
+    const forward = dx * sinY + dz * cosY;
+    const side = dx * cosY - dz * sinY;
+
+    if (f === "bridge") {
+      // Bridge spans forward from -8 to +182 units, width +/- 26 units
+      if (forward >= -8 && forward <= 182 && Math.abs(side) <= 26) {
+        const t = Math.max(0, Math.min(1, forward / 174));
+        const archLift = Math.sin(t * Math.PI) * 24;
+        return st.originY + 3.5 + archLift;
+      }
+    } else if (f === "steps") {
+      // Sky Steps: 12 ascending stair treads from forward = 0 to 168 units, width +/- 28 units
+      if (forward >= -6 && forward <= 174 && Math.abs(side) <= 28) {
+        const stepIdx = Math.max(0, Math.min(11, Math.floor(forward / 14)));
+        return st.originY + (stepIdx + 1) * 5.2;
+      }
+    } else if (f === "cubic") {
+      // Matrix Cube flat roof platform (54 x 54 units, height 56 units)
+      if (Math.abs(forward) <= 28 && Math.abs(side) <= 28) {
+        return st.originY + 56;
+      }
+    }
+    return -Infinity;
+  }
+
   function getFloorHeightAt(x, z) {
-    return computeRawTerrainHeight(x, z, draftState.terrainMode);
+    const groundH = computeRawTerrainHeight(x, z, draftState.terrainMode);
+    const structH = getSwarmStructureHeightAt(x, z);
+    // Allow stepping up smoothly onto Bridge / Steps / Cube if player is near or above the deck height
+    if (structH > groundH && player && player.y >= structH - 14) {
+      return structH;
+    }
+    return groundH;
   }
 
   function ownedKeys() {
@@ -1118,7 +1194,7 @@
       if (px >= -1240 && px <= 1080 && Math.abs(pz) <= 44) continue;
       if (isNearDoorThreshold(px, pz)) continue;
 
-      const py = getFloorHeightAt(px, pz);
+      const py = computeRawTerrainHeight(px, pz, draftState.terrainMode);
       const sx = 1.1 + Math.random() * 2.8;
       const sy = 0.65 + Math.random() * 1.45;
       const sz = 1.0 + Math.random() * 2.5;
@@ -1160,7 +1236,7 @@
       const room = ROOMS[i % ROOMS.length];
       const x = room.x + (Math.random() - 0.5) * (room.w - 60);
       const z = room.z + (Math.random() - 0.5) * (room.h - 60);
-      const y = getFloorHeightAt(x, z) + 4 + Math.random() * 28;
+      const y = computeRawTerrainHeight(x, z, draftState.terrainMode) + 4 + Math.random() * 28;
       floorParticles.push({
         x, y, z,
         vx: (Math.random() - 0.5) * 14,
@@ -1179,9 +1255,9 @@
   }
 
   let particleCursor = 0;
-  function spawnFloorParticles(x, z, count, burstSpeed, tintHex = 0xe7dfd3) {
+  function spawnFloorParticles(x, z, count, burstSpeed, tintHex = 0xe7dfd3, customY = null) {
     if (!particleInstancedMesh) return;
-    const baseY = getFloorHeightAt(x, z) + 1.5;
+    const baseY = customY !== null ? customY : (getFloorHeightAt(x, z) + 1.5);
     const col = new THREE.Color(tintHex);
     for (let i = 0; i < count; i++) {
       const idx = particleCursor % MAX_FLOOR_PARTICLES;
@@ -1217,7 +1293,7 @@
         p.x += p.vx * dt;
         p.z += p.vz * dt;
         p.y += Math.sin(performance.now() * 0.0015 + i) * 3.5 * dt;
-        const floorY = getFloorHeightAt(p.x, p.z) + 1.6;
+        const floorY = computeRawTerrainHeight(p.x, p.z, draftState.terrainMode) + 1.6;
         if (p.y < floorY) {
           p.y = floorY;
           p.vy = Math.abs(p.vy) * restitution;
@@ -1231,7 +1307,7 @@
         p.y += p.vy * dt;
         p.z += p.vz * dt;
 
-        const floorY = getFloorHeightAt(p.x, p.z) + p.scale * 1.1;
+        const floorY = computeRawTerrainHeight(p.x, p.z, draftState.terrainMode) + p.scale * 1.1;
         if (p.y <= floorY) {
           p.y = floorY;
           const n = getTerrainNormalAt(p.x, p.z);
@@ -1246,14 +1322,6 @@
             p.vx = (Math.random() - 0.5) * 10;
             p.vz = (Math.random() - 0.5) * 10;
           }
-        }
-
-        const dxP = p.x - player.x, dzP = p.z - player.z;
-        const distSqP = dxP * dxP + dzP * dzP;
-        if (distSqP < 18 * 18 && p.y < player.y + 42) {
-          const d = Math.max(0.001, Math.sqrt(distSqP));
-          p.vx += (dxP / d) * 65;
-          p.vz += (dzP / d) * 65;
         }
       }
 
@@ -1296,11 +1364,30 @@
     });
   }
 
+  function updatePlayerSuitHUD() {
+    const hp = Math.max(0, Math.round(player.hp));
+    const isProtected = ["shield", "dome", "cubic"].includes(swarmState.formation);
+    const bar = $("hudHpBar");
+    const txt = $("hudHpText");
+    if (bar) {
+      bar.style.width = `${hp}%`;
+      bar.className = hp > 50
+        ? "h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-150"
+        : hp > 25
+          ? "h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-150"
+          : "h-full bg-gradient-to-r from-rose-600 to-red-500 transition-all duration-150";
+    }
+    if (txt) {
+      txt.textContent = `${hp}% · ${isProtected ? "🛡️ SHIELDED" : "⚠️ EXPOSED"}`;
+      txt.className = isProtected ? "text-emerald-300 font-bold" : "text-amber-300 font-bold";
+    }
+  }
+
   const ROBOT_THEMES = {
     draftBlue:     { body: 0x95c5d8, limb: 0x95c5d8, joint: 0x7b71a8, stator: 0x5c5385, cap: 0x3b3559, eye: 0x2563eb, foot: 0x95c5d8 },
-    draftOchre:    { body: 0xe6b576, limb: 0xebd0a2, joint: 0xd65b47, stator: 0xb84635, cap: 0x592219, eye: 0x2563eb, foot: 0xe6b576 },
-    draftQuadTan:  { body: 0xd2b48c, limb: 0xd9be98, joint: 0x9e4b43, stator: 0x7a352f, cap: 0x2b2523, eye: 0x1d4ed8, foot: 0xc2a074 },
-    draftQuadMint: { body: 0xe3dec1, limb: 0xeae6ce, joint: 0x5ca376, stator: 0x3f7d56, cap: 0x1e3b29, eye: 0x2563eb, foot: 0xe3dec1 },
+    draftOchre:    { body: 0xe6b576, limb: 0xebd0a2, joint: 0xd65b47, stator: 0xb84635, cap: 0x592219, eye: 0xef4444, foot: 0xe6b576 },
+    draftQuadTan:  { body: 0xd2b48c, limb: 0xd9be98, joint: 0x9e4b43, stator: 0x7a352f, cap: 0x2b2523, eye: 0xef4444, foot: 0xc2a074 },
+    draftQuadMint: { body: 0xe3dec1, limb: 0xeae6ce, joint: 0x5ca376, stator: 0x3f7d56, cap: 0x1e3b29, eye: 0xef4444, foot: 0xe3dec1 },
     emerald:       { body: 0x6ab096, limb: 0x8cc7b1, joint: 0x335c4e, stator: 0xd9a962, cap: 0x162b24, eye: 0xfbbf24, foot: 0x6ab096 }
   };
 
@@ -1345,7 +1432,7 @@
     const statorMat = matteRobotMat(t.stator, 0.42, 0.28);
     const capMat    = matteRobotMat(t.cap, 0.50, 0.35);
     const footMat   = matteRobotMat(t.foot, 0.54, 0.14);
-    const eyeMat    = new THREE.MeshStandardMaterial({ color: t.eye, emissive: t.eye, emissiveIntensity: 0.45, roughness: 0.3 });
+    const eyeMat    = new THREE.MeshStandardMaterial({ color: t.eye, emissive: t.eye, emissiveIntensity: 0.75, roughness: 0.3 });
 
     const root = new THREE.Group();
     const body = new THREE.Group();
@@ -1597,7 +1684,7 @@
       const head = new THREE.Mesh(new THREE.SphereGeometry(3.8, 16, 16), matteRobotMat(0xfde68a, 0.6, 0.05));
       head.position.y = 25.5; head.castShadow = true;
       grp.add(robe, head);
-      grp.position.set(c.x, getFloorHeightAt(c.x, c.z), c.z);
+      grp.position.set(c.x, computeRawTerrainHeight(c.x, c.z, draftState.terrainMode), c.z);
       scene.add(grp);
       citizens.push({ grp, baseX: c.x, baseZ: c.z, phase: idx * 1.5 });
     });
@@ -1635,37 +1722,212 @@
     }
     if (nanoSwarmMesh.instanceColor) nanoSwarmMesh.instanceColor.needsUpdate = true;
     scene.add(nanoSwarmMesh);
+
+    // Energy plasma/laser deflection shell (glows on impact when Shield or Dome is active)
+    const shieldGeo = new THREE.SphereGeometry(48, 28, 20);
+    const shieldMat = new THREE.MeshBasicMaterial({
+      color: 0x34d399,
+      transparent: true,
+      opacity: 0.0,
+      wireframe: true,
+      depthWrite: false
+    });
+    energyShieldMesh = new THREE.Mesh(shieldGeo, shieldMat);
+    scene.add(energyShieldMesh);
   }
 
+  /* ============================================================
+     ENEMY WEAPON PROJECTILE SYSTEM (Laser, Kinetic Gun, Plasma)
+     ============================================================ */
+  function fireEnemyProjectile(weaponType = "laser", customOrigin = null) {
+    if (!scene) return;
+    // Pick nearest patrolling enemy robot or spawn a hostile drone shot
+    let originX = player.x + 160, originY = player.y + 32, originZ = player.z + 40;
+    if (customOrigin) {
+      originX = customOrigin.x; originY = customOrigin.y; originZ = customOrigin.z;
+    } else if (patrollingEntities.length > 0) {
+      let best = patrollingEntities[0], bestD = Infinity;
+      for (const ent of patrollingEntities) {
+        const d = Math.hypot(ent.x - player.x, ent.z - player.z);
+        if (d < bestD) { bestD = d; best = ent; }
+      }
+      // If enemy is very far, spawn shot from a tactical firing vector 180u away
+      if (bestD < 520) {
+        originX = best.x;
+        originY = computeRawTerrainHeight(best.x, best.z, draftState.terrainMode) + 34;
+        originZ = best.z;
+      } else {
+        const ang = player.yaw + (Math.random() - 0.5) * 1.4;
+        originX = player.x + Math.sin(ang) * 190;
+        originY = player.y + 34;
+        originZ = player.z + Math.cos(ang) * 190;
+      }
+    }
+
+    const targetX = player.x;
+    const targetY = player.y + 24;
+    const targetZ = player.z;
+    const dir = new THREE.Vector3(targetX - originX, targetY - originY, targetZ - originZ).normalize();
+
+    let mesh, speed, damage, colorHex;
+    if (weaponType === "laser") {
+      colorHex = 0xff2a55;
+      speed = 540;
+      damage = 8;
+      mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.9, 0.9, 26, 8),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+      mesh.quaternion.setFromUnitVectors(_upVec, dir);
+    } else if (weaponType === "gun") {
+      colorHex = 0xfbbf24;
+      speed = 420;
+      damage = 10;
+      mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(2.1, 10, 10),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+    } else {
+      // Plasma cannon
+      colorHex = 0xc084fc;
+      speed = 310;
+      damage = 18;
+      mesh = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(4.4, 1),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+    }
+
+    mesh.position.set(originX, originY, originZ);
+    scene.add(mesh);
+
+    // Auto-Defend: If enabled and current formation isn't a defensive barrier, immediately snap to Aegis Shield!
+    if (swarmState.autoDefend && !["shield", "dome", "cubic"].includes(swarmState.formation)) {
+      setSwarmFormation(
+        "shield",
+        `[AUTO-DEFENSE TRIGGERED] Detected incoming ${weaponType.toUpperCase()} fire! Microbots snapped into Aegis Shield to intercept.`
+      );
+    }
+
+    SoundFX.playLaserFire();
+    enemyProjectiles.push({
+      mesh,
+      weaponType,
+      x: originX, y: originY, z: originZ,
+      vx: dir.x * speed, vy: dir.y * speed, vz: dir.z * speed,
+      damage,
+      colorHex,
+      reflected: false,
+      life: 2.6
+    });
+  }
+
+  function stepEnemyProjectiles(dt) {
+    // Periodic hostile fire when enabled and game is active
+    if (gameStarted && swarmState.enemyAttackActive) {
+      enemyFireCooldown -= dt;
+      if (enemyFireCooldown <= 0) {
+        enemyFireCooldown = 2.6 + Math.random() * 1.4;
+        const weapons = ["laser", "gun", "plasma"];
+        const chosenWeapon = weapons[Math.floor(Math.random() * weapons.length)];
+        fireEnemyProjectile(chosenWeapon);
+      }
+    }
+
+    const f = swarmState.formation;
+    const isProtectiveFormation = (f === "shield" || f === "dome" || f === "cubic");
+
+    for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+      const proj = enemyProjectiles[i];
+      proj.life -= dt;
+      proj.x += proj.vx * dt;
+      proj.y += proj.vy * dt;
+      proj.z += proj.vz * dt;
+      proj.mesh.position.set(proj.x, proj.y, proj.z);
+      if (proj.weaponType === "plasma") {
+        proj.mesh.rotation.x += 8 * dt;
+        proj.mesh.rotation.y += 10 * dt;
+      }
+
+      // Check interception against Protective Microbot Formations (Shield, Dome, or Matrix Cube)
+      if (!proj.reflected && isProtectiveFormation) {
+        const distToPlayer = Math.hypot(proj.x - player.x, proj.y - (player.y + 24), proj.z - player.z);
+        const interceptRadius = f === "dome" ? 50 : f === "shield" ? 44 : 46;
+        if (distToPlayer <= interceptRadius) {
+          // Deflect / Reflect projectile away!
+          proj.reflected = true;
+          proj.vx = -proj.vx * 1.15 + (Math.random() - 0.5) * 140;
+          proj.vy = Math.abs(proj.vy) * 0.6 + 95;
+          proj.vz = -proj.vz * 1.15 + (Math.random() - 0.5) * 140;
+          proj.life = 0.55;
+          proj.mesh.material.color.setHex(0x34d399);
+
+          shieldFlashTimer = 0.28;
+          swarmRL.totalDeflected++;
+          swarmRL.episodeReward += 1.25;
+          SoundFX.playDeflect();
+          spawnFloorParticles(proj.x, proj.z, 14, 95, 0x34d399, proj.y);
+          continue;
+        }
+      }
+
+      // Check direct hit on Player Robot if unprotected
+      const hitDist = Math.hypot(proj.x - player.x, proj.y - (player.y + 24), proj.z - player.z);
+      if (!proj.reflected && hitDist < 17) {
+        player.hp = Math.max(15, player.hp - proj.damage);
+        updatePlayerSuitHUD();
+        spawnFloorParticles(proj.x, proj.z, 12, 85, proj.colorHex, proj.y);
+        showToast(`⚠️ Hit by ${proj.weaponType.toUpperCase()}! Switch to 🛡️ Shield or 🌐 Dome to block!`);
+        scene.remove(proj.mesh);
+        enemyProjectiles.splice(i, 1);
+        continue;
+      }
+
+      if (proj.life <= 0) {
+        scene.remove(proj.mesh);
+        enemyProjectiles.splice(i, 1);
+      }
+    }
+
+    // Regenerate suit integrity slowly when shielded
+    if (isProtectiveFormation && player.hp < 100) {
+      player.hp = Math.min(100, player.hp + 6 * dt);
+      updatePlayerSuitHUD();
+    }
+  }
+
+  /* ============================================================
+     PROMPT PARSER & FORMATION CONTROLLER
+     ============================================================ */
   function evaluateCognitivePrompt(rawPrompt) {
     const p = (rawPrompt || "").toLowerCase().trim();
     swarmState.lastPrompt = rawPrompt;
-    let chosen = "vortex";
-    let reasoning = "[RL POLICY] Stabilizing Chrono-Ring orbital lattice around explorer.";
+    let chosen = "shield";
+    let reasoning = "[TACTICAL AI] Deploying Aegis Energy-Deflection Shield around explorer.";
 
-    if (p.includes("chrono") || p.includes("ring") || p.includes("vortex") || p.includes("loki") || p.includes("time")) {
-      chosen = "vortex";
-      reasoning = `[PROMPT: "${rawPrompt}"] Locking 360 rigid microbots into the inclined Chrono-Ring orbital lattice.`;
-    } else if (p.includes("cubic") || p.includes("cube") || p.includes("grid") || p.includes("box") || p.includes("crystal")) {
-      chosen = "cubic";
-      reasoning = `[PROMPT: "${rawPrompt}"] Assembling 3D Simple-Cubic Lattice (6×10×6 unit cells) with orthogonal magnetic bonds.`;
-    } else if (p.includes("octet") || p.includes("truss") || p.includes("pyramid") || p.includes("tower") || p.includes("octa")) {
-      chosen = "octet";
-      reasoning = `[PROMPT: "${rawPrompt}"] Constructing high-stiffness 3D Octet-Truss Lattice with diagonal struts.`;
-    } else if (p.includes("hex") || p.includes("honeycomb") || p.includes("wall") || p.includes("shield")) {
-      chosen = "hex";
-      reasoning = `[PROMPT: "${rawPrompt}"] Interlocking 3D Hexagonal Honeycomb Lattice barrier with tri-axial nodes.`;
-    } else if (p.includes("dome") || p.includes("sphere") || p.includes("geodesic") || p.includes("protect")) {
-      chosen = "dome";
-      reasoning = `[PROMPT: "${rawPrompt}"] Expanding Geodesic Lattice Dome with rigid-body collision shielding.`;
-    } else if (p.includes("bridge") || p.includes("walk") || p.includes("span") || p.includes("truss")) {
+    if (p.includes("shield") || p.includes("protect") || p.includes("defend") || p.includes("block") || p.includes("laser") || p.includes("plasma") || p.includes("gun")) {
+      chosen = "shield";
+      reasoning = `[PROMPT: "${rawPrompt}"] Assembling Aegis Microbot Shield! Intercepts & reflects incoming Laser, Kinetic Gun, and Plasma projectiles.`;
+    } else if (p.includes("bridge") || p.includes("walk") || p.includes("run") || p.includes("cross") || p.includes("span")) {
       chosen = "bridge";
-      reasoning = `[PROMPT: "${rawPrompt}"] Deploying load-bearing 3D Space-Frame Truss Bridge ahead of player.`;
+      reasoning = `[PROMPT: "${rawPrompt}"] Anchored solid 3D Space-Frame Bridge ahead of you! Walk, run, or jump right onto the deck.`;
+    } else if (p.includes("step") || p.includes("stair") || p.includes("climb") || p.includes("ramp")) {
+      chosen = "steps";
+      reasoning = `[PROMPT: "${rawPrompt}"] Anchored 12-tier Sky Steps ahead of you! Walk or jump up each microbot stair tread.`;
+    } else if (p.includes("cube") || p.includes("matrix") || p.includes("cubic") || p.includes("box")) {
+      chosen = "cubic";
+      reasoning = `[PROMPT: "${rawPrompt}"] Assembling 3D Matrix Cube (6×10×6 lattice)! Blocks incoming fire and provides a rooftop platform.`;
+    } else if (p.includes("dome") || p.includes("sphere") || p.includes("bubble")) {
+      chosen = "dome";
+      reasoning = `[PROMPT: "${rawPrompt}"] Expanding 360° Geodesic Force Dome around you—100% protection from all weapon angles.`;
+    } else if (p.includes("ring") || p.includes("chrono") || p.includes("vortex")) {
+      chosen = "vortex";
+      reasoning = `[PROMPT: "${rawPrompt}"] Orbiting Chrono-Ring lattice around explorer.`;
     } else if (p.length > 0) {
       const hash = Array.from(p).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-      const modes = ["vortex", "cubic", "octet", "hex", "dome", "bridge"];
+      const modes = ["shield", "bridge", "steps", "cubic", "dome", "vortex"];
       chosen = modes[hash % modes.length];
-      reasoning = `[RL SYNTHESIS FOR "${rawPrompt}"] Mapped prompt to ${chosen.toUpperCase()} 3D lattice structure.`;
+      reasoning = `[AI SYNTHESIS FOR "${rawPrompt}"] Deployed ${chosen.toUpperCase()} formation.`;
     }
 
     setSwarmFormation(chosen, reasoning);
@@ -1673,6 +1935,24 @@
 
   function setSwarmFormation(formationKey, customLog = null) {
     swarmState.formation = formationKey;
+
+    // Anchor traversable structures (Bridge, Steps, Matrix Cube) cleanly in front of the player so they don't drift away while walking on them!
+    if (formationKey === "bridge" || formationKey === "steps" || formationKey === "cubic") {
+      const forwardOffset = formationKey === "cubic" ? 68 : 26;
+      const ox = player.x + Math.sin(player.yaw) * forwardOffset;
+      const oz = player.z + Math.cos(player.yaw) * forwardOffset;
+      swarmState.anchoredStructure = {
+        active: true,
+        type: formationKey,
+        originX: ox,
+        originY: computeRawTerrainHeight(player.x, player.z, draftState.terrainMode),
+        originZ: oz,
+        yaw: player.yaw
+      };
+    } else {
+      swarmState.anchoredStructure.active = false;
+    }
+
     const tag = $("activeFormationTag");
     if (tag) tag.textContent = formationKey.toUpperCase();
     const log = $("aiThoughtLog");
@@ -1683,20 +1963,20 @@
         ? "formation-btn py-1.5 px-2 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 transition"
         : "formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition";
     });
+    updatePlayerSuitHUD();
     SoundFX.playSwarmShift();
   }
 
-  /* ============================================================
-     SOLID WALL & OBSTACLE COLLIDER RESOLVER FOR RIGID-BODY MICROBOTS
-     ============================================================ */
   function resolveMicrobotWallColliders(bot) {
     let collided = false;
     const r = bot.radius;
 
-    // 1. Keep inside walkable rooms or connecting central corridor (|z| <= 62)
+    // Skip pushing microbots out of player when forming a bridge/steps under player's feet
+    const f = swarmState.formation;
+    if (f === "bridge" || f === "steps") return false;
+
     const inCorridor = (bot.x >= -1230 && bot.x <= 1075 && Math.abs(bot.z) <= 62 - r);
     if (!inCorridor) {
-      // Find nearest room bounding box and clamp against its interior walls
       let bestRoom = ROOMS[0], bestDist = Infinity;
       for (const rm of ROOMS) {
         const d = Math.abs(bot.x - rm.x);
@@ -1713,7 +1993,6 @@
       if (bot.z > zMax) { bot.z = zMax; bot.vz = -Math.abs(bot.vz) * 0.45; collided = true; }
     }
 
-    // 2. Capsule Collider against Player Robot (prevents clipping through player)
     const playerRad = 15.5 + r;
     const pdx = bot.x - player.x;
     const pdz = bot.z - player.z;
@@ -1724,29 +2003,7 @@
       const overlap = playerRad - pDist;
       bot.x += nx * overlap;
       bot.z += nz * overlap;
-      const vn = bot.vx * nx + bot.vz * nz;
-      if (vn < 0) {
-        bot.vx -= 1.45 * vn * nx;
-        bot.vz -= 1.45 * vn * nz;
-      }
       collided = true;
-    }
-
-    // 3. Sphere-Collider against Patrolling Draft Robots
-    for (let j = 0; j < patrollingEntities.length; j++) {
-      const ent = patrollingEntities[j];
-      const eRad = 14.5 + r;
-      const edx = bot.x - ent.x, edz = bot.z - ent.z;
-      const eDistSq = edx * edx + edz * edz;
-      if (eDistSq < eRad * eRad && bot.y < getFloorHeightAt(ent.x, ent.z) + 50) {
-        const eDist = Math.max(0.001, Math.sqrt(eDistSq));
-        const nx = edx / eDist, nz = edz / eDist;
-        bot.x += nx * (eRad - eDist);
-        bot.z += nz * (eRad - eDist);
-        bot.vx += nx * 24;
-        bot.vz += nz * 24;
-        collided = true;
-      }
     }
 
     return collided;
@@ -1757,36 +2014,18 @@
     if (!nanoSwarmMesh) return;
 
     citizens.forEach((c) => {
-      c.grp.position.y = getFloorHeightAt(c.baseX, c.baseZ) + Math.abs(Math.sin(nowSec * 2 + c.phase)) * 0.8;
+      c.grp.position.y = computeRawTerrainHeight(c.baseX, c.baseZ, draftState.terrainMode) + Math.abs(Math.sin(nowSec * 2 + c.phase)) * 0.8;
       c.grp.rotation.y = Math.atan2(player.x - c.baseX, player.z - c.baseZ);
     });
 
-    // Swarm lattice anchor tracks beside player (or centered on player for Chrono-Ring / Geodesic Dome)
-    const followOffsetX = Math.sin(player.yaw + 0.95) * 64;
-    const followOffsetZ = Math.cos(player.yaw + 0.95) * 64;
-    const targetAX = Math.max(-1160, Math.min(1000, player.x + followOffsetX));
-    const targetAZ = Math.max(-340, Math.min(340, player.z + followOffsetZ));
-
-    const adx = targetAX - swarmAnchor.x;
-    const adz = targetAZ - swarmAnchor.z;
-    const aDist = Math.hypot(adx, adz);
-    if (aDist > 3) {
-      const step = Math.min(aDist, 165 * dt);
-      swarmAnchor.x += (adx / aDist) * step;
-      swarmAnchor.z += (adz / aDist) * step;
-      swarmAnchor.yaw = Math.atan2(adx, adz);
-    }
-    const anchorY = getFloorHeightAt(swarmAnchor.x, swarmAnchor.z);
-
-    // Online Reinforcement Learning Policy Forward Pass (State -> Continuous Control Gains)
-    const wallProx = Math.max(0, 1 - Math.min(Math.abs(Math.abs(swarmAnchor.z) - 62), 140) / 140);
-    const kp = Math.max(22, Math.min(95, swarmRL.weights.kpBase + swarmRL.weights.wErrToKp * (1 - swarmRL.cohesionPct / 100)));
-    const kd = Math.max(4.5, Math.min(16, swarmRL.weights.kdBase + Math.sqrt(kp) * 0.35));
-    const hoverLift = Math.max(0, swarmRL.weights.hoverBias + swarmRL.weights.wWallToHover * wallProx);
+    const kp = Math.max(32, Math.min(98, swarmRL.weights.kpBase + swarmRL.weights.wErrToKp * (1 - swarmRL.cohesionPct / 100)));
+    const kd = Math.max(5.5, Math.min(16, swarmRL.weights.kdBase + Math.sqrt(kp) * 0.35));
 
     const N = nanoRobots.length;
     const f = swarmState.formation;
     const cosP = Math.cos(player.yaw), sinP = Math.sin(player.yaw);
+    const st = swarmState.anchoredStructure;
+    const cosS = Math.cos(st.yaw), sinS = Math.sin(st.yaw);
 
     let totalPosErr = 0;
     let stepCollisions = 0;
@@ -1795,95 +2034,111 @@
     for (let i = 0; i < N; i++) {
       const bot = nanoRobots[i];
       const frac = i / N;
-      let tx = swarmAnchor.x, ty = anchorY + 28, tz = swarmAnchor.z;
+      let tx = player.x, ty = player.y + 28, tz = player.z;
       let dx = 0, dy = 1, dz = 0;
 
-      if (f === "vortex") {
-        // 1. CHRONO-RING (User's approved tilted orbital ring lattice)
-        const angle = frac * Math.PI * 2 + nowSec * 2.4;
-        const rad = 42 + Math.sin(frac * Math.PI * 6 + nowSec) * 5;
-        const lx = Math.cos(angle) * rad;
-        const lz = Math.sin(angle) * rad;
-        tx = player.x + lx;
-        ty = player.y + 34 + lz * 0.45 + hoverLift * 0.3;
-        tz = player.z + lz;
-        dx = -Math.sin(angle); dy = 0.25; dz = Math.cos(angle);
+      if (f === "shield") {
+        // 1. AEGIS DEFENSIVE SHIELD (Curved directional barrier + orbiting interceptors around player)
+        if (i < 240) {
+          // Dense curved hexagonal shield wall in front of player (20 cols x 12 rows)
+          const cols = 20, rows = 12;
+          const cIdx = i % cols;
+          const rIdx = Math.floor(i / cols);
+          const u = (cIdx / (cols - 1) - 0.5) * 2.2; // angle spread in radians
+          const v = rIdx / (rows - 1);
+          const rad = 36;
+          const lx = Math.sin(u) * rad;
+          const lz = Math.cos(u) * rad;
+          tx = player.x + lx * cosP + lz * sinP;
+          ty = player.y + 4 + v * 46;
+          tz = player.z - lx * sinP + lz * cosP;
+          dx = Math.sin(u) * cosP + Math.cos(u) * sinP;
+          dy = 0.2;
+          dz = -Math.sin(u) * sinP + Math.cos(u) * cosP;
+        } else {
+          // Remaining 120 microbots orbit 360° behind & above to block flank shots
+          const subFrac = (i - 240) / 120;
+          const ang = subFrac * Math.PI * 2 + nowSec * 4.2;
+          const rad = 38;
+          tx = player.x + Math.cos(ang) * rad;
+          ty = player.y + 18 + (i % 3) * 12;
+          tz = player.z + Math.sin(ang) * rad;
+          dx = -Math.sin(ang); dy = 0.15; dz = Math.cos(ang);
+        }
+      } else if (f === "bridge") {
+        // 2. SOLID TRAVERSABLE 3D SPACE-FRAME BRIDGE (Anchored in world space so player can walk/run/jump across!)
+        const spanSteps = 30, widthSteps = 6, deckLayers = 2;
+        const sIdx = i % spanSteps;
+        const wIdx = Math.floor(i / spanSteps) % widthSteps;
+        const dIdx = Math.floor(i / (spanSteps * widthSteps)) % deckLayers;
+        const forwardDist = (sIdx / (spanSteps - 1)) * 174;
+        const sideOffset = (wIdx - (widthSteps - 1) * 0.5) * 8.2;
+        const archLift = Math.sin((sIdx / (spanSteps - 1)) * Math.PI) * 24;
+        const deckY = st.originY + 2.0 + archLift - dIdx * 4.5;
+
+        tx = st.originX + sinS * forwardDist + cosS * sideOffset;
+        ty = deckY;
+        tz = st.originZ + cosS * forwardDist - sinS * sideOffset;
+        dx = sinS; dy = 0.08; dz = cosS;
+      } else if (f === "steps") {
+        // 3. SOLID TRAVERSABLE 12-TIER SKY STEPS (30 microbots per stair tread)
+        const numSteps = 12;
+        const stepIdx = Math.floor(i / 30) % numSteps;
+        const inStep = i % 30;
+        const row = Math.floor(inStep / 6); // 5 depth rows per step
+        const col = inStep % 6;             // 6 width cols per step
+
+        const forwardDist = stepIdx * 14 + row * 2.6;
+        const sideOffset = (col - 2.5) * 8.8;
+        const stepTopY = st.originY + (stepIdx + 1) * 5.2 - 1.5;
+
+        tx = st.originX + sinS * forwardDist + cosS * sideOffset;
+        ty = stepTopY;
+        tz = st.originZ + cosS * forwardDist - sinS * sideOffset;
+        dx = cosS; dy = 0.1; dz = -sinS;
       } else if (f === "cubic") {
-        // 2. 3D SIMPLE-CUBIC CRYSTAL LATTICE (6 x 10 x 6 orthogonal unit cells)
+        // 4. 3D MATRIX CUBE (6 x 10 x 6 lattice—blocks projectiles AND has a walkable roof at y = +56!)
         const nx = 6, ny = 10, nz = 6;
         const ix = i % nx;
         const iz = Math.floor(i / nx) % nz;
         const iy = Math.floor(i / (nx * nz)) % ny;
-        const spacing = 7.4;
+        const spacing = 8.4;
         const lx = (ix - (nx - 1) * 0.5) * spacing;
-        const ly = 5.5 + iy * spacing + hoverLift;
+        const ly = 3.5 + iy * 5.6;
         const lz = (iz - (nz - 1) * 0.5) * spacing;
-        tx = swarmAnchor.x + lx * cosP + lz * sinP;
-        ty = anchorY + ly;
-        tz = swarmAnchor.z - lx * sinP + lz * cosP;
-        // Alternate bond orientations along X, Y, Z crystal axes
+
+        tx = st.originX + lx * cosS + lz * sinS;
+        ty = st.originY + ly;
+        tz = st.originZ - lx * sinS + lz * cosS;
         const bondAxis = (ix + iy + iz) % 3;
-        if (bondAxis === 0) { dx = cosP; dy = 0; dz = -sinP; }
+        if (bondAxis === 0) { dx = cosS; dy = 0; dz = -sinS; }
         else if (bondAxis === 1) { dx = 0; dy = 1; dz = 0; }
-        else { dx = sinP; dy = 0; dz = cosP; }
-      } else if (f === "octet") {
-        // 3. 3D OCTET-TRUSS LATTICE (Face-centered + octahedral diagonal struts)
-        const cols = 6, rows = 10, depth = 6;
-        const ix = i % cols;
-        const iz = Math.floor(i / cols) % depth;
-        const iy = Math.floor(i / (cols * depth)) % rows;
-        const stagger = (iy % 2) * 3.8;
-        const lx = (ix - (cols - 1) * 0.5) * 7.6 + stagger - 1.9;
-        const ly = 5.5 + iy * 6.8 + hoverLift;
-        const lz = (iz - (depth - 1) * 0.5) * 7.6 + stagger - 1.9;
-        tx = swarmAnchor.x + lx * cosP + lz * sinP;
-        ty = anchorY + ly;
-        tz = swarmAnchor.z - lx * sinP + lz * cosP;
-        const diag = (iy % 2 === 0) ? 0.707 : -0.707;
-        dx = diag * cosP; dy = 0.707; dz = -diag * sinP;
-      } else if (f === "hex") {
-        // 4. 3D HONEYCOMB HEXAGONAL LATTICE
-        const cols = 12, rows = 10, layers = 3;
-        const cIdx = i % cols;
-        const rIdx = Math.floor(i / cols) % rows;
-        const lIdx = Math.floor(i / (cols * rows)) % layers;
-        const hexOffset = (rIdx % 2) * 3.5;
-        const lx = (cIdx - cols * 0.5) * 7.0 + hexOffset;
-        const ly = 5.5 + rIdx * 6.1 + hoverLift;
-        const lz = (lIdx - 1) * 7.2;
-        tx = swarmAnchor.x + lx * cosP + lz * sinP;
-        ty = anchorY + ly;
-        tz = swarmAnchor.z - lx * sinP + lz * cosP;
-        const triAngle = ((cIdx + rIdx) % 3) * (Math.PI / 3);
-        dx = Math.sin(triAngle) * cosP; dy = Math.cos(triAngle); dz = -Math.sin(triAngle) * sinP;
+        else { dx = sinS; dy = 0; dz = cosS; }
       } else if (f === "dome") {
-        // 5. GEODESIC LATTICE DOME (Protective hemispheric shell around player)
+        // 5. 360° GEODESIC FORCE DOME around player
         const phi = Math.acos(1 - frac);
-        const theta = Math.PI * (1 + Math.sqrt(5)) * i + nowSec * 0.25;
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i + nowSec * 0.45;
         const rad = 46;
         const sx = Math.sin(phi) * Math.cos(theta);
         const sy = Math.cos(phi);
         const sz = Math.sin(phi) * Math.sin(theta);
         tx = player.x + rad * sx;
-        ty = player.y + 4 + rad * sy * 1.1;
+        ty = player.y + 4 + rad * sy * 1.08;
         tz = player.z + rad * sz;
         dx = -sz; dy = 0.25; dz = sx;
-      } else if (f === "bridge") {
-        // 6. LOAD-BEARING 3D SPACE-FRAME TRUSS BRIDGE ahead of player
-        const spanSteps = 30, widthSteps = 4, deckLayers = 3;
-        const sIdx = i % spanSteps;
-        const wIdx = Math.floor(i / spanSteps) % widthSteps;
-        const dIdx = Math.floor(i / (spanSteps * widthSteps)) % deckLayers;
-        const forwardDist = 26 + sIdx * 5.2;
-        const sideOffset = (wIdx - (widthSteps - 1) * 0.5) * 7.5;
-        const archH = Math.sin((sIdx / (spanSteps - 1)) * Math.PI) * 14 + dIdx * 5.5;
-        tx = player.x + sinP * forwardDist + cosP * sideOffset;
-        ty = getFloorHeightAt(tx, player.z + cosP * forwardDist) + 3.0 + archH;
-        tz = player.z + cosP * forwardDist - sinP * sideOffset;
-        dx = sinP; dy = dIdx === 1 ? 0.85 : 0.15; dz = cosP;
+      } else {
+        // 6. CHRONO-RING ORBITAL VORTEX
+        const angle = frac * Math.PI * 2 + nowSec * 2.6;
+        const rad = 42 + Math.sin(frac * Math.PI * 6 + nowSec) * 5;
+        const lx = Math.cos(angle) * rad;
+        const lz = Math.sin(angle) * rad;
+        tx = player.x + lx;
+        ty = player.y + 34 + lz * 0.45;
+        tz = player.z + lz;
+        dx = -Math.sin(angle); dy = 0.25; dz = Math.cos(angle);
       }
 
-      // Rigid-Body Spring-Damper Force Integration (F = Kp*(x_target - x) - Kd*v)
+      // Rigid-Body Spring-Damper Force Integration
       const ex = tx - bot.x, ey = ty - bot.y, ez = tz - bot.z;
       const errDist = Math.hypot(ex, ey, ez);
       totalPosErr += errDist;
@@ -1897,10 +2152,9 @@
       bot.vy += ay * dt;
       bot.vz += az * dt;
 
-      // Clamp max rigid-body speed for numerical stability
       const spd = Math.hypot(bot.vx, bot.vy, bot.vz);
-      if (spd > 280) {
-        const s = 280 / spd;
+      if (spd > 320) {
+        const s = 320 / spd;
         bot.vx *= s; bot.vy *= s; bot.vz *= s;
       }
 
@@ -1908,8 +2162,7 @@
       bot.y += bot.vy * dt;
       bot.z += bot.vz * dt;
 
-      // Terrain Floor Rigid-Body Contact & Restitution
-      const groundY = getFloorHeightAt(bot.x, bot.z) + bot.radius;
+      const groundY = computeRawTerrainHeight(bot.x, bot.z, draftState.terrainMode) + bot.radius;
       if (bot.y < groundY) {
         bot.y = groundY;
         if (bot.vy < 0) bot.vy = -bot.vy * 0.42;
@@ -1917,24 +2170,8 @@
         bot.vz *= 0.86;
       }
 
-      // Solid Wall, Player & Patrol Robot Colliders
       if (swarmState.collidersEnabled) {
-        if (resolveMicrobotWallColliders(bot)) {
-          stepCollisions++;
-        }
-      }
-
-      // Lightweight spatial-hash / neighbor pairwise repulsion so microbots never overlap each other
-      const nextBot = nanoRobots[(i + 1) % N];
-      const ndx = bot.x - nextBot.x, ndy = bot.y - nextBot.y, ndz = bot.z - nextBot.z;
-      const minSep = bot.radius * 2.05;
-      const nDistSq = ndx * ndx + ndy * ndy + ndz * ndz;
-      if (nDistSq > 0.0001 && nDistSq < minSep * minSep) {
-        const nDist = Math.sqrt(nDistSq);
-        const push = (minSep - nDist) * 0.5;
-        const ux = ndx / nDist, uy = ndy / nDist, uz = ndz / nDist;
-        bot.x += ux * push; bot.y += uy * push; bot.z += uz * push;
-        nextBot.x -= ux * push; nextBot.y -= uy * push; nextBot.z -= uz * push;
+        if (resolveMicrobotWallColliders(bot)) stepCollisions++;
       }
 
       _dirVec.set(dx, dy, dz).normalize();
@@ -1942,66 +2179,68 @@
 
       _dummyObj.position.set(bot.x, bot.y, bot.z);
       _dummyObj.quaternion.copy(_quat);
-      _dummyObj.scale.setScalar(1.05);
+      _dummyObj.scale.setScalar(1.08);
       _dummyObj.updateMatrix();
       nanoSwarmMesh.setMatrixAt(i, _dummyObj.matrix);
     }
     nanoSwarmMesh.instanceMatrix.needsUpdate = true;
 
-    // Online Policy-Gradient Weight Update (Reinforcement Learning Step)
+    // Update Visual Force-Field Overlay when Shield/Dome intercepts projectiles
+    if (energyShieldMesh) {
+      energyShieldMesh.position.set(player.x, player.y + 24, player.z);
+      energyShieldMesh.rotation.y = nowSec * 0.9;
+      if (shieldFlashTimer > 0) {
+        shieldFlashTimer = Math.max(0, shieldFlashTimer - dt);
+        energyShieldMesh.material.opacity = (shieldFlashTimer / 0.28) * 0.48;
+      } else {
+        energyShieldMesh.material.opacity = (f === "shield" || f === "dome") ? 0.07 : 0.0;
+      }
+    }
+
+    // Online RL Policy Update
     const meanErr = totalPosErr / N;
     swarmRL.cohesionPct = Math.round((lockedCount / N) * 100);
     swarmRL.totalCollisions += stepCollisions;
 
-    // Reward function: +1.0 for tight lattice cohesion, -0.025*meanErr, -0.08*collisions
-    const stepReward = (swarmRL.cohesionPct / 100) * 1.4 - meanErr * 0.022 - stepCollisions * 0.06;
+    const stepReward = (swarmRL.cohesionPct / 100) * 1.4 - meanErr * 0.02 + (swarmRL.totalDeflected > 0 ? 0.25 : 0);
     swarmRL.episodeReward += stepReward * dt;
     swarmRL.stepInEpisode++;
 
     if (swarmState.autoThink && swarmRL.stepInEpisode >= 90) {
       const advantage = swarmRL.episodeReward - swarmRL.baselineReward;
       swarmRL.baselineReward = swarmRL.baselineReward * 0.8 + swarmRL.episodeReward * 0.2;
-
-      // Policy gradient ascent on stiffness, damping & collision-avoidance hover bias
-      const lr = 0.35;
-      if (stepCollisions > 4) {
-        swarmRL.weights.hoverBias = Math.min(18, swarmRL.weights.hoverBias + 1.2);
-        swarmRL.weights.wWallToHover = Math.min(26, swarmRL.weights.wWallToHover + 1.4);
-      } else {
-        swarmRL.weights.hoverBias = Math.max(0, swarmRL.weights.hoverBias - 0.25);
-      }
-      swarmRL.weights.kpBase = Math.max(28, Math.min(88, swarmRL.weights.kpBase + lr * (advantage >= 0 ? 1.5 : -1.0)));
-      swarmRL.weights.kdBase = Math.max(5.5, Math.min(15, Math.sqrt(swarmRL.weights.kpBase) * 1.15));
-
+      swarmRL.weights.kpBase = Math.max(36, Math.min(92, swarmRL.weights.kpBase + 0.35 * (advantage >= 0 ? 1.5 : -1.0)));
+      swarmRL.weights.kdBase = Math.max(6.0, Math.min(15, Math.sqrt(swarmRL.weights.kpBase) * 1.15));
       swarmRL.episode++;
       swarmRL.stepInEpisode = 0;
       swarmRL.episodeReward = 0;
     }
 
     rlUiUpdateAccum += dt;
-    if (rlUiUpdateAccum > 0.25) {
+    if (rlUiUpdateAccum > 0.2) {
       rlUiUpdateAccum = 0;
-      if ($("rlEpisodeVal")) $("rlEpisodeVal").textContent = String(swarmRL.episode);
+      const onStruct = getSwarmStructureHeightAt(player.x, player.z) > -Infinity && player.y >= getSwarmStructureHeightAt(player.x, player.z) - 6;
+      if ($("rlDeflectedVal")) $("rlDeflectedVal").textContent = String(swarmRL.totalDeflected);
       if ($("rlRewardVal")) $("rlRewardVal").textContent = (stepReward >= 0 ? "+" : "") + stepReward.toFixed(2);
       if ($("rlCohesionVal")) $("rlCohesionVal").textContent = `${swarmRL.cohesionPct}%`;
-      if ($("rlCollisionsVal")) $("rlCollisionsVal").textContent = String(swarmRL.totalCollisions);
+      if ($("rlSurfaceVal")) $("rlSurfaceVal").textContent = onStruct ? f.toUpperCase() : "FLOOR";
       if ($("rlGainReadout")) $("rlGainReadout").textContent = `Kp: ${kp.toFixed(1)} · Kd: ${kd.toFixed(1)}`;
-      if ($("rlElevationReadout")) $("rlElevationReadout").textContent = `Hover Offset: +${hoverLift.toFixed(1)}u`;
+      if ($("rlProtectionReadout")) {
+        const prot = ["shield", "dome", "cubic"].includes(f);
+        $("rlProtectionReadout").textContent = prot ? "Defense: 100% Intercept" : "Surface: Walk/Jump Active";
+      }
     }
   }
 
   /* ============================================================
-     EXTERIOR BIOME HORIZON PROPS (Mountain, Island, Desert, Village, City, Citadel)
+     EXTERIOR BIOME HORIZON PROPS
      ============================================================ */
   function rebuildExteriorEnvironment() {
-    if (exteriorGroup) {
-      scene.remove(exteriorGroup);
-    }
+    if (exteriorGroup) scene.remove(exteriorGroup);
     exteriorGroup = new THREE.Group();
     const b = envState.biome;
     const pal = BIOME_PALETTES[b] || BIOME_PALETTES.city;
 
-    // Vast exterior ground plane surrounding the palace (placed well below palace slabs at y = -18 so zero Z-fighting!)
     const groundMat = new THREE.MeshStandardMaterial({
       color: pal.groundTint,
       roughness: b === "island" ? 0.35 : 0.88,
@@ -2013,7 +2252,6 @@
     ground.receiveShadow = true;
     exteriorGroup.add(ground);
 
-    // Place 64 procedural perimeter landmarks outside the palace perimeter (radius 1450..2600)
     const count = 64;
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2;
@@ -2077,7 +2315,6 @@
         roof.rotation.y = Math.PI / 4;
         exteriorGroup.add(house, roof);
       } else if (b === "citadel") {
-        // Floating obsidian monoliths & golden rings at the End of Time
         const mono = new THREE.Mesh(
           new THREE.OctahedronGeometry(55 + (i % 40), 0),
           new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x064e3b, emissiveIntensity: 0.5, roughness: 0.3 })
@@ -2090,9 +2327,6 @@
     scene.add(exteriorGroup);
   }
 
-  /* ============================================================
-     LOKI SACRED TIMELINE OVERHEAD FILAMENTS IN 3D SKY
-     ============================================================ */
   function buildLokiTimelineSkyRibbons() {
     lokiTimelineGroup = new THREE.Group();
     const strandColors = [0x34d399, 0xfacc15, 0x10b981, 0xa3e635];
@@ -2138,11 +2372,8 @@
       hemiLight.intensity = 0.55 + dayFactor * 0.55;
     }
 
-    if (lokiTimelineGroup) {
-      lokiTimelineGroup.visible = envState.lokiGlitch;
-    }
+    if (lokiTimelineGroup) lokiTimelineGroup.visible = envState.lokiGlitch;
 
-    // Sync HUD & Env panel labels
     const hr = Math.floor(envState.solarTime) % 24;
     const mn = Math.floor((envState.solarTime % 1) * 60);
     const timeStr = `${String(hr).padStart(2, "0")}:${String(mn).padStart(2, "0")}`;
@@ -2161,7 +2392,6 @@
     envState.solarTime = Math.round(Math.random() * 23 * 4) / 4;
     envState.glitchFlashTimer = 0.65;
 
-    // Spawn a visual Loki temporal scanline sweep
     const scan = document.createElement("div");
     scan.className = "temporal-scanline";
     document.body.appendChild(scan);
@@ -2272,15 +2502,11 @@
     return { group, hinge, beacon, glowStrip, crest };
   }
 
-  /* ============================================================
-     FIX WALL / TRIM / CORRIDOR OVERLAY & Z-FIGHTING GLITCHES
-     ============================================================ */
   function buildRoomWalls() {
     const WALL_H = 104, WALL_T = 16;
     const addSeg = (x, y, z, w, h, d, wallMat, trimMat) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
       m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
-      // Offset cornice trim slightly above wall top (y = h + 2.6) to avoid coplanar overlap
       const c = new THREE.Mesh(new THREE.BoxGeometry(w + 3, 4.5, d + 4), trimMat);
       c.position.set(x, h + 2.6, z);
       scene.add(m, c);
@@ -2331,16 +2557,12 @@
     scene.add(playerRig.root);
   }
 
-  /* ============================================================
-     FIX LAYER OVERLAYS & CORRIDOR FLOOR GAPS (Eliminates black void & Z-fighting)
-     ============================================================ */
   function buildPalaceFloorsAndTerrains() {
     while (terrainMeshes.length) {
       const m = terrainMeshes.pop();
       scene.remove(m);
     }
 
-    // 1. Add seamless connecting bridge slabs between rooms so corridors never show black voids!
     const bridges = [
       { x: -780, z: 0, w: 60, h: 156, color: 0x3f332c },
       { x: -40,  z: 0, w: 160, h: 156, color: 0x363432 },
@@ -2357,7 +2579,6 @@
       terrainMeshes.push(bMesh);
     }
 
-    // 2. Build each room's terrain surface + offset sub-slab (sub-slab top at y = -0.35 so flat y = 0 never Z-fights!)
     for (const r of ROOMS) {
       const segX = Math.max(24, Math.round(r.w / 14));
       const segZ = Math.max(24, Math.round(r.h / 14));
@@ -2396,7 +2617,6 @@
       scene.add(floorMesh);
       terrainMeshes.push(floorMesh);
 
-      // Sub-slab starts strictly below y = -0.4 so zero coplanar triangles exist
       const baseSlab = new THREE.Mesh(
         new THREE.BoxGeometry(r.w, 12, r.h),
         new THREE.MeshStandardMaterial({ color: 0x26201b, roughness: 0.9, metalness: 0.05 })
@@ -2406,7 +2626,6 @@
       terrainMeshes.push(baseSlab);
     }
 
-    // 3. Elevated royal carpet runner (top surface at y = 3.2, matching getFloorHeightAt)
     const carpetMat = new THREE.MeshStandardMaterial({
       map: sharedCarpetTex,
       roughness: 0.92,
@@ -2432,7 +2651,7 @@
     rebuildPebbles();
     for (let i = 0; i < floorParticles.length; i++) {
       const p = floorParticles[i];
-      p.y = Math.max(p.y, getFloorHeightAt(p.x, p.z) + 2.5);
+      p.y = Math.max(p.y, computeRawTerrainHeight(p.x, p.z, draftState.terrainMode) + 2.5);
     }
   }
 
@@ -2504,7 +2723,7 @@
       const yaw = Math.atan2(n.x - s.x, n.z - s.z);
       const rig = buildParametricRobot(cfg.kind, cfg.theme);
       applyDraftGeometry(rig, cfg.baseSpec);
-      rig.root.position.set(s.x, getFloorHeightAt(s.x, s.z), s.z);
+      rig.root.position.set(s.x, computeRawTerrainHeight(s.x, s.z, draftState.terrainMode), s.z);
       rig.root.rotation.y = yaw;
       scene.add(rig.root);
       patrollingEntities.push({ kind: cfg.kind, rig, baseSpec: cfg.baseSpec, waypoints: cfg.waypoints, wpIndex: 1, x: s.x, z: s.z, yaw, speed: cfg.speed, phase: idx * 1.7 });
@@ -2569,8 +2788,9 @@
     rig.body.rotation.z += (targetRoll  - rig.body.rotation.z) * Math.min(1, dt * 10);
   }
 
-  function animateRobotPose(rig, phase, moving, grounded, timeSec) {
+  function animateRobotPose(rig, phase, moving, grounded, timeSec, sprinting = false) {
     const baseHipY = rig.body.userData.baseHipY || 28.6;
+    const strideMult = sprinting ? 1.28 : 1.0;
 
     if (rig.bodyPlan === "humanoid") {
       if (!grounded) {
@@ -2583,11 +2803,11 @@
         return;
       }
       if (moving) {
-        const swing = Math.sin(phase);
+        const swing = Math.sin(phase) * strideMult;
         rig.legL.hip.rotation.x = swing * 0.62;
         rig.legR.hip.rotation.x = -swing * 0.62;
-        const kL = Math.max(0, -Math.sin(phase + 0.7)) * 0.72;
-        const kR = Math.max(0,  Math.sin(phase + 0.7)) * 0.72;
+        const kL = Math.max(0, -Math.sin(phase + 0.7)) * 0.72 * strideMult;
+        const kR = Math.max(0,  Math.sin(phase + 0.7)) * 0.72 * strideMult;
         rig.legL.knee.rotation.x = kL;
         rig.legR.knee.rotation.x = kR;
         rig.legL.ankle.rotation.x = -rig.legL.hip.rotation.x * 0.5 - kL * 0.5;
@@ -2629,12 +2849,12 @@
     }
     if (moving) {
       const trot = Math.sin(phase);
-      rig.body.position.y = baseHipY + Math.abs(trot) * 1.6;
+      rig.body.position.y = baseHipY + Math.abs(trot) * 1.6 * strideMult;
       rig.legs.forEach((leg) => {
         const diagPhase = phase + ((leg.front ? 1 : -1) * leg.sx > 0 ? 0 : Math.PI);
-        const swing = Math.sin(diagPhase) * 0.48;
+        const swing = Math.sin(diagPhase) * 0.48 * strideMult;
         leg.hip.rotation.x = swing - 0.14;
-        leg.knee.rotation.x = 0.28 + Math.max(0, -Math.sin(diagPhase + 0.5)) * 0.65;
+        leg.knee.rotation.x = 0.28 + Math.max(0, -Math.sin(diagPhase + 0.5)) * 0.65 * strideMult;
       });
     } else {
       rig.body.position.y = baseHipY + (Math.sin(timeSec * 2.6) + 1) * 0.25;
@@ -2732,13 +2952,15 @@
   }
 
   function resetGame() {
-    player.x = -1020; player.y = getFloorHeightAt(-1020, 0); player.z = 0; player.vy = 0; player.grounded = true;
+    player.x = -1020; player.y = computeRawTerrainHeight(-1020, 0, draftState.terrainMode); player.z = 0; player.vy = 0; player.grounded = true;
+    player.hp = 100;
     player.yaw = -Math.PI / 2; player.walkPhase = 0; orbit.yaw = -Math.PI / 2; orbit.pitch = 0.36;
     visited = new Set(["1"]); keys = { copper: false, core: false, cipher: false };
     enterCooldown.clear(); doorOpenState.clear(); lastPromptKey = "";
     winModal.classList.add("hidden"); winModal.classList.remove("flex");
     doorPrompt.classList.add("hidden");
     updateHUD();
+    updatePlayerSuitHUD();
     showToast("Returned to the 3D Foyer");
   }
 
@@ -2784,7 +3006,6 @@
     const nowSec = performance.now() * 0.001;
     let moving = false;
 
-    // Continuous Solar Cycle & Loki Auto Time-Slipping
     if (envState.autoCycle) {
       envState.solarTime = (envState.solarTime + dt * 0.35) % 24;
       skyUpdateAccum += dt;
@@ -2817,14 +3038,16 @@
       let mx = (input.up ? fx : 0) - (input.down ? fx : 0) + (input.right ? rx : 0) - (input.left ? rx : 0);
       let mz = (input.up ? fz : 0) - (input.down ? fz : 0) + (input.right ? rz : 0) - (input.left ? rz : 0);
       const len = Math.hypot(mx, mz);
+      player.sprinting = input.shift && len > 0;
       if (len > 0) {
         moving = true;
-        const step = player.speed * dt;
+        const speedMult = player.sprinting ? 1.48 : 1.0;
+        const step = player.speed * speedMult * dt;
         mx = (mx / len) * step; mz = (mz / len) * step;
         if (isWalkable(player.x + mx, player.z)) player.x += mx;
         if (isWalkable(player.x, player.z + mz)) player.z += mz;
         player.yaw = Math.atan2(mx, mz);
-        const cadence = draftState.bodyPlan === "quadruped" ? 12.2 : 10.2;
+        const cadence = (draftState.bodyPlan === "quadruped" ? 12.2 : 10.2) * (player.sprinting ? 1.35 : 1.0);
         player.walkPhase += dt * cadence * (player.speed / 305);
         if (player.grounded) {
           const half = Math.floor(player.walkPhase / Math.PI);
@@ -2857,10 +3080,10 @@
     playerRig.root.rotation.y = player.yaw;
     playerRig.root.visible = thirdPerson || !gameStarted;
     alignRigToTerrainSlope(playerRig, player.x, player.z, player.yaw, dt);
-    animateRobotPose(playerRig, player.walkPhase, moving, player.grounded, nowSec);
+    animateRobotPose(playerRig, player.walkPhase, moving, player.grounded, nowSec, player.sprinting);
 
-    // Update Big Hero Guardian Robot & 120 Self-Thinking Nano-Robots
     stepHeroAndNanoSwarm(dt, nowSec);
+    stepEnemyProjectiles(dt);
 
     for (let i = 0; i < patrollingEntities.length; i++) {
       const ent = patrollingEntities[i];
@@ -2877,7 +3100,7 @@
         ent.yaw += diff * Math.min(1, dt * 6);
       }
       ent.phase += dt * (ent.kind === "quadruped" ? 11.5 : 8.5);
-      ent.rig.root.position.set(ent.x, getFloorHeightAt(ent.x, ent.z), ent.z);
+      ent.rig.root.position.set(ent.x, computeRawTerrainHeight(ent.x, ent.z, draftState.terrainMode), ent.z);
       ent.rig.root.rotation.y = ent.yaw;
       alignRigToTerrainSlope(ent.rig, ent.x, ent.z, ent.yaw, dt);
 
@@ -2891,7 +3114,7 @@
       } else {
         applyDraftGeometry(ent.rig, ent.baseSpec);
       }
-      animateRobotPose(ent.rig, ent.phase, true, true, nowSec);
+      animateRobotPose(ent.rig, ent.phase, true, true, nowSec, false);
     }
 
     for (const dr of palaceDrones) {
@@ -2965,7 +3188,6 @@
     renderer.render(scene, camera);
   }
 
-  // Exclusive Side-Drawer Helper so Panels Never Overlap!
   function toggleExclusivePanel(panelEl) {
     const wasHidden = panelEl.classList.contains("hidden");
     [swarmPanel, envPanel, morphPanel].forEach((p) => p.classList.add("hidden"));
@@ -2981,34 +3203,54 @@
   morphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); toggleExclusivePanel(morphPanel); });
   closeMorphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); morphPanel.classList.add("hidden"); });
 
-  // Hero & Nano-Swarm Prompt & Formation Controls
+  // Enemy Weapon Test Buttons
+  document.querySelectorAll(".weapon-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      SoundFX.unlock();
+      fireEnemyProjectile(btn.dataset.weapon);
+    });
+  });
+  $("enemyAttackToggle").addEventListener("change", (e) => {
+    swarmState.enemyAttackActive = e.target.checked;
+    showToast(swarmState.enemyAttackActive ? "Hostile robot attacks ENABLED" : "Hostile robot attacks PAUSED");
+  });
+  $("autoDefendToggle").addEventListener("change", (e) => {
+    swarmState.autoDefend = e.target.checked;
+    showToast(swarmState.autoDefend ? "Auto-Shield Defense ENABLED" : "Manual Formation Mode");
+  });
+
+  // Swarm Prompt & Formation Controls
   $("swarmPromptBtn").addEventListener("click", (e) => {
     e.currentTarget.blur();
     evaluateCognitivePrompt($("swarmPromptInput").value);
   });
   $("swarmPromptInput").addEventListener("keydown", (e) => {
     e.stopPropagation();
-    if (e.key === "Enter") {
-      evaluateCognitivePrompt($("swarmPromptInput").value);
-    }
+    if (e.key === "Enter") evaluateCognitivePrompt($("swarmPromptInput").value);
   });
   document.querySelectorAll(".formation-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.currentTarget.blur();
-      setSwarmFormation(btn.dataset.formation, `[MANUAL OVERRIDE] Commanded Nano-Swarm into ${btn.textContent.trim()} formation.`);
+      const f = btn.dataset.formation;
+      const tips = {
+        shield: "[AEGIS SHIELD] Blocks & reflects incoming Laser, Gun, and Plasma fire!",
+        bridge: "[WALKABLE BRIDGE] Anchored ahead! Walk, run (Shift), or jump across the deck.",
+        steps:  "[SKY STEPS] 12 solid microbot stairs anchored ahead! Walk or jump to climb.",
+        cubic:  "[MATRIX CUBE] Blocks projectiles & supports walking on its top platform.",
+        dome:   "[FORCE DOME] 360° spherical microbot barrier deflects all weapons.",
+        vortex: "[CHRONO RING] High-speed orbital lattice around your explorer."
+      };
+      setSwarmFormation(f, tips[f] || `Switched to ${f.toUpperCase()}`);
     });
   });
   $("autoThinkToggle").addEventListener("change", (e) => {
     swarmState.autoThink = e.target.checked;
   });
-  $("rigidColliderToggle").addEventListener("change", (e) => {
-    swarmState.collidersEnabled = e.target.checked;
-    showToast(swarmState.collidersEnabled ? "Rigid-Body Colliders ENABLED" : "Rigid-Body Colliders DISABLED");
-  });
   $("rlResetBtn").addEventListener("click", (e) => {
     e.currentTarget.blur();
     swarmRL.reset();
-    showToast("Reinforcement Learning policy weights reset!");
+    showToast("RL policy weights & deflection counter reset!");
   });
 
   // CubeMap Skybox, Time & Loki Time-Glitch Controls
@@ -3065,7 +3307,7 @@
 
   function clearAllInputs() {
     input.left = false; input.right = false; input.up = false; input.down = false;
-    input.turnLeft = false; input.turnRight = false; orbit.dragging = false;
+    input.turnLeft = false; input.turnRight = false; input.shift = false; orbit.dragging = false;
   }
 
   window.addEventListener("blur", clearAllInputs);
@@ -3108,7 +3350,16 @@
     if (e.code === "KeyD" || e.code === "ArrowRight") input.right = true;
     if (e.code === "KeyQ") input.turnLeft = true;
     if (e.code === "KeyE") input.turnRight = true;
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight") input.shift = true;
     if (e.code === "Space") triggerJump();
+
+    // Quick hotkeys 1-6 for Microbot Formations
+    const quickFormations = { Digit1: "shield", Digit2: "bridge", Digit3: "steps", Digit4: "cubic", Digit5: "dome", Digit6: "vortex" };
+    if (quickFormations[e.code]) {
+      setSwarmFormation(quickFormations[e.code]);
+      showToast(`Swarm Formation: ${quickFormations[e.code].toUpperCase()}`);
+    }
+
     if ((e.code === "KeyF" || e.code === "Enter") && nearestDoor && gameStarted) {
       clearAllInputs();
       enterDoor(nearestDoor);
@@ -3122,6 +3373,7 @@
     if (e.code === "KeyD" || e.code === "ArrowRight") input.right = false;
     if (e.code === "KeyQ") input.turnLeft = false;
     if (e.code === "KeyE") input.turnRight = false;
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight") input.shift = false;
   });
 
   canvas.addEventListener("mousedown", (e) => { orbit.dragging = true; orbit.lastX = e.clientX; orbit.lastY = e.clientY; });
@@ -3165,7 +3417,8 @@
     gameStarted = true;
     SoundFX.unlock();
     startOverlay.classList.add("hidden");
-    showToast("360 Magnetic Microbots active! Open 🧲 Microbot AI to command structures.");
+    setSwarmFormation("shield");
+    showToast("🛡️ Aegis Shield active! Open 🧲 Microbot AI to test Laser/Plasma defense & Bridges.");
   });
   audioBtn.addEventListener("click", (e) => {
     e.currentTarget.blur();
@@ -3202,6 +3455,7 @@
     syncDraftLabUI();
     player.y = getFloorHeightAt(player.x, player.z);
     updateHUD();
+    updatePlayerSuitHUD();
     lastTime = performance.now();
     animate();
   });
