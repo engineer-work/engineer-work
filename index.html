@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>WOPARKIN — Temporal Skybox, MIT Draft & Combat Microbot Swarm</title>
+  <title>WOPARKIN — Realistic Skybox, Reflection, Refraction & Door Turrets</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -146,7 +146,7 @@
       🧲 Microbot AI
     </button>
     <button id="envBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/20 active:scale-95 transition border-amber-400/50">
-      🌌 Skybox &amp; Time
+      🌌 Skybox &amp; Optics
     </button>
     <button id="morphBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/20 active:scale-95 transition border-sky-400/50">
       ⚙️ MIT Draft Lab
@@ -172,27 +172,27 @@
     <div class="flex items-center justify-between border-b border-stone-700/80 pb-2 mb-3">
       <div>
         <div class="font-palace text-xs font-bold text-emerald-300 tracking-wider">TACTICAL MICROBOT SWARM &amp; WINGS</div>
-        <div class="text-[10px] text-stone-400">Door Turret Defense · Microbot Wing Morph &amp; Rocket Flight</div>
+        <div class="text-[10px] text-stone-400">Door-Proximity Turret Defense · Microbot Wing Morph</div>
       </div>
       <button id="closeSwarmBtn" class="w-6 h-6 rounded-lg bg-stone-800/80 text-xs font-bold text-stone-400 hover:text-stone-100">✕</button>
     </div>
 
-    <!-- Enemy Weapon & Door Turret Attack Simulator -->
+    <!-- Door-Proximity Turret Defense Simulator -->
     <div class="mb-3 rounded-xl bg-rose-950/35 border border-rose-500/45 p-2.5">
       <div class="flex items-center justify-between mb-1.5">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-300">⚔️ Enemy Mech &amp; 22 Door Turrets</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-300">⚔️ Door-Proximity Turrets (22)</span>
         <label class="flex items-center gap-1.5 text-[10px] text-rose-200 cursor-pointer">
           <input id="enemyAttackToggle" type="checkbox" checked class="accent-rose-500" />
-          <span>Continuous Turret Fire</span>
+          <span>Door Proximity Fire</span>
         </label>
       </div>
       <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
-        <button data-weapon="laser" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-rose-500/25 text-rose-200 border border-rose-500/40 transition">🔴 Laser Beam</button>
-        <button data-weapon="gun" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 transition">🔫 Bullet Gatling</button>
-        <button data-weapon="plasma" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-purple-500/25 text-purple-200 border border-purple-500/40 transition">🟣 Plasma Cannon</button>
+        <button data-weapon="laser" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-rose-500/25 text-rose-200 border border-rose-500/40 transition">🔴 Door Laser</button>
+        <button data-weapon="gun" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 transition">🔫 Door Gun</button>
+        <button data-weapon="plasma" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-purple-500/25 text-purple-200 border border-purple-500/40 transition">🟣 Door Plasma</button>
       </div>
       <div class="mt-1.5 text-[9px] text-stone-300 leading-snug">
-        <strong>Door Defense:</strong> Every door lintel has an auto-tracking turret firing Plasma, Lasers &amp; Bullets! Your <span class="text-emerald-300">Microbot Shield / Dome / Wings</span> intercept and reflect shots so you can enter safely.
+        <strong>Door-Only Trigger:</strong> Turrets above each door remain dormant in open halls and only fire <strong>Laser, Gun &amp; Plasma</strong> when you come near a door!
       </div>
     </div>
 
@@ -210,7 +210,7 @@
       </div>
     </div>
 
-    <!-- Direct 3D Formations (Includes Microbot Wings, Shield, Steps, Bridge, Matrix Cube, Dome, Chrono Ring) -->
+    <!-- Direct 3D Formations -->
     <div class="mb-3">
       <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Swarm Formations (Defense, Wings &amp; Walkable)</div>
       <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
@@ -227,7 +227,7 @@
     <div class="mb-3 grid grid-cols-2 gap-1.5 bg-stone-900/90 rounded-xl p-2 border border-stone-800 text-[10px]">
       <label class="flex items-center gap-1.5 text-stone-200 cursor-pointer">
         <input id="autoDefendToggle" type="checkbox" checked class="accent-emerald-400" />
-        <span>Auto-Shield Incoming Fire</span>
+        <span>Auto-Shield Near Doors</span>
       </label>
       <label class="flex items-center gap-1.5 text-stone-200 cursor-pointer">
         <input id="autoThinkToggle" type="checkbox" checked class="accent-emerald-400" />
@@ -276,25 +276,25 @@
         </span>
       </div>
       <p id="aiThoughtLog" class="text-[10px] text-stone-300 leading-relaxed font-mono-tech">
-        [AEGIS SHIELD + WINGED MECH READY] 22 Door Turrets and patrolling Enemy Mechs will fire Plasma, Lasers, and Bullets when you approach. Press [R] to ignite Rocket Boosters or [2] to morph the AI Swarm into giant articulated wings!
+        [PROXIMITY TURRET DEFENSE READY] Turrets above each door activate ONLY when you approach within door range, firing Laser, Gun, and Plasma ordnance. Your AI Swarm wings &amp; shields automatically deflect incoming fire!
       </p>
     </div>
   </div>
 
   <!-- ============================================================
-       PANEL 2: CUBEMAP SKYBOX, TIME OF DAY & LOKI TEMPORAL GLITCH
+       PANEL 2: REALISTIC SKYBOX, REFLECTION, REFRACTION & TIME-SLIP
        ============================================================ -->
-  <div id="envPanel" class="fixed top-16 right-3 z-30 w-[315px] sm:w-[360px] max-h-[82vh] overflow-y-auto lab-scroll hud-panel rounded-2xl p-4 hidden fade-in border-amber-400/50">
+  <div id="envPanel" class="fixed top-16 right-3 z-30 w-[320px] sm:w-[368px] max-h-[82vh] overflow-y-auto lab-scroll hud-panel rounded-2xl p-4 hidden fade-in border-amber-400/50">
     <div class="flex items-center justify-between border-b border-stone-700/80 pb-2 mb-3">
       <div>
-        <div class="font-palace text-xs font-bold text-amber-300 tracking-wider">CUBEMAP SKYBOX &amp; LOKI TIME-SLIP</div>
-        <div class="text-[10px] text-stone-400">Dynamic Environment Morphing &amp; Temporal Branching</div>
+        <div class="font-palace text-xs font-bold text-amber-300 tracking-wider">ATMOSPHERIC SKYBOX &amp; OPTICS</div>
+        <div class="text-[10px] text-stone-400">Volumetric Clouds · CubeCamera Reflections &amp; Crystal Refraction</div>
       </div>
       <button id="closeEnvBtn" class="w-6 h-6 rounded-lg bg-stone-800/80 text-xs font-bold text-stone-400 hover:text-stone-100">✕</button>
     </div>
 
     <div class="mb-3">
-      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">1. World Environment (CubeMap + Horizon Props)</div>
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">1. Atmospheric Skybox Biome</div>
       <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
         <button data-biome="city" class="biome-btn py-1.5 px-2 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 transition">🏙️ City</button>
         <button data-biome="mountain" class="biome-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🏔️ Mountain</button>
@@ -305,9 +305,34 @@
       </div>
     </div>
 
+    <!-- Real-Time Rendering, Reflection & Refraction Controls -->
+    <div class="mb-3 bg-stone-900/90 p-2.5 rounded-xl border border-sky-500/35">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-1.5">2. Real-Time Optical Rendering (PBR)</div>
+      <div class="space-y-2 text-[11px]">
+        <div>
+          <div class="flex justify-between text-stone-300 mb-0.5">
+            <span>Specular Reflection Intensity</span>
+            <span id="valReflect" class="font-mono-tech text-sky-300 font-bold">1.35×</span>
+          </div>
+          <input id="slReflect" type="range" min="0.2" max="2.5" step="0.05" value="1.35" class="palace-slider" />
+        </div>
+        <div>
+          <div class="flex justify-between text-stone-300 mb-0.5">
+            <span>Crystal Glass Refraction (IOR)</span>
+            <span id="valRefract" class="font-mono-tech text-emerald-300 font-bold">1.52 (Crown)</span>
+          </div>
+          <input id="slRefract" type="range" min="1.05" max="2.20" step="0.01" value="1.52" class="palace-slider" />
+        </div>
+        <label class="flex items-center gap-2 text-stone-200 cursor-pointer pt-0.5">
+          <input id="realtimeProbeToggle" type="checkbox" checked class="accent-sky-400" />
+          <span>Live CubeCamera Reflection Probe</span>
+        </label>
+      </div>
+    </div>
+
     <div class="mb-3 bg-stone-900/85 p-2.5 rounded-xl border border-stone-800">
       <div class="flex justify-between text-[11px] text-stone-300 mb-1">
-        <span>2. Solar Timeline (<span class="font-mono-tech text-amber-300">CubeMap Sun</span>)</span>
+        <span>3. Solar Scattering Timeline</span>
         <span id="valSolarTime" class="font-mono-tech text-amber-300 font-bold">14:00 (Day)</span>
       </div>
       <input id="slSolarTime" type="range" min="0" max="24" step="0.25" value="14" class="palace-slider" />
@@ -331,7 +356,7 @@
         </span>
       </div>
       <p class="text-[10px] text-stone-300 leading-snug mb-2.5">
-        Simulates Marvel's <em>Loki</em> TVA temporal aura, Sacred Timeline branches in the skybox, and sudden time-slipping across eras &amp; environments.
+        Simulates Sacred Timeline branches in the atmospheric skybox and sudden time-slipping across eras &amp; environments.
       </p>
       <div class="flex items-center gap-2">
         <button id="triggerTimeSlipBtn" class="flex-1 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-500 hover:from-emerald-400 hover:to-lime-400 text-stone-950 font-bold text-xs py-2 px-3 transition active:scale-95">
@@ -521,13 +546,13 @@
     <div class="hud-panel rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center border border-amber-400/45">
       <div class="text-4xl mb-2">🪽🚀🛡️</div>
       <h1 class="font-palace text-2xl sm:text-3xl font-black tracking-wider bg-gradient-to-r from-amber-200 via-fuchsia-300 to-emerald-300 bg-clip-text text-transparent">
-        WINGED MECH &amp; DOOR TURRET ASSAULT
+        WINGED MECH &amp; PROXIMITY DOOR TURRETS
       </h1>
-      <div class="font-palace text-xs sm:text-sm font-bold tracking-[0.20em] text-amber-400 mt-1">
-        ANATOMICAL SWARM WINGS · ROCKET THRUSTERS · 22 TURRET DEFENSES
+      <div class="font-palace text-xs sm:text-sm font-bold tracking-[0.18em] text-amber-400 mt-1">
+        ATMOSPHERIC SKYBOX · PBR REFLECTION &amp; REFRACTION · DOOR DEFENSE
       </div>
       <p class="text-xs sm:text-sm text-stone-300 mt-4 leading-relaxed">
-        Every door wall is guarded by an auto-tracking <strong class="text-rose-300">Plasma, Laser &amp; Gatling Bullet Turret</strong> plus armed <strong class="text-rose-300">Enemy Mechs</strong>! Your <strong class="text-emerald-300">360 AI Microbots</strong> auto-deflect hostile fire, morph into <strong class="text-fuchsia-300">Anatomical Feather Wings</strong>, and ignite <strong class="text-sky-300">Rocket Boosters</strong> for 3D flight!
+        Turrets mounted above each door lintel activate <strong class="text-rose-300">only when you approach near a door</strong>, firing <strong class="text-rose-300">Laser, Gun &amp; Plasma</strong> ordnance! Explore reflective marble halls, refractive crystal portals, and a realistic volumetric skybox with your <strong class="text-emerald-300">360 AI Microbots</strong>.
       </p>
       <button id="startBtn" class="pulse-btn mt-6 w-full rounded-2xl bg-gradient-to-r from-amber-500 via-fuchsia-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-stone-950 font-palace font-black text-sm py-3.5 tracking-widest transition active:scale-95">
         IGNITE BOOSTERS &amp; DEPLOY SWARM
@@ -638,7 +663,7 @@
   };
 
   /* ============================================================
-     TACTICAL MICROBOT SWARM STATE (Defense, Wings + Walkable Structures)
+     TACTICAL MICROBOT SWARM STATE
      ============================================================ */
   const swarmState = {
     formation: "shield", // "shield" | "wings" | "dome" | "bridge" | "steps" | "cubic"
@@ -657,6 +682,20 @@
       yaw: Math.PI / 2
     }
   };
+
+  /* ============================================================
+     OPTICAL RENDERING STATE (Reflection + Crystal Refraction)
+     ============================================================ */
+  const opticalState = {
+    reflectIntensity: 1.35,
+    refractIOR: 1.52,
+    realtimeProbe: true
+  };
+  const reflectiveMaterials = [];
+  const refractiveMaterials = [];
+  let reflectionProbe = null;
+  let reflectionRenderTarget = null;
+  let probeUpdateCounter = 0;
 
   /* ============================================================
      REINFORCEMENT LEARNING & DRAFT EMPIRICAL METRICS + SOUND FX
@@ -682,7 +721,7 @@
   };
 
   function computeDraftMetrics(s) {
-    const numActuators = s.bodyPlan === "humanoid" ? 12 : 12;
+    const numActuators = 12;
     const singleActMass = 0.42 + (s.peakTorque / 145) * 0.78 + (s.gearRatio / 80) * 0.35;
     const totalActuatorMass = singleActMass * numActuators;
     const chassisMass = (s.bodyPlan === "humanoid" ? 14.5 : 17.5) * Math.pow(s.torsoBulk, 1.35);
@@ -824,7 +863,6 @@
   const citizens = [];
   const enemyProjectiles = [];
   const impactShockwaves = [];
-  let enemyFireCooldown = 1.6;
 
   const $ = (id) => document.getElementById(id);
   const canvas = $("sceneCanvas");
@@ -850,43 +888,62 @@
   }
 
   /* ============================================================
-     PROCEDURAL PBR TEXTURES
+     PROCEDURAL PBR TEXTURES (Albedo + Roughness/Bump Map for Specular)
      ============================================================ */
-  function createMarbleTexture(baseHex) {
-    const size = 256;
+  function createMarbleTextures(baseHex) {
+    const size = 512;
     const c = document.createElement("canvas");
     c.width = size; c.height = size;
     const ctx = c.getContext("2d");
 
+    const rCanvas = document.createElement("canvas");
+    rCanvas.width = size; rCanvas.height = size;
+    const rCtx = rCanvas.getContext("2d");
+
     ctx.fillStyle = "#" + baseHex.toString(16).padStart(6, "0");
     ctx.fillRect(0, 0, size, size);
 
-    ctx.strokeStyle = "rgba(0,0,0,0.22)";
-    ctx.lineWidth = 2;
-    for (let i = 0; i <= size; i += 64) {
+    // Polished mirror-like marble tiles with slightly rougher grout lines
+    rCtx.fillStyle = "#242424"; // Low roughness = high specular reflection
+    rCtx.fillRect(0, 0, size, size);
+
+    ctx.strokeStyle = "rgba(0,0,0,0.28)";
+    ctx.lineWidth = 3;
+    rCtx.strokeStyle = "#b5b5b5";
+    rCtx.lineWidth = 4;
+    for (let i = 0; i <= size; i += 128) {
       ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+      rCtx.beginPath(); rCtx.moveTo(i, 0); rCtx.lineTo(i, size); rCtx.stroke();
+      rCtx.beginPath(); rCtx.moveTo(0, i); rCtx.lineTo(size, i); rCtx.stroke();
     }
 
-    ctx.strokeStyle = "rgba(255,245,230,0.12)";
-    for (let v = 0; v < 18; v++) {
-      ctx.lineWidth = 0.8 + Math.random() * 1.8;
+    // Calcite mineral veins
+    for (let v = 0; v < 28; v++) {
+      ctx.strokeStyle = v % 3 === 0 ? "rgba(255,220,165,0.16)" : "rgba(255,250,240,0.13)";
+      ctx.lineWidth = 0.8 + Math.random() * 2.2;
       ctx.beginPath();
       let x = Math.random() * size, y = 0;
       ctx.moveTo(x, y);
       while (y < size) {
-        x += (Math.random() - 0.5) * 28;
-        y += 16 + Math.random() * 20;
+        x += (Math.random() - 0.5) * 42;
+        y += 18 + Math.random() * 26;
         ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
 
-    const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(6, 6);
-    return tex;
+    const map = new THREE.CanvasTexture(c);
+    map.wrapS = THREE.RepeatWrapping;
+    map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(5, 5);
+
+    const roughnessMap = new THREE.CanvasTexture(rCanvas);
+    roughnessMap.wrapS = THREE.RepeatWrapping;
+    roughnessMap.wrapT = THREE.RepeatWrapping;
+    roughnessMap.repeat.set(5, 5);
+
+    return { map, roughnessMap };
   }
 
   function createCarpetTexture() {
@@ -923,7 +980,9 @@
   }
 
   /* ============================================================
-     PROCEDURAL CUBEMAP SKYBOX GENERATOR
+     REALISTIC ATMOSPHERIC CUBEMAP SKYBOX GENERATOR (512x512)
+     Includes Rayleigh/Mie horizon scattering, volumetric cumulus
+     cloud layers, solar corona/crepuscular glow, stars & terrain
      ============================================================ */
   function lerpHexColor(hexA, hexB, t) {
     const a = parseInt(hexA.slice(1), 16);
@@ -934,6 +993,39 @@
     return `rgb(${r},${g},${bl})`;
   }
 
+  function drawVolumetricClouds(ctx, size, faceSeed, dayFactor, sunsetFactor) {
+    const cloudCount = 14;
+    for (let c = 0; c < cloudCount; c++) {
+      const cx = ((c * 97 + faceSeed * 53) % (size + 80)) - 40;
+      const cy = size * (0.14 + ((c * 31 + faceSeed * 17) % 28) * 0.011);
+      const puffs = 5 + (c % 4);
+      for (let p = 0; p < puffs; p++) {
+        const px = cx + (p - puffs * 0.5) * 18 + Math.sin(c + p) * 6;
+        const py = cy + Math.cos(p * 1.4 + c) * 5;
+        const rad = 18 + ((p * 7 + c * 5) % 18);
+
+        const grad = ctx.createRadialGradient(px, py - rad * 0.25, rad * 0.12, px, py, rad);
+        if (sunsetFactor > 0.2) {
+          grad.addColorStop(0, "rgba(255, 237, 213, 0.72)");
+          grad.addColorStop(0.55, "rgba(251, 146, 60, 0.36)");
+          grad.addColorStop(1, "rgba(124, 45, 18, 0)");
+        } else if (dayFactor > 0.35) {
+          grad.addColorStop(0, "rgba(255, 255, 255, 0.78)");
+          grad.addColorStop(0.6, "rgba(226, 232, 240, 0.35)");
+          grad.addColorStop(1, "rgba(148, 163, 184, 0)");
+        } else {
+          grad.addColorStop(0, "rgba(51, 65, 85, 0.42)");
+          grad.addColorStop(0.6, "rgba(30, 41, 59, 0.22)");
+          grad.addColorStop(1, "rgba(15, 23, 42, 0)");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
   function buildProceduralCubeMap(biomeKey, hour, lokiActive) {
     const pal = BIOME_PALETTES[biomeKey] || BIOME_PALETTES.city;
     const sunAngle = ((hour - 6) / 24) * Math.PI * 2;
@@ -942,117 +1034,142 @@
     const sunsetFactor = Math.max(0, 1 - Math.abs(sunElev) * 3.2);
 
     let zenith = lerpHexColor(pal.zenithNight, pal.zenithDay, dayFactor);
+    let midSky = lerpHexColor(pal.horizonNight, pal.zenithDay, dayFactor * 0.65);
     let horizon = lerpHexColor(pal.horizonNight, pal.horizonDay, dayFactor);
     if (sunsetFactor > 0.05) {
       zenith = lerpHexColor(zenith, pal.zenithSunset, sunsetFactor * 0.75);
-      horizon = lerpHexColor(horizon, pal.horizonSunset, sunsetFactor * 0.85);
+      horizon = lerpHexColor(horizon, pal.horizonSunset, sunsetFactor * 0.88);
     }
 
-    const size = 256;
+    const size = 512;
     const faces = ["px", "nx", "py", "ny", "pz", "nz"];
-    const canvases = faces.map((face) => {
+    const canvases = faces.map((face, fIdx) => {
       const c = document.createElement("canvas");
       c.width = size; c.height = size;
       const ctx = c.getContext("2d");
 
       if (face === "py") {
-        ctx.fillStyle = zenith;
+        const topGrad = ctx.createRadialGradient(size * 0.5, size * 0.5, 20, size * 0.5, size * 0.5, size * 0.72);
+        topGrad.addColorStop(0, zenith);
+        topGrad.addColorStop(1, midSky);
+        ctx.fillStyle = topGrad;
         ctx.fillRect(0, 0, size, size);
+        drawVolumetricClouds(ctx, size, fIdx + 10, dayFactor, sunsetFactor);
       } else if (face === "ny") {
         ctx.fillStyle = "#" + pal.groundTint.toString(16).padStart(6, "0");
         ctx.fillRect(0, 0, size, size);
       } else {
+        // Multi-stop Rayleigh atmospheric gradient
         const grad = ctx.createLinearGradient(0, 0, 0, size);
         grad.addColorStop(0.0, zenith);
-        grad.addColorStop(0.52, horizon);
-        grad.addColorStop(0.55, "#" + pal.groundTint.toString(16).padStart(6, "0"));
-        grad.addColorStop(1.0, "#11100e");
+        grad.addColorStop(0.32, midSky);
+        grad.addColorStop(0.51, horizon);
+        grad.addColorStop(0.54, "#" + pal.groundTint.toString(16).padStart(6, "0"));
+        grad.addColorStop(1.0, "#0c0b09");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, size, size);
 
-        ctx.fillStyle = dayFactor > 0.35 ? "rgba(25, 32, 44, 0.42)" : "rgba(8, 12, 20, 0.75)";
+        // Volumetric cumulus clouds in upper hemisphere
+        drawVolumetricClouds(ctx, size, fIdx + 1, dayFactor, sunsetFactor);
+
+        // Solar disc, Mie corona, and water/horizon reflection path
+        if (face === "pz" || face === "px") {
+          const sunY = size * (0.50 - sunElev * 0.36);
+          const sunX = face === "pz" ? size * 0.65 : size * 0.32;
+          const corona = ctx.createRadialGradient(sunX, sunY, 3, sunX, sunY, 96);
+          corona.addColorStop(0, dayFactor > 0.25 ? "rgba(255, 253, 235, 1.0)" : "rgba(224, 242, 254, 0.95)");
+          corona.addColorStop(0.18, dayFactor > 0.25 ? "rgba(254, 240, 138, 0.65)" : "rgba(125, 211, 252, 0.38)");
+          corona.addColorStop(0.55, sunsetFactor > 0.2 ? "rgba(251, 146, 60, 0.24)" : "rgba(253, 224, 71, 0.12)");
+          corona.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = corona;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 96, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Layered atmospheric perspective silhouettes
+        ctx.fillStyle = dayFactor > 0.35 ? "rgba(30, 41, 59, 0.36)" : "rgba(8, 12, 20, 0.78)";
         if (biomeKey === "mountain" || biomeKey === "citadel") {
           ctx.beginPath();
-          ctx.moveTo(0, size * 0.54);
+          ctx.moveTo(0, size * 0.53);
           for (let x = 0; x <= size; x += 16) {
-            const peak = Math.abs(Math.sin(x * 0.045 + face.charCodeAt(0))) * 46 + 10;
-            ctx.lineTo(x, size * 0.54 - peak);
+            const peak = Math.abs(Math.sin(x * 0.024 + face.charCodeAt(0))) * 88 + 18;
+            ctx.lineTo(x, size * 0.53 - peak);
           }
-          ctx.lineTo(size, size * 0.54);
+          ctx.lineTo(size, size * 0.53);
           ctx.closePath();
           ctx.fill();
         } else if (biomeKey === "city") {
-          for (let x = 4; x < size; x += 18) {
-            const bh = 16 + ((x * 13 + face.charCodeAt(1) * 7) % 44);
-            ctx.fillRect(x, size * 0.54 - bh, 14, bh);
+          for (let x = 6; x < size; x += 24) {
+            const bh = 28 + ((x * 13 + face.charCodeAt(1) * 7) % 86);
+            ctx.fillRect(x, size * 0.53 - bh, 18, bh);
           }
         } else if (biomeKey === "desert") {
           ctx.beginPath();
-          ctx.moveTo(0, size * 0.54);
-          for (let x = 0; x <= size; x += 8) {
-            ctx.lineTo(x, size * 0.54 - (Math.sin(x * 0.03 + face.charCodeAt(0)) * 12 + 12));
+          ctx.moveTo(0, size * 0.53);
+          for (let x = 0; x <= size; x += 12) {
+            ctx.lineTo(x, size * 0.53 - (Math.sin(x * 0.016 + face.charCodeAt(0)) * 22 + 22));
           }
-          ctx.lineTo(size, size * 0.54);
+          ctx.lineTo(size, size * 0.53);
           ctx.closePath();
           ctx.fill();
         } else if (biomeKey === "island") {
-          ctx.fillStyle = "rgba(6, 182, 212, 0.32)";
-          ctx.fillRect(0, size * 0.53, size, size * 0.47);
+          const oceanGrad = ctx.createLinearGradient(0, size * 0.52, 0, size);
+          oceanGrad.addColorStop(0, "rgba(14, 165, 233, 0.55)");
+          oceanGrad.addColorStop(1, "rgba(3, 105, 161, 0.85)");
+          ctx.fillStyle = oceanGrad;
+          ctx.fillRect(0, size * 0.52, size, size * 0.48);
           if (face === "pz" || face === "px") {
-            ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+            ctx.fillStyle = "rgba(15, 23, 42, 0.58)";
             ctx.beginPath();
-            ctx.moveTo(40, size * 0.53);
-            ctx.lineTo(118, size * 0.38);
-            ctx.lineTo(195, size * 0.53);
+            ctx.moveTo(80, size * 0.52);
+            ctx.lineTo(236, size * 0.37);
+            ctx.lineTo(390, size * 0.52);
             ctx.closePath();
             ctx.fill();
           }
         } else if (biomeKey === "village") {
-          for (let x = 12; x < size - 20; x += 38) {
-            ctx.fillRect(x, size * 0.54 - 16, 20, 16);
+          for (let x = 20; x < size - 36; x += 68) {
+            ctx.fillRect(x, size * 0.53 - 28, 36, 28);
             ctx.beginPath();
-            ctx.moveTo(x - 3, size * 0.54 - 16);
-            ctx.lineTo(x + 10, size * 0.54 - 28);
-            ctx.lineTo(x + 23, size * 0.54 - 16);
+            ctx.moveTo(x - 6, size * 0.53 - 28);
+            ctx.lineTo(x + 18, size * 0.53 - 48);
+            ctx.lineTo(x + 42, size * 0.53 - 28);
             ctx.closePath();
             ctx.fill();
           }
         }
 
-        if (face === "pz" || face === "px") {
-          const sunY = size * (0.50 - sunElev * 0.36);
-          const sunX = face === "pz" ? size * 0.65 : size * 0.32;
-          const glow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 34);
-          glow.addColorStop(0, dayFactor > 0.25 ? "rgba(255, 250, 220, 0.95)" : "rgba(224, 242, 254, 0.9)");
-          glow.addColorStop(0.4, dayFactor > 0.25 ? "rgba(253, 224, 71, 0.35)" : "rgba(125, 211, 252, 0.22)");
-          glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        // Horizon atmospheric haze band for realistic aerial perspective
+        const haze = ctx.createLinearGradient(0, size * 0.46, 0, size * 0.56);
+        haze.addColorStop(0, "rgba(255,255,255,0)");
+        haze.addColorStop(0.5, dayFactor > 0.3 ? "rgba(255,255,255,0.22)" : "rgba(56,189,248,0.08)");
+        haze.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, size * 0.46, size, size * 0.10);
       }
 
       if (face !== "ny") {
-        const starCount = dayFactor < 0.45 ? 55 : 14;
-        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        const starCount = dayFactor < 0.45 ? 110 : 20;
+        ctx.fillStyle = "rgba(255,255,255,0.82)";
         for (let s = 0; s < starCount; s++) {
-          const sx = (s * 73 + face.charCodeAt(0) * 19) % size;
-          const sy = (s * 41 + face.charCodeAt(1) * 29) % (face === "py" ? size : size * 0.48);
-          ctx.fillRect(sx, sy, 1.5, 1.5);
+          const sx = (s * 137 + face.charCodeAt(0) * 39) % size;
+          const sy = (s * 83 + face.charCodeAt(1) * 57) % (face === "py" ? size : size * 0.47);
+          const sz = (s % 3 === 0) ? 2.2 : 1.3;
+          ctx.fillRect(sx, sy, sz, sz);
         }
 
         if (lokiActive) {
           for (let b = 0; b < 4; b++) {
             ctx.strokeStyle = b % 2 === 0 ? "rgba(52, 211, 153, 0.48)" : "rgba(250, 204, 21, 0.36)";
-            ctx.lineWidth = 2.2;
+            ctx.lineWidth = 3.2;
             ctx.beginPath();
             let lx = 0;
             let ly = (face === "py" ? size * (0.25 + b * 0.16) : size * (0.12 + b * 0.08));
             ctx.moveTo(lx, ly);
             while (lx <= size) {
-              lx += 24;
-              ly += Math.sin(lx * 0.05 + b * 1.7 + hour) * 9;
+              lx += 36;
+              ly += Math.sin(lx * 0.03 + b * 1.7 + hour) * 14;
               ctx.lineTo(lx, ly);
             }
             ctx.stroke();
@@ -1075,9 +1192,6 @@
   const MAX_FLOOR_PARTICLES = 180;
   const _dummyObj = new THREE.Object3D();
 
-  /* ============================================================
-     MULTI-TERRAIN + TRAVERSABLE MICROBOT BRIDGE & STEPS HEIGHTFIELD
-     ============================================================ */
   function isNearDoorThreshold(x, z) {
     for (const d of DOORS) {
       if (Math.hypot(x - d.x, z - d.z) < 76) return true;
@@ -1087,9 +1201,7 @@
 
   function computeRawTerrainHeight(x, z, mode) {
     const onCarpet = (x >= -1240 && x <= 1080 && Math.abs(z) <= 37);
-    if (mode === "flat") {
-      return onCarpet ? 3.2 : 0;
-    }
+    if (mode === "flat") return onCarpet ? 3.2 : 0;
 
     let doorBlend = 1.0;
     for (const d of DOORS) {
@@ -1122,7 +1234,6 @@
     return (Math.abs(z) <= 37) ? 3.2 : 0;
   }
 
-  // Returns the solid deck elevation of the Microbot Bridge, Sky Steps, or Matrix Cube at (x, z)
   function getSwarmStructureHeightAt(x, z) {
     const f = swarmState.formation;
     if (f !== "bridge" && f !== "steps" && f !== "cubic") return -Infinity;
@@ -1133,26 +1244,21 @@
     const sinY = Math.sin(st.yaw);
     const cosY = Math.cos(st.yaw);
 
-    // Project world (x, z) into structure local coordinates:
-    // forward = distance along structure length, side = lateral offset from centerline
     const forward = dx * sinY + dz * cosY;
     const side = dx * cosY - dz * sinY;
 
     if (f === "bridge") {
-      // Bridge spans forward from -8 to +182 units, width +/- 26 units
       if (forward >= -8 && forward <= 182 && Math.abs(side) <= 26) {
         const t = Math.max(0, Math.min(1, forward / 174));
         const archLift = Math.sin(t * Math.PI) * 24;
         return st.originY + 3.5 + archLift;
       }
     } else if (f === "steps") {
-      // Sky Steps: 12 ascending stair treads from forward = 0 to 168 units, width +/- 28 units
       if (forward >= -6 && forward <= 174 && Math.abs(side) <= 28) {
         const stepIdx = Math.max(0, Math.min(11, Math.floor(forward / 14)));
         return st.originY + (stepIdx + 1) * 5.2;
       }
     } else if (f === "cubic") {
-      // Matrix Cube flat roof platform (54 x 54 units, height 56 units)
       if (Math.abs(forward) <= 28 && Math.abs(side) <= 28) {
         return st.originY + 56;
       }
@@ -1163,7 +1269,6 @@
   function getFloorHeightAt(x, z) {
     const groundH = computeRawTerrainHeight(x, z, draftState.terrainMode);
     const structH = getSwarmStructureHeightAt(x, z);
-    // Allow stepping up smoothly onto Bridge / Steps / Cube if player is near or above the deck height
     if (structH > groundH && player && player.y >= structH - 14) {
       return structH;
     }
@@ -1183,9 +1288,6 @@
     return new THREE.Vector3(hL - hR, 2 * eps, hD - hU).normalize();
   }
 
-  /* ============================================================
-     INSTANCED PEBBLES & COLLIDING FLOOR PARTICLES
-     ============================================================ */
   function rebuildPebbles() {
     if (pebbleInstancedMesh) {
       scene.remove(pebbleInstancedMesh);
@@ -1424,12 +1526,44 @@
     emerald:       { body: 0x6ab096, limb: 0x8cc7b1, joint: 0x335c4e, stator: 0xd9a962, cap: 0x162b24, eye: 0xfbbf24, foot: 0x6ab096 }
   };
 
-  function matteRobotMat(color, roughness = 0.56, metalness = 0.14) {
-    return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  function matteRobotMat(color, roughness = 0.42, metalness = 0.28) {
+    const mat = new THREE.MeshStandardMaterial({
+      color,
+      roughness,
+      metalness,
+      envMapIntensity: opticalState.reflectIntensity
+    });
+    reflectiveMaterials.push(mat);
+    return mat;
   }
 
-  function metalMat(color, roughness = 0.28, metalness = 0.65) {
-    return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  function metalMat(color, roughness = 0.20, metalness = 0.82) {
+    const mat = new THREE.MeshStandardMaterial({
+      color,
+      roughness,
+      metalness,
+      envMapIntensity: opticalState.reflectIntensity * 1.15
+    });
+    reflectiveMaterials.push(mat);
+    return mat;
+  }
+
+  function createRefractiveCrystalMat(tintHex) {
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: tintHex,
+      roughness: 0.06,
+      metalness: 0.05,
+      transmission: 0.88,
+      transparent: true,
+      opacity: 0.86,
+      ior: opticalState.refractIOR,
+      reflectivity: 0.95,
+      thickness: 6.5,
+      envMapIntensity: opticalState.reflectIntensity * 1.3
+    });
+    refractiveMaterials.push(mat);
+    reflectiveMaterials.push(mat);
+    return mat;
   }
 
   function createRotaryActuator(parent, x, y, z, baseRadius, baseLength, axis, jointMat, statorMat, capMat) {
@@ -1459,13 +1593,13 @@
 
   function buildParametricRobot(bodyPlan, themeName) {
     const t = ROBOT_THEMES[themeName] || ROBOT_THEMES.draftBlue;
-    const bodyMat   = matteRobotMat(t.body, 0.54, 0.12);
-    const limbMat   = matteRobotMat(t.limb, 0.56, 0.10);
-    const jointMat  = matteRobotMat(t.joint, 0.46, 0.22);
-    const statorMat = matteRobotMat(t.stator, 0.42, 0.28);
-    const capMat    = matteRobotMat(t.cap, 0.50, 0.35);
-    const footMat   = matteRobotMat(t.foot, 0.54, 0.14);
-    const eyeMat    = new THREE.MeshStandardMaterial({ color: t.eye, emissive: t.eye, emissiveIntensity: 0.75, roughness: 0.3 });
+    const bodyMat   = matteRobotMat(t.body, 0.38, 0.30);
+    const limbMat   = matteRobotMat(t.limb, 0.42, 0.25);
+    const jointMat  = matteRobotMat(t.joint, 0.34, 0.42);
+    const statorMat = matteRobotMat(t.stator, 0.30, 0.50);
+    const capMat    = matteRobotMat(t.cap, 0.35, 0.55);
+    const footMat   = matteRobotMat(t.foot, 0.40, 0.32);
+    const eyeMat    = new THREE.MeshStandardMaterial({ color: t.eye, emissive: t.eye, emissiveIntensity: 0.75, roughness: 0.2 });
 
     const root = new THREE.Group();
     const body = new THREE.Group();
@@ -1510,14 +1644,7 @@
       const eyeR = eyeL.clone(); eyeR.position.x = 1.6;
       headPivot.add(eyeL, eyeR);
 
-      /* ============================================================
-         DORSAL ROCKET BOOSTERS & ANATOMICAL AVIAN-MECHANICAL WINGS
-         Modeled after the human-wing skeletal & plumage reference:
-         - Scapular Mount + Humerus (Upper Wing Arm)
-         - Radius/Ulna (Forearm) + Covert Feather Tier (Cyan/Emerald/Gold)
-         - Carpometacarpus (Hand) + 7 Articulated Primary Pinions (Magenta/Violet)
-         - 6 Secondary Flight Feathers (Indigo/Cobalt)
-         ============================================================ */
+      // Dorsal Rocket Boosters & Anatomical Wings
       const dorsalPack = new THREE.Group();
       dorsalPack.position.set(0, 2.2, -4.4);
       torsoGroup.add(dorsalPack);
@@ -1526,7 +1653,6 @@
       packCore.castShadow = true;
       dorsalPack.add(packCore);
 
-      // Twin Rocket Thruster Nozzles + Flame Cones
       const rocketFlames = [];
       [-2.8, 2.8].forEach((rx) => {
         const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.65, 9.6, 14), capMat);
@@ -1558,14 +1684,12 @@
         rocketFlames.push({ flameOuter, flameCore });
       });
 
-      // Anatomical Wing Builder (Mirrored Left & Right)
-      const primaryMat   = new THREE.MeshStandardMaterial({ color: 0xd946ef, emissive: 0x701a75, emissiveIntensity: 0.35, roughness: 0.38, metalness: 0.35 });
-      const secondaryMat = new THREE.MeshStandardMaterial({ color: 0x4f46e5, emissive: 0x1e1b4b, emissiveIntensity: 0.30, roughness: 0.42, metalness: 0.30 });
-      const covertMat    = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0f766e, emissiveIntensity: 0.28, roughness: 0.40, metalness: 0.35 });
-      const crestFeatherMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xa16207, emissiveIntensity: 0.25, roughness: 0.38, metalness: 0.40 });
+      const primaryMat   = new THREE.MeshStandardMaterial({ color: 0xd946ef, emissive: 0x701a75, emissiveIntensity: 0.35, roughness: 0.30, metalness: 0.45 });
+      const secondaryMat = new THREE.MeshStandardMaterial({ color: 0x4f46e5, emissive: 0x1e1b4b, emissiveIntensity: 0.30, roughness: 0.34, metalness: 0.40 });
+      const covertMat    = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0f766e, emissiveIntensity: 0.28, roughness: 0.32, metalness: 0.45 });
+      const crestFeatherMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xa16207, emissiveIntensity: 0.25, roughness: 0.30, metalness: 0.50 });
 
       const buildAnatomicalWing = (side) => {
-        // 1. Shoulder / Scapula Joint
         const wingRoot = new THREE.Group();
         wingRoot.position.set(side * 3.8, 3.6, -1.2);
         dorsalPack.add(wingRoot);
@@ -1573,7 +1697,6 @@
         const scapJoint = new THREE.Mesh(new THREE.SphereGeometry(1.7, 12, 12), jointMat);
         wingRoot.add(scapJoint);
 
-        // 2. Humerus ("Upper Arm" strut) + Lesser Coverts
         const humerusPivot = new THREE.Group();
         wingRoot.add(humerusPivot);
         const humerusBone = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.75, 11.5, 10), capMat);
@@ -1581,7 +1704,6 @@
         humerusBone.position.set(side * 5.2, 1.8, 0);
         humerusPivot.add(humerusBone);
 
-        // Upper Covert Feathers (Gold/Red-Amber shoulder mantle)
         for (let c = 0; c < 4; c++) {
           const f = new THREE.Mesh(new THREE.BoxGeometry(2.4, 7.5, 0.28), c < 2 ? crestFeatherMat : covertMat);
           f.position.set(side * (2.6 + c * 2.1), -2.2 + c * 0.4, -0.35 - c * 0.06);
@@ -1589,7 +1711,6 @@
           humerusPivot.add(f);
         }
 
-        // 3. Elbow -> Radius/Ulna ("Forearm" strut) + Secondary Flight Feathers
         const forearmPivot = new THREE.Group();
         forearmPivot.position.set(side * 10.4, 3.4, 0);
         humerusPivot.add(forearmPivot);
@@ -1602,7 +1723,6 @@
         ulnaBone.position.set(side * 6.5, -0.9, 0);
         forearmPivot.add(ulnaBone);
 
-        // Secondary Flight Feathers (Deep Indigo/Cobalt trailing fan) + Greater Coverts (Cyan/Teal)
         for (let s = 0; s < 6; s++) {
           const secLen = 13.5 + s * 1.1;
           const secFeather = new THREE.Mesh(new THREE.BoxGeometry(2.5, secLen, 0.24), secondaryMat);
@@ -1616,7 +1736,6 @@
           forearmPivot.add(covFeather);
         }
 
-        // 4. Wrist -> Carpometacarpus ("Hand" pinion tip) + 7 Long Primary Feathers
         const handPivot = new THREE.Group();
         handPivot.position.set(side * 13.0, -1.8, 0);
         forearmPivot.add(handPivot);
@@ -1848,9 +1967,9 @@
     ];
     citizenSpots.forEach((c, idx) => {
       const grp = new THREE.Group();
-      const robe = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 6.2, 22, 14), matteRobotMat(c.color, 0.7, 0.05));
+      const robe = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 6.2, 22, 14), matteRobotMat(c.color, 0.55, 0.15));
       robe.position.y = 11; robe.castShadow = true;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(3.8, 16, 16), matteRobotMat(0xfde68a, 0.6, 0.05));
+      const head = new THREE.Mesh(new THREE.SphereGeometry(3.8, 16, 16), matteRobotMat(0xfde68a, 0.5, 0.1));
       head.position.y = 25.5; head.castShadow = true;
       grp.add(robe, head);
       grp.position.set(c.x, computeRawTerrainHeight(c.x, c.z, draftState.terrainMode), c.z);
@@ -1864,10 +1983,12 @@
       color: 0x222630,
       emissive: 0x0f172a,
       emissiveIntensity: 0.35,
-      roughness: 0.32,
-      metalness: 0.85,
+      roughness: 0.22,
+      metalness: 0.90,
+      envMapIntensity: opticalState.reflectIntensity * 1.2,
       flatShading: true
     });
+    reflectiveMaterials.push(microMat);
     nanoSwarmMesh = new THREE.InstancedMesh(microGeo, microMat, count);
     nanoSwarmMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     nanoSwarmMesh.castShadow = true;
@@ -1892,7 +2013,6 @@
     if (nanoSwarmMesh.instanceColor) nanoSwarmMesh.instanceColor.needsUpdate = true;
     scene.add(nanoSwarmMesh);
 
-    // Energy plasma/laser deflection shell (glows on impact when Shield or Dome is active)
     const shieldGeo = new THREE.SphereGeometry(48, 28, 20);
     const shieldMat = new THREE.MeshBasicMaterial({
       color: 0x34d399,
@@ -1906,30 +2026,29 @@
   }
 
   /* ============================================================
-     ENEMY WEAPON PROJECTILE SYSTEM (Laser, Kinetic Gun, Plasma)
-     + DOOR-MOUNTED AUTO-TRACKING TURRETS
+     DOOR-PROXIMITY-ONLY TURRET WEAPON SYSTEM
+     (Laser, Gun, and Plasma above each door trigger ONLY when near a door!)
      ============================================================ */
-  function fireEnemyProjectile(weaponType = "laser", customOrigin = null) {
+  function fireDoorTurretProjectile(weaponType = "laser", customOrigin = null) {
     if (!scene) return;
-    let originX = player.x + 160, originY = player.y + 32, originZ = player.z + 40;
+    let originX, originY, originZ;
+
     if (customOrigin) {
-      originX = customOrigin.x; originY = customOrigin.y; originZ = customOrigin.z;
-    } else if (patrollingEntities.length > 0) {
-      let best = patrollingEntities[0], bestD = Infinity;
-      for (const ent of patrollingEntities) {
-        const d = Math.hypot(ent.x - player.x, ent.z - player.z);
-        if (d < bestD) { bestD = d; best = ent; }
+      originX = customOrigin.x;
+      originY = customOrigin.y;
+      originZ = customOrigin.z;
+    } else if (doorTurrets.length > 0) {
+      // Find the nearest door turret to test-fire from
+      let bestTurret = doorTurrets[0], bestD = Infinity;
+      for (const t of doorTurrets) {
+        const d = Math.hypot(t.worldX - player.x, t.worldZ - player.z);
+        if (d < bestD) { bestD = d; bestTurret = t; }
       }
-      if (bestD < 640) {
-        originX = best.x;
-        originY = computeRawTerrainHeight(best.x, best.z, draftState.terrainMode) + 34;
-        originZ = best.z;
-      } else {
-        const ang = player.yaw + (Math.random() - 0.5) * 1.4;
-        originX = player.x + Math.sin(ang) * 210;
-        originY = player.y + 34;
-        originZ = player.z + Math.cos(ang) * 210;
-      }
+      originX = bestTurret.worldX;
+      originY = bestTurret.worldY - 2;
+      originZ = bestTurret.worldZ;
+    } else {
+      return;
     }
 
     const targetX = player.x + (Math.random() - 0.5) * 8;
@@ -1967,7 +2086,6 @@
       mesh.quaternion.setFromUnitVectors(_upVec, dir);
       SoundFX.playGunFire();
     } else {
-      // Plasma cannon orb + plasma halo
       colorHex = 0xc084fc;
       speed = 360;
       damage = 16;
@@ -1987,14 +2105,12 @@
     mesh.position.set(originX, originY, originZ);
     scene.add(mesh);
 
-    // Muzzle flash burst at weapon barrel
     spawnFloorParticles(originX, originZ, 5, 45, colorHex, originY);
 
-    // Auto-Defend: If enabled and current formation isn't defensive, immediately snap to Aegis Shield!
     if (swarmState.autoDefend && !["shield", "dome", "cubic", "wings"].includes(swarmState.formation)) {
       setSwarmFormation(
         "shield",
-        `[AUTO-DEFENSE TRIGGERED] Door/Mech ${weaponType.toUpperCase()} fire detected! AI Microbots snapped into Aegis Shield.`
+        `[DOOR PROXIMITY DEFENSE] Turret ${weaponType.toUpperCase()} triggered near door! AI Microbots snapped into Aegis Shield.`
       );
     }
 
@@ -2022,57 +2138,47 @@
     impactShockwaves.push({ mesh: ring, life: 0.34, maxLife: 0.34 });
   }
 
-  function stepDoorTurretsAndEnemyMechs(dt, nowSec) {
+  function stepDoorTurretsOnly(dt, nowSec) {
     if (!gameStarted || !swarmState.enemyAttackActive) return;
 
-    // 1. Update all 22 Door-Mounted Defense Turrets above every door wall
+    // Door-Mounted Turrets above each door ONLY trigger when player comes near a door (< 235 units)
+    const DOOR_TRIGGER_RADIUS = 235;
     for (let i = 0; i < doorTurrets.length; i++) {
       const t = doorTurrets[i];
       const dist = Math.hypot(player.x - t.worldX, player.z - t.worldZ);
-      const inRange = dist < 440;
+      const nearDoor = dist <= DOOR_TRIGGER_RADIUS;
 
-      // Rotate turret head toward player when in range, else scan sweep
-      const targetWorldYaw = inRange
-        ? Math.atan2(player.x - t.worldX, player.z - t.worldZ)
-        : (t.doorRot + Math.sin(nowSec * 1.4 + i) * 0.7);
-      t.head.rotation.y = targetWorldYaw - t.doorRot;
+      if (nearDoor) {
+        const targetWorldYaw = Math.atan2(player.x - t.worldX, player.z - t.worldZ);
+        t.head.rotation.y = targetWorldYaw - t.doorRot;
 
-      // Aim laser sight & barrel elevation toward player chest
-      if (inRange) {
         const horizDist = Math.max(12, dist);
         const dy = (player.y + 24) - t.worldY;
         t.barrelGroup.rotation.x = -Math.atan2(dy, horizDist);
         t.laserSight.visible = true;
-        t.laserSight.scale.set(1, Math.min(440, dist), 1);
-        t.laserSight.position.z = Math.min(440, dist) * 0.5 + 8;
+        t.laserSight.scale.set(1, Math.min(DOOR_TRIGGER_RADIUS, dist), 1);
+        t.laserSight.position.z = Math.min(DOOR_TRIGGER_RADIUS, dist) * 0.5 + 8;
 
-        // Continuous rapid turret attack when approaching any door!
         t.cooldown -= dt;
         if (t.cooldown <= 0) {
           const cycle = ["laser", "gun", "plasma"];
           const wType = cycle[t.shotCount % cycle.length];
           t.shotCount++;
-          t.cooldown = wType === "gun" ? 0.36 : wType === "laser" ? 0.55 : 0.85;
-          fireEnemyProjectile(wType, { x: t.worldX, y: t.worldY - 2, z: t.worldZ });
+          t.cooldown = wType === "gun" ? 0.38 : wType === "laser" ? 0.55 : 0.82;
+          fireDoorTurretProjectile(wType, { x: t.worldX, y: t.worldY - 2, z: t.worldZ });
         }
       } else {
+        // Dormant state when away from doors
+        t.head.rotation.y = Math.sin(nowSec * 0.9 + i) * 0.35;
         t.laserSight.visible = false;
         t.barrelGroup.rotation.x *= 0.9;
+        t.cooldown = 0.25;
       }
-    }
-
-    // 2. Patrolling Enemy Mechs continuously engage player when nearby
-    enemyFireCooldown -= dt;
-    if (enemyFireCooldown <= 0) {
-      enemyFireCooldown = 1.65 + Math.random() * 0.9;
-      const weapons = ["laser", "gun", "plasma"];
-      const chosenWeapon = weapons[Math.floor(Math.random() * weapons.length)];
-      fireEnemyProjectile(chosenWeapon);
     }
   }
 
   function stepEnemyProjectiles(dt) {
-    stepDoorTurretsAndEnemyMechs(dt, performance.now() * 0.001);
+    stepDoorTurretsOnly(dt, performance.now() * 0.001);
 
     const f = swarmState.formation;
     const isProtectiveFormation = (f === "shield" || f === "dome" || f === "cubic" || f === "wings");
@@ -2089,12 +2195,10 @@
         proj.mesh.rotation.y += 12 * dt;
       }
 
-      // Check interception against Protective Microbot Formations (Shield, Dome, Wings, or Matrix Cube)
       if (!proj.reflected && isProtectiveFormation) {
         const distToPlayer = Math.hypot(proj.x - player.x, proj.y - (player.y + 24), proj.z - player.z);
         const interceptRadius = f === "dome" ? 54 : f === "wings" ? 52 : f === "shield" ? 48 : 48;
         if (distToPlayer <= interceptRadius) {
-          // Deflect / Reflect projectile away with intense visual + audio feedback!
           proj.reflected = true;
           proj.vx = -proj.vx * 1.25 + (Math.random() - 0.5) * 160;
           proj.vy = Math.abs(proj.vy) * 0.7 + 115;
@@ -2122,7 +2226,6 @@
         }
       }
 
-      // Check direct hit on Player Robot if unprotected
       const hitDist = Math.hypot(proj.x - player.x, proj.y - (player.y + 24), proj.z - player.z);
       if (!proj.reflected && hitDist < 18) {
         player.hp = Math.max(20, player.hp - proj.damage);
@@ -2130,7 +2233,7 @@
         updatePlayerSuitHUD();
         spawnImpactShockwave(proj.x, proj.y, proj.z, proj.colorHex);
         spawnFloorParticles(proj.x, proj.z, 15, 95, proj.colorHex, proj.y);
-        showToast(`⚠️ Turret ${proj.weaponType.toUpperCase()} hit! Activate 🛡️ Shield or 🪽 Swarm Wings!`);
+        showToast(`⚠️ Door Turret ${proj.weaponType.toUpperCase()} hit! Activate 🛡️ Shield or 🪽 Swarm Wings!`);
         scene.remove(proj.mesh);
         enemyProjectiles.splice(i, 1);
         continue;
@@ -2142,7 +2245,6 @@
       }
     }
 
-    // Animate impact shockwave rings
     for (let i = impactShockwaves.length - 1; i >= 0; i--) {
       const sw = impactShockwaves[i];
       sw.life -= dt;
@@ -2157,7 +2259,6 @@
       }
     }
 
-    // Regenerate suit integrity slowly when shielded
     if (isProtectiveFormation && player.hp < 100) {
       player.hp = Math.min(100, player.hp + 7 * dt);
       updatePlayerSuitHUD();
@@ -2165,7 +2266,7 @@
   }
 
   /* ============================================================
-     PROMPT PARSER & FORMATION CONTROLLER (Includes Microbot Wings!)
+     PROMPT PARSER & FORMATION CONTROLLER
      ============================================================ */
   function evaluateCognitivePrompt(rawPrompt) {
     const p = (rawPrompt || "").toLowerCase().trim();
@@ -2175,10 +2276,10 @@
 
     if (p.includes("wing") || p.includes("fly") || p.includes("feather") || p.includes("angel") || p.includes("bird") || p.includes("boost")) {
       chosen = "wings";
-      reasoning = `[PROMPT: "${rawPrompt}"] Morphing 360 AI Microbots into Giant Articulated Avian Wings (Primary, Secondary & Covert tiers) + intercepting incoming turret fire!`;
+      reasoning = `[PROMPT: "${rawPrompt}"] Morphing 360 AI Microbots into Giant Articulated Avian Wings + intercepting door turret fire!`;
     } else if (p.includes("shield") || p.includes("protect") || p.includes("defend") || p.includes("block") || p.includes("laser") || p.includes("plasma") || p.includes("gun")) {
       chosen = "shield";
-      reasoning = `[PROMPT: "${rawPrompt}"] Assembling Aegis Microbot Shield! Intercepts & reflects incoming Door Turret Laser, Bullet, and Plasma fire.`;
+      reasoning = `[PROMPT: "${rawPrompt}"] Assembling Aegis Microbot Shield! Intercepts & reflects Door Turret Laser, Gun, and Plasma fire.`;
     } else if (p.includes("bridge") || p.includes("walk") || p.includes("run") || p.includes("cross") || p.includes("span")) {
       chosen = "bridge";
       reasoning = `[PROMPT: "${rawPrompt}"] Anchored solid 3D Space-Frame Bridge ahead of you! Walk, run, or jump right onto the deck.`;
@@ -2187,10 +2288,10 @@
       reasoning = `[PROMPT: "${rawPrompt}"] Anchored 12-tier Sky Steps ahead of you! Walk or jump up each microbot stair tread.`;
     } else if (p.includes("cube") || p.includes("matrix") || p.includes("cubic") || p.includes("box")) {
       chosen = "cubic";
-      reasoning = `[PROMPT: "${rawPrompt}"] Assembling 3D Matrix Cube (6×10×6 lattice)! Blocks incoming fire and provides a rooftop platform.`;
+      reasoning = `[PROMPT: "${rawPrompt}"] Assembling 3D Matrix Cube (6×10×6 lattice)! Blocks door fire and provides a rooftop platform.`;
     } else if (p.includes("dome") || p.includes("sphere") || p.includes("bubble")) {
       chosen = "dome";
-      reasoning = `[PROMPT: "${rawPrompt}"] Expanding 360° Geodesic Force Dome around you—100% protection from all turret angles.`;
+      reasoning = `[PROMPT: "${rawPrompt}"] Expanding 360° Geodesic Force Dome around you—100% protection from all door turret angles.`;
     } else if (p.length > 0) {
       const hash = Array.from(p).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
       const modes = ["shield", "wings", "dome", "bridge", "steps", "cubic"];
@@ -2204,7 +2305,6 @@
   function setSwarmFormation(formationKey, customLog = null) {
     swarmState.formation = formationKey;
 
-    // Anchor traversable structures (Bridge, Steps, Matrix Cube) cleanly in front of the player so they don't drift away while walking on them!
     if (formationKey === "bridge" || formationKey === "steps" || formationKey === "cubic") {
       const forwardOffset = formationKey === "cubic" ? 68 : 26;
       const ox = player.x + Math.sin(player.yaw) * forwardOffset;
@@ -2239,7 +2339,6 @@
     let collided = false;
     const r = bot.radius;
 
-    // Skip pushing microbots out of player when forming a bridge/steps under player's feet
     const f = swarmState.formation;
     if (f === "bridge" || f === "steps") return false;
 
@@ -2306,7 +2405,6 @@
       let dx = 0, dy = 1, dz = 0;
 
       if (f === "shield") {
-        // 1. AEGIS DEFENSIVE SHIELD (Curved directional barrier + orbiting interceptors around player)
         if (i < 240) {
           const cols = 20, rows = 12;
           const cIdx = i % cols;
@@ -2332,24 +2430,21 @@
           dx = -Math.sin(ang); dy = 0.15; dz = Math.cos(ang);
         }
       } else if (f === "wings") {
-        // 2. GIANT ARTICULATED AVIAN-MECHANICAL MICROBOT WINGS (300 wing feather bots + 60 frontal deflector guards)
         if (i < 300) {
-          const wingSide = i < 150 ? -1 : 1; // -1 = Left Wing, +1 = Right Wing
+          const wingSide = i < 150 ? -1 : 1;
           const localIdx = i % 150;
-          const spanCols = 25; // 25 feather columns from shoulder to primary tip
-          const chordRows = 6; // 6 feather tiers from leading covert edge to trailing primary/secondary edge
+          const spanCols = 25;
+          const chordRows = 6;
           const col = localIdx % spanCols;
           const row = Math.floor(localIdx / spanCols);
 
-          const uSpan = col / (spanCols - 1); // 0 = shoulder root, 1 = wingtip
-          const vChord = row / (chordRows - 1); // 0 = leading bone edge, 1 = trailing feather tip
+          const uSpan = col / (spanCols - 1);
+          const vChord = row / (chordRows - 1);
 
-          // Flap articulation: increases near wingtips and intensifies during rocket flight
           const flapFreq = player.rocketActive ? 11.0 : 4.2;
           const flapAmp = player.rocketActive ? 0.42 : 0.20;
           const flapWave = Math.sin(nowSec * flapFreq - uSpan * 1.4) * flapAmp * (0.25 + uSpan * 0.95);
 
-          // Anatomical wing arch (rises at humerus/wrist then sweeps gracefully outward & downward)
           const spanDist = 8 + uSpan * 78;
           const archHeight = Math.sin(uSpan * Math.PI * 0.85) * 16 - Math.pow(uSpan, 1.8) * 10;
           const chordDrop = vChord * (16 + Math.sin(uSpan * Math.PI) * 14);
@@ -2363,12 +2458,10 @@
           ty = Math.max(player.y + 3, player.y + ly);
           tz = player.z - lx * sinP + lz * cosP;
 
-          // Orient microbot spindles along the feather shafts
           dx = wingSide * cosP * 0.65;
           dy = -0.75;
           dz = -wingSide * sinP * 0.65;
         } else {
-          // 60 microbots form a glowing frontal chest/head interceptor arc while flying
           const sub = (i - 300) / 60;
           const ang = (sub - 0.5) * 2.0;
           const lx = Math.sin(ang) * 34;
@@ -2379,7 +2472,6 @@
           dx = cosP; dy = 0.2; dz = -sinP;
         }
       } else if (f === "bridge") {
-        // 2. SOLID TRAVERSABLE 3D SPACE-FRAME BRIDGE (Anchored in world space so player can walk/run/jump across!)
         const spanSteps = 30, widthSteps = 6, deckLayers = 2;
         const sIdx = i % spanSteps;
         const wIdx = Math.floor(i / spanSteps) % widthSteps;
@@ -2394,12 +2486,11 @@
         tz = st.originZ + cosS * forwardDist - sinS * sideOffset;
         dx = sinS; dy = 0.08; dz = cosS;
       } else if (f === "steps") {
-        // 3. SOLID TRAVERSABLE 12-TIER SKY STEPS (30 microbots per stair tread)
         const numSteps = 12;
         const stepIdx = Math.floor(i / 30) % numSteps;
         const inStep = i % 30;
-        const row = Math.floor(inStep / 6); // 5 depth rows per step
-        const col = inStep % 6;             // 6 width cols per step
+        const row = Math.floor(inStep / 6);
+        const col = inStep % 6;
 
         const forwardDist = stepIdx * 14 + row * 2.6;
         const sideOffset = (col - 2.5) * 8.8;
@@ -2410,7 +2501,6 @@
         tz = st.originZ + cosS * forwardDist - sinS * sideOffset;
         dx = cosS; dy = 0.1; dz = -sinS;
       } else if (f === "cubic") {
-        // 4. 3D MATRIX CUBE (6 x 10 x 6 lattice—blocks projectiles AND has a walkable roof at y = +56!)
         const nx = 6, ny = 10, nz = 6;
         const ix = i % nx;
         const iz = Math.floor(i / nx) % nz;
@@ -2428,7 +2518,6 @@
         else if (bondAxis === 1) { dx = 0; dy = 1; dz = 0; }
         else { dx = sinS; dy = 0; dz = cosS; }
       } else if (f === "dome") {
-        // 5. 360° GEODESIC FORCE DOME around player
         const phi = Math.acos(1 - frac);
         const theta = Math.PI * (1 + Math.sqrt(5)) * i + nowSec * 0.45;
         const rad = 46;
@@ -2440,7 +2529,6 @@
         tz = player.z + rad * sz;
         dx = -sz; dy = 0.25; dz = sx;
       } else {
-        // 6. CHRONO-RING ORBITAL VORTEX
         const angle = frac * Math.PI * 2 + nowSec * 2.6;
         const rad = 42 + Math.sin(frac * Math.PI * 6 + nowSec) * 5;
         const lx = Math.cos(angle) * rad;
@@ -2451,7 +2539,6 @@
         dx = -Math.sin(angle); dy = 0.25; dz = Math.cos(angle);
       }
 
-      // Rigid-Body Spring-Damper Force Integration
       const ex = tx - bot.x, ey = ty - bot.y, ez = tz - bot.z;
       const errDist = Math.hypot(ex, ey, ez);
       totalPosErr += errDist;
@@ -2498,7 +2585,6 @@
     }
     nanoSwarmMesh.instanceMatrix.needsUpdate = true;
 
-    // Update Visual Force-Field Overlay when Shield/Dome/Wings intercepts projectiles
     if (energyShieldMesh) {
       energyShieldMesh.position.set(player.x, player.y + 24, player.z);
       energyShieldMesh.rotation.y = nowSec * 0.9;
@@ -2510,7 +2596,6 @@
       }
     }
 
-    // Online RL Policy Update
     const meanErr = totalPosErr / N;
     swarmRL.cohesionPct = Math.round((lockedCount / N) * 100);
     swarmRL.totalCollisions += stepCollisions;
@@ -2539,7 +2624,7 @@
       if ($("rlSurfaceVal")) $("rlSurfaceVal").textContent = onStruct ? f.toUpperCase() : "FLOOR";
       if ($("rlGainReadout")) $("rlGainReadout").textContent = `Kp: ${kp.toFixed(1)} · Kd: ${kd.toFixed(1)}`;
       if ($("rlProtectionReadout")) {
-        const prot = ["shield", "dome", "cubic"].includes(f);
+        const prot = ["shield", "dome", "cubic", "wings"].includes(f);
         $("rlProtectionReadout").textContent = prot ? "Defense: 100% Intercept" : "Surface: Walk/Jump Active";
       }
     }
@@ -2556,8 +2641,8 @@
 
     const groundMat = new THREE.MeshStandardMaterial({
       color: pal.groundTint,
-      roughness: b === "island" ? 0.35 : 0.88,
-      metalness: b === "island" ? 0.25 : 0.05
+      roughness: b === "island" ? 0.18 : 0.85,
+      metalness: b === "island" ? 0.45 : 0.08
     });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(7600, 7600), groundMat);
     ground.rotation.x = -Math.PI / 2;
@@ -2587,7 +2672,7 @@
         const w = 65 + ((i * 29) % 70);
         const tower = new THREE.Mesh(
           new THREE.BoxGeometry(w, h, w),
-          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x334155 : 0x475569, roughness: 0.35, metalness: 0.55 })
+          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x334155 : 0x475569, roughness: 0.25, metalness: 0.72 })
         );
         tower.position.set(px, -18 + h * 0.5, pz);
         exteriorGroup.add(tower);
@@ -2630,7 +2715,7 @@
       } else if (b === "citadel") {
         const mono = new THREE.Mesh(
           new THREE.OctahedronGeometry(55 + (i % 40), 0),
-          new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x064e3b, emissiveIntensity: 0.5, roughness: 0.3 })
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x064e3b, emissiveIntensity: 0.5, roughness: 0.25, metalness: 0.6 })
         );
         mono.position.set(px, 90 + (i % 6) * 45, pz);
         exteriorGroup.add(mono);
@@ -2671,7 +2756,13 @@
       envState.lokiGlitch
     );
     scene.background = cubeTex;
-    scene.environment = cubeTex;
+
+    // Bind either live CubeCamera render target or procedural CubeMap to scene.environment
+    if (opticalState.realtimeProbe && reflectionRenderTarget) {
+      scene.environment = reflectionRenderTarget.texture;
+    } else {
+      scene.environment = cubeTex;
+    }
 
     const fogHex = new THREE.Color(pal.fogColor).lerp(new THREE.Color(0x090d16), 1 - dayFactor * 0.78);
     scene.fog.color.copy(fogHex);
@@ -2680,7 +2771,7 @@
     if (sunLight && hemiLight) {
       const sunAngle = ((envState.solarTime - 6) / 24) * Math.PI * 2;
       sunLight.position.set(Math.cos(sunAngle) * 720, Math.max(140, Math.sin(sunAngle) * 820), 420);
-      sunLight.intensity = 0.45 + dayFactor * 1.05;
+      sunLight.intensity = 0.45 + dayFactor * 1.15;
       sunLight.color.setHex(sunsetFactor > 0.2 ? 0xfb923c : pal.sunColor);
       hemiLight.intensity = 0.55 + dayFactor * 0.55;
     }
@@ -2696,6 +2787,13 @@
     $("hudTimeBadge").textContent = `⏳ ${timeStr} ${phaseName}`;
     $("valSolarTime").textContent = `${timeStr} (${phaseName})`;
     $("slSolarTime").value = envState.solarTime;
+
+    if (reflectionProbe && renderer && scene) {
+      reflectionProbe.position.set(player.x, player.y + 42, player.z);
+      if (playerRig && playerRig.root) playerRig.root.visible = false;
+      reflectionProbe.update(renderer, scene);
+      if (playerRig && playerRig.root) playerRig.root.visible = thirdPerson || !gameStarted;
+    }
   }
 
   function triggerLokiTimeSlip() {
@@ -2723,8 +2821,8 @@
   }
 
   function createPalaceDrone(accentColor) {
-    const hullMat = metalMat(0x28231e, 0.25, 0.8);
-    const brassMat = metalMat(0xe6b95c, 0.22, 0.88);
+    const hullMat = metalMat(0x28231e, 0.20, 0.85);
+    const brassMat = metalMat(0xe6b95c, 0.18, 0.92);
     const glowMat = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 1.2, roughness: 0.2 });
     const root = new THREE.Group();
     const core = new THREE.Mesh(new THREE.SphereGeometry(7.5, 22, 18), hullMat);
@@ -2775,24 +2873,35 @@
     group.position.set(d.x, 0, d.z); group.rotation.y = d.rot || 0;
     const isGrand = d.isGate || d.id === "3";
     const frameW = isGrand ? 68 : 56, openW = isGrand ? 44 : 34, frameH = isGrand ? 82 : 70, openH = isGrand ? 64 : 56;
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xcbb9a2, roughness: 0.72, metalness: 0.05 });
-    const darkStone = new THREE.MeshStandardMaterial({ color: 0x6f5d4e, roughness: 0.78, metalness: 0.06 });
-    const woodMat = new THREE.MeshStandardMaterial({ map: sharedWoodTex, roughness: 0.58, metalness: 0.08 });
-    const brassMat = metalMat(0xe6b95c, 0.25, 0.85);
-    const accentMat = new THREE.MeshStandardMaterial({ color: d.color, emissive: d.color, emissiveIntensity: 0.75, roughness: 0.28 });
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xcbb9a2, roughness: 0.62, metalness: 0.12 });
+    const darkStone = new THREE.MeshStandardMaterial({ color: 0x6f5d4e, roughness: 0.68, metalness: 0.12 });
+    const woodMat = new THREE.MeshStandardMaterial({ map: sharedWoodTex, roughness: 0.42, metalness: 0.18 });
+    const brassMat = metalMat(0xe6b95c, 0.18, 0.92);
+    const accentMat = new THREE.MeshStandardMaterial({ color: d.color, emissive: d.color, emissiveIntensity: 0.75, roughness: 0.22 });
+
+    // Refractive crystal glass transom & side-light panels
+    const crystalGlassMat = createRefractiveCrystalMat(d.color);
 
     [-1, 1].forEach((s) => {
       const pil = new THREE.Mesh(new THREE.BoxGeometry(11, frameH + 12, 14), stoneMat);
       pil.position.set(s * (openW / 2 + 5.5), (frameH + 12) / 2, 2); pil.castShadow = true; pil.receiveShadow = true;
       const wing = new THREE.Mesh(new THREE.BoxGeometry(18, 102, 13), darkStone);
       wing.position.set(s * (openW / 2 + 20), 51, -1.5); wing.castShadow = true; wing.receiveShadow = true;
-      const sconce = new THREE.Mesh(new THREE.SphereGeometry(3.2, 12, 12), accentMat);
-      sconce.position.set(s * (openW / 2 + 5.5), frameH * 0.62, 9);
+
+      // Refractive Crystal Prism Sconce
+      const sconce = new THREE.Mesh(new THREE.OctahedronGeometry(4.0, 1), crystalGlassMat);
+      sconce.position.set(s * (openW / 2 + 5.5), frameH * 0.62, 10.5);
       group.add(pil, wing, sconce);
     });
 
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(frameW + 10, 13, 16), stoneMat);
     lintel.position.set(0, frameH + 6.5, 2); lintel.castShadow = true; group.add(lintel);
+
+    // Refractive Stained-Crystal Transom Window above Door Leaf
+    const transom = new THREE.Mesh(new THREE.BoxGeometry(openW - 2, 10, 2.5), crystalGlassMat);
+    transom.position.set(0, openH + 5.5, 1.5);
+    group.add(transom);
+
     const crest = new THREE.Mesh(new THREE.OctahedronGeometry(isGrand ? 6.2 : 4.6, 0), brassMat);
     crest.position.set(0, frameH + 12, 10.5); group.add(crest);
 
@@ -2800,6 +2909,11 @@
     const leafW = openW - 1.2;
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(leafW, openH - 1.5, 4.2), woodMat);
     leaf.position.set(leafW / 2, (openH - 1.5) / 2 + 0.8, 0); leaf.castShadow = true; hinge.add(leaf);
+
+    // Refractive Crystal Glass Inset Window inside the Door Leaf
+    const leafGlass = new THREE.Mesh(new THREE.BoxGeometry(leafW * 0.55, openH * 0.42, 4.8), crystalGlassMat);
+    leafGlass.position.set(leafW / 2, openH * 0.56, 0);
+    hinge.add(leafGlass);
 
     const glowStrip = new THREE.Mesh(new THREE.BoxGeometry(openW - 6, 1.2, 12), new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.55 }));
     glowStrip.position.set(0, 3.8, 9); group.add(glowStrip);
@@ -2810,15 +2924,12 @@
       beacon.position.set(0, frameH + 34, 4); group.add(beacon);
     }
 
-    /* ============================================================
-       DOOR-MOUNTED AUTO-TRACKING DEFENSE TURRET (Plasma / Laser / Gun)
-       Mounted directly above every door lintel to continuously guard entry!
-       ============================================================ */
+    // Door-Mounted Proximity Turret (Laser, Gun & Plasma)
     const turretMount = new THREE.Group();
     turretMount.position.set(0, frameH + 14.5, 6);
     group.add(turretMount);
 
-    const turretPedestal = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 6.2, 4.5, 14), metalMat(0x1e293b, 0.3, 0.85));
+    const turretPedestal = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 6.2, 4.5, 14), metalMat(0x1e293b, 0.22, 0.90));
     turretMount.add(turretPedestal);
 
     const turretHead = new THREE.Group();
@@ -2827,7 +2938,7 @@
 
     const turretPod = new THREE.Mesh(
       new THREE.BoxGeometry(10.5, 6.5, 11.5),
-      new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x7f1d1d, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.8 })
+      new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x7f1d1d, emissiveIntensity: 0.45, roughness: 0.20, metalness: 0.85 })
     );
     turretHead.add(turretPod);
 
@@ -2835,15 +2946,13 @@
     barrelGroup.position.set(0, 0, 5.5);
     turretHead.add(barrelGroup);
 
-    // Dual Plasma/Laser/Gatling Barrels
     [-2.4, 2.4].forEach((bx) => {
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 11, 10), metalMat(0x0f172a, 0.2, 0.92));
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 11, 10), metalMat(0x0f172a, 0.16, 0.94));
       barrel.rotation.x = Math.PI / 2;
       barrel.position.set(bx, 0, 5.2);
       barrelGroup.add(barrel);
     });
 
-    // Red Targeting Laser Sight Beam
     const laserSight = new THREE.Mesh(
       new THREE.CylinderGeometry(0.22, 0.22, 1, 6),
       new THREE.MeshBasicMaterial({ color: 0xff1e56, transparent: true, opacity: 0.72 })
@@ -2864,7 +2973,7 @@
       worldY: frameH + 18.7,
       worldZ,
       doorRot,
-      cooldown: 0.4 + Math.random() * 0.6,
+      cooldown: 0.3,
       shotCount: 0
     });
 
@@ -2883,8 +2992,8 @@
       scene.add(m, c);
     };
     const buildSide = (axis, fixed, minC, maxC, gaps, room) => {
-      const wallMat = new THREE.MeshStandardMaterial({ color: room.wall, roughness: 0.78, metalness: 0.04 });
-      const trimMat = metalMat(room.trim, 0.35, 0.55);
+      const wallMat = new THREE.MeshStandardMaterial({ color: room.wall, roughness: 0.65, metalness: 0.08 });
+      const trimMat = metalMat(room.trim, 0.22, 0.78);
       let cursor = minC;
       for (const g of [...gaps].sort((a, b) => a.center - b.center)) {
         const s = Math.max(minC, cursor), e = Math.min(maxC, g.center - g.width / 2);
@@ -2940,10 +3049,16 @@
       { x: 700,  z: 0, w: 120, h: 156, color: 0x3c372c }
     ];
     for (const br of bridges) {
-      const bMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(br.w, 12, br.h),
-        new THREE.MeshStandardMaterial({ map: createMarbleTexture(br.color), roughness: 0.45, metalness: 0.08 })
-      );
+      const texSet = createMarbleTextures(br.color);
+      const bMat = new THREE.MeshStandardMaterial({
+        map: texSet.map,
+        roughnessMap: texSet.roughnessMap,
+        roughness: 0.22,
+        metalness: 0.24,
+        envMapIntensity: opticalState.reflectIntensity
+      });
+      reflectiveMaterials.push(bMat);
+      const bMesh = new THREE.Mesh(new THREE.BoxGeometry(br.w, 12, br.h), bMat);
       bMesh.position.set(br.x, -6.05, br.z);
       bMesh.receiveShadow = true;
       scene.add(bMesh);
@@ -2968,19 +3083,24 @@
       geo.computeVertexNormals();
 
       const isRockyVault = (r.name === "VAULT" && draftState.terrainMode === "mixed") || draftState.terrainMode === "rocky";
+      const texSet = createMarbleTextures(r.color);
       const floorMat = isRockyVault
         ? new THREE.MeshStandardMaterial({
             color: 0xc2c0bd,
-            roughness: 0.88,
-            metalness: 0.04,
+            roughness: 0.72,
+            metalness: 0.12,
+            envMapIntensity: opticalState.reflectIntensity * 0.6,
             flatShading: true
           })
         : new THREE.MeshStandardMaterial({
-            map: createMarbleTexture(r.color),
-            roughness: hasRelief ? 0.72 : 0.36,
-            metalness: 0.10,
+            map: texSet.map,
+            roughnessMap: texSet.roughnessMap,
+            roughness: hasRelief ? 0.48 : 0.18,
+            metalness: hasRelief ? 0.16 : 0.28,
+            envMapIntensity: opticalState.reflectIntensity,
             flatShading: hasRelief
           });
+      reflectiveMaterials.push(floorMat);
 
       const floorMesh = new THREE.Mesh(geo, floorMat);
       floorMesh.position.set(r.x, 0, r.z);
@@ -3036,9 +3156,19 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // Real-Time CubeCamera Environment Probe for true reflections & glass refraction
+    reflectionRenderTarget = new THREE.WebGLCubeRenderTarget(256, {
+      format: THREE.RGBFormat,
+      generateMipmaps: true,
+      minFilter: THREE.LinearMipmapLinearFilter,
+      encoding: THREE.sRGBEncoding
+    });
+    reflectionProbe = new THREE.CubeCamera(4, 5500, reflectionRenderTarget);
+    scene.add(reflectionProbe);
 
     sharedWoodTex = createWoodTexture();
     sharedCarpetTex = createCarpetTexture();
@@ -3046,7 +3176,7 @@
     hemiLight = new THREE.HemisphereLight(0xffe9cc, 0x241a14, 0.95);
     scene.add(hemiLight);
 
-    sunLight = new THREE.DirectionalLight(0xffdfb0, 1.35);
+    sunLight = new THREE.DirectionalLight(0xffdfb0, 1.4);
     sunLight.position.set(360, 720, 420);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
@@ -3056,7 +3186,7 @@
     sunLight.shadow.bias = -0.0006;
     scene.add(sunLight);
 
-    rimLight = new THREE.DirectionalLight(0x8bb8ff, 0.48);
+    rimLight = new THREE.DirectionalLight(0x8bb8ff, 0.52);
     rimLight.position.set(-550, 480, -450);
     scene.add(rimLight);
 
@@ -3164,13 +3294,12 @@
     const strideMult = sprinting ? 1.28 : 1.0;
 
     if (rig.bodyPlan === "humanoid") {
-      // Animate Dorsal Anatomical Wings & Rocket Thruster Flame Cones
       if (rig.wingL && rig.wingR) {
         const isFlying = player.rocketActive || !grounded;
         const flapSpeed = player.rocketActive ? 13.5 : (!grounded ? 7.5 : (moving ? 4.5 : 2.1));
         const flapAmp   = player.rocketActive ? 0.52 : (!grounded ? 0.34 : (moving ? 0.14 : 0.06));
         const flapVal   = Math.sin(timeSec * flapSpeed) * flapAmp;
-        const spreadBase = isFlying ? 0.15 : -0.42; // Spread wide in flight, folded gracefully on ground
+        const spreadBase = isFlying ? 0.15 : -0.42;
 
         [rig.wingL, rig.wingR].forEach((w) => {
           const s = w.side;
@@ -3466,7 +3595,6 @@
         }
       }
 
-      // Rocket Booster Jet-Flight Physics & Fuel Management
       if (player.rocketActive) {
         if (player.fuel > 0) {
           player.fuel = Math.max(0, player.fuel - 14 * dt);
@@ -3477,7 +3605,6 @@
           } else if (input.shift) {
             player.vy = Math.max(-180, player.vy - 420 * dt);
           } else {
-            // Smooth winged hover-glide altitude hold
             const altErr = targetCruiseY - player.y;
             player.vy += (altErr * 5.2 - player.vy * 3.2) * dt;
           }
@@ -3507,7 +3634,6 @@
 
     const floorY = getFloorHeightAt(player.x, player.z);
     if (!player.rocketActive && (!player.grounded || player.y > floorY)) {
-      // Winged aerodynamic glide slows fall rate when microbot wings are active!
       const gravity = swarmState.formation === "wings" ? 290 : 520;
       player.vy -= gravity * dt;
       player.y += player.vy * dt;
@@ -3530,7 +3656,6 @@
     playerRig.root.rotation.y = player.yaw;
     playerRig.root.visible = thirdPerson || !gameStarted;
     if (player.rocketActive) {
-      // Pitch forward dynamically during rocket jet flight!
       const pitchTarget = moving ? 0.34 : 0.12;
       playerRig.body.rotation.x += (pitchTarget - playerRig.body.rotation.x) * Math.min(1, dt * 8);
       playerRig.body.rotation.z *= 0.88;
@@ -3541,6 +3666,15 @@
 
     stepHeroAndNanoSwarm(dt, nowSec);
     stepEnemyProjectiles(dt);
+
+    // Periodic Real-Time CubeCamera Reflection & Refraction Probe Update
+    probeUpdateCounter++;
+    if (opticalState.realtimeProbe && reflectionProbe && (probeUpdateCounter % 4 === 0)) {
+      reflectionProbe.position.set(player.x, player.y + 42, player.z);
+      if (playerRig && playerRig.root) playerRig.root.visible = false;
+      reflectionProbe.update(renderer, scene);
+      if (playerRig && playerRig.root) playerRig.root.visible = thirdPerson || !gameStarted;
+    }
 
     for (let i = 0; i < patrollingEntities.length; i++) {
       const ent = patrollingEntities[i];
@@ -3636,327 +3770,300 @@
           promptActionBtn.classList.remove("hidden"); promptActionBtn.textContent = `🔑 ${nearestDoor.keyLabel}`;
         } else if (nearestDoor.isGate) {
           promptActionBtn.classList.remove("hidden");
-          promptActionBtn.textContent = ownedKeys() === 3 ? "👑 Unlock Archway" : `Locked (${ownedKeys()}/3)`;
-        } else promptActionBtn.classList.add("hidden");
-      } else doorPrompt.classList.add("hidden");
+          promptActionBtn.textContent = ownedKeys() >= 3 ? "👑 Master Palace" : `🔒 ${ownedKeys()}/3 Keys`;
+        } else {
+          promptActionBtn.classList.add("hidden");
+        }
+      } else {
+        doorPrompt.classList.add("hidden");
+      }
     }
   }
 
   function animate() {
     requestAnimationFrame(animate);
     const now = performance.now();
-    const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
     updateGame(dt);
     renderer.render(scene, camera);
   }
 
-  function toggleExclusivePanel(panelEl) {
-    const wasHidden = panelEl.classList.contains("hidden");
-    [swarmPanel, envPanel, morphPanel].forEach((p) => p.classList.add("hidden"));
-    if (wasHidden) panelEl.classList.remove("hidden");
-  }
-
-  swarmBtn.addEventListener("click", (e) => { e.currentTarget.blur(); toggleExclusivePanel(swarmPanel); });
-  closeSwarmBtn.addEventListener("click", (e) => { e.currentTarget.blur(); swarmPanel.classList.add("hidden"); });
-  envBtn.addEventListener("click", (e) => { e.currentTarget.blur(); toggleExclusivePanel(envPanel); });
-  closeEnvBtn.addEventListener("click", (e) => { e.currentTarget.blur(); envPanel.classList.add("hidden"); });
-  morphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); toggleExclusivePanel(morphPanel); });
-  closeMorphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); morphPanel.classList.add("hidden"); });
-
-  $("enemyAttackToggle").addEventListener("change", (e) => {
-    swarmState.enemyAttackActive = e.target.checked;
-    showToast(swarmState.enemyAttackActive ? "⚔️ Door Turrets & Enemy Mechs ARMED" : "🕊️ Door Turrets Paused");
-  });
-  $("autoDefendToggle").addEventListener("change", (e) => {
-    swarmState.autoDefend = e.target.checked;
-  });
-  document.querySelectorAll(".weapon-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.currentTarget.blur();
+  function bindEvents() {
+    startBtn.addEventListener("click", () => {
       SoundFX.unlock();
-      fireEnemyProjectile(btn.dataset.weapon);
+      gameStarted = true;
+      startOverlay.classList.add("hidden");
+      updatePlayerSuitHUD();
+      showToast("🚀 Press [R] for Rocket Flight · Turrets trigger ONLY near doors!");
     });
-  });
 
-  function toggleRocketFlight() {
-    if (!gameStarted) return;
-    SoundFX.unlock();
-    if (!player.rocketActive && player.fuel < 15) {
-      showToast("⚠️ Recharging Rocket Booster fuel...");
-      return;
+    function toggleRocketFlight() {
+      if (!gameStarted) return;
+      SoundFX.unlock();
+      if (!player.rocketActive && player.fuel < 8) {
+        showToast("⚠️ Rocket fuel recharging...");
+        return;
+      }
+      player.rocketActive = !player.rocketActive;
+      const btn = $("boostToggleBtn");
+      if (player.rocketActive) {
+        player.grounded = false;
+        player.vy = Math.max(player.vy, 135);
+        SoundFX.playWingFlap();
+        if (swarmState.formation !== "wings") {
+          setSwarmFormation("wings", "[ROCKET FLIGHT ENGAGED] Dorsal thrusters ignited & AI Microbots morphed into Giant Articulated Wings!");
+        }
+        if (btn) btn.classList.add("bg-sky-500/35");
+        showToast("🚀 Rocket Boosters & Swarm Wings ENGAGED! Hold [Space] to ascend!");
+      } else {
+        if (btn) btn.classList.remove("bg-sky-500/35");
+        showToast("🪂 Rocket Boosters disengaged — gliding down");
+      }
+      updatePlayerSuitHUD();
     }
-    player.rocketActive = !player.rocketActive;
-    const btn = $("boostToggleBtn");
-    if (player.rocketActive) {
-      player.grounded = false;
-      player.vy = Math.max(player.vy, 110);
-      SoundFX.playRocketPulse();
-      SoundFX.playWingFlap();
-      if (btn) btn.classList.add("bg-sky-500/35", "border-sky-300");
-      showToast("🚀 Rocket Boosters IGNITED! Hold [Space] to climb, [Shift] to dive, [R] to land.");
-    } else {
-      if (btn) btn.classList.remove("bg-sky-500/35", "border-sky-300");
-      showToast("🪽 Rocket Thrusters disengaged — gliding with wings.");
-    }
-    updatePlayerSuitHUD();
-  }
 
-  $("boostToggleBtn").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    toggleRocketFlight();
-  });
+    $("boostToggleBtn").addEventListener("click", toggleRocketFlight);
 
-  // Swarm Prompt & Formation Controls
-  $("swarmPromptBtn").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    evaluateCognitivePrompt($("swarmPromptInput").value);
-  });
-  $("swarmPromptInput").addEventListener("keydown", (e) => {
-    e.stopPropagation();
-    if (e.key === "Enter") evaluateCognitivePrompt($("swarmPromptInput").value);
-  });
-  document.querySelectorAll(".formation-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      const f = btn.dataset.formation;
-      const tips = {
-        shield: "[AEGIS SHIELD] Blocks & reflects incoming Door Turret Laser, Bullet, and Plasma fire!",
-        wings:  "[SWARM WINGS] 360 microbots morphed into Giant Articulated Avian Wings + frontal turret deflection!",
-        dome:   "[FORCE DOME] 360° spherical microbot barrier deflects all door & mech weapons.",
-        bridge: "[WALKABLE BRIDGE] Anchored ahead! Walk, run (Shift), or jump across the deck.",
-        steps:  "[SKY STEPS] 12 solid microbot stairs anchored ahead! Walk or jump to climb.",
-        cubic:  "[MATRIX CUBE] Blocks projectiles & supports walking on its top platform."
-      };
-      setSwarmFormation(f, tips[f] || `Switched to ${f.toUpperCase()}`);
-    });
-  });
-  $("autoThinkToggle").addEventListener("change", (e) => {
-    swarmState.autoThink = e.target.checked;
-  });
-  $("rlResetBtn").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    swarmRL.reset();
-    showToast("RL policy weights & deflection counter reset!");
-  });
-
-  // CubeMap Skybox, Time & Loki Time-Glitch Controls
-  document.querySelectorAll(".biome-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      envState.biome = btn.dataset.biome;
-      document.querySelectorAll(".biome-btn").forEach((b) => {
-        b.className = b.dataset.biome === envState.biome
-          ? "biome-btn py-1.5 px-2 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 transition"
-          : "biome-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition";
+    const togglePanel = (panelToOpen) => {
+      [swarmPanel, envPanel, morphPanel].forEach((p) => {
+        if (p === panelToOpen) p.classList.toggle("hidden");
+        else p.classList.add("hidden");
       });
-      rebuildExteriorEnvironment();
+    };
+    swarmBtn.addEventListener("click", () => togglePanel(swarmPanel));
+    closeSwarmBtn.addEventListener("click", () => swarmPanel.classList.add("hidden"));
+    envBtn.addEventListener("click", () => togglePanel(envPanel));
+    closeEnvBtn.addEventListener("click", () => envPanel.classList.add("hidden"));
+    morphBtn.addEventListener("click", () => togglePanel(morphPanel));
+    closeMorphBtn.addEventListener("click", () => morphPanel.classList.add("hidden"));
+
+    $("swarmPromptBtn").addEventListener("click", () => {
+      SoundFX.unlock();
+      evaluateCognitivePrompt($("swarmPromptInput").value);
+    });
+    $("swarmPromptInput").addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        SoundFX.unlock();
+        evaluateCognitivePrompt($("swarmPromptInput").value);
+      }
+    });
+    document.querySelectorAll(".formation-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        SoundFX.unlock();
+        const fKey = btn.dataset.formation;
+        const msgMap = {
+          shield: "[MANUAL OVERRIDE] Aegis Energy-Deflection Shield active—intercepts Door Turret Laser, Gun & Plasma fire.",
+          wings:  "[MANUAL OVERRIDE] Giant Articulated Microbot Wings deployed! Deflects turret fire and enables aerial gliding.",
+          dome:   "[MANUAL OVERRIDE] 360° Geodesic Force Dome active—full perimeter protection around explorer.",
+          bridge: "[MANUAL OVERRIDE] Solid 3D Space-Frame Bridge anchored ahead! Walk, run, or jump right across the deck.",
+          steps:  "[MANUAL OVERRIDE] 12-Tier Sky Steps anchored ahead! Walk or jump up each microbot stair tread.",
+          cubic:  "[MANUAL OVERRIDE] 3D Matrix Cube (6×10×6 lattice) anchored ahead—blocks door fire and provides a walkable roof."
+        };
+        setSwarmFormation(fKey, msgMap[fKey] || `[FORMATION] ${fKey.toUpperCase()} active.`);
+      });
+    });
+
+    // Manual Door Turret test-fire buttons
+    document.querySelectorAll(".weapon-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        SoundFX.unlock();
+        fireDoorTurretProjectile(btn.dataset.weapon);
+      });
+    });
+
+    $("enemyAttackToggle").addEventListener("change", (e) => {
+      swarmState.enemyAttackActive = e.target.checked;
+      showToast(swarmState.enemyAttackActive ? "⚔️ Door-Proximity Turrets Armed" : "🕊️ Door Turrets Disabled");
+    });
+
+    $("autoDefendToggle").addEventListener("change", (e) => {
+      swarmState.autoDefend = e.target.checked;
+      showToast(swarmState.autoDefend ? "🛡️ Auto-Shield Near Doors Enabled" : "⚠️ Auto-Shield Disabled");
+    });
+
+    $("autoThinkToggle").addEventListener("change", (e) => {
+      swarmState.autoThink = e.target.checked;
+      showToast(swarmState.autoThink ? "🧠 Online RL Policy Learning Enabled" : "⏸️ RL Weights Frozen");
+    });
+
+    $("rlResetBtn").addEventListener("click", () => {
+      swarmRL.reset();
+      showToast("↺ RL Policy Weights & Deflection Counter Reset");
+    });
+
+    // Optical Rendering Controls (Reflection Intensity, Crystal Refraction IOR & Live Probe)
+    $("slReflect").addEventListener("input", (e) => {
+      opticalState.reflectIntensity = parseFloat(e.target.value);
+      $("valReflect").textContent = `${opticalState.reflectIntensity.toFixed(2)}×`;
+      for (const mat of reflectiveMaterials) {
+        mat.envMapIntensity = opticalState.reflectIntensity;
+        mat.needsUpdate = true;
+      }
+    });
+
+    $("slRefract").addEventListener("input", (e) => {
+      opticalState.refractIOR = parseFloat(e.target.value);
+      const label = opticalState.refractIOR < 1.38 ? "Water/Ice" : opticalState.refractIOR < 1.65 ? "Crown Glass" : "Diamond/Flint";
+      $("valRefract").textContent = `${opticalState.refractIOR.toFixed(2)} (${label})`;
+      for (const mat of refractiveMaterials) {
+        mat.ior = opticalState.refractIOR;
+        mat.needsUpdate = true;
+      }
+    });
+
+    $("realtimeProbeToggle").addEventListener("change", (e) => {
+      opticalState.realtimeProbe = e.target.checked;
       applySkyboxAndLighting();
-      showToast(`Skybox shifted to ${BIOME_PALETTES[envState.biome].label}`);
+      showToast(opticalState.realtimeProbe ? "🔮 Live CubeCamera Reflection Probe ON" : "🌌 Static Skybox CubeMap Reflection");
     });
-  });
 
-  $("slSolarTime").addEventListener("input", (e) => {
-    envState.solarTime = parseFloat(e.target.value);
-    applySkyboxAndLighting();
-  });
-  $("autoTimeCycleToggle").addEventListener("change", (e) => {
-    envState.autoCycle = e.target.checked;
-  });
-  $("lokiGlitchToggle").addEventListener("change", (e) => {
-    envState.lokiGlitch = e.target.checked;
-    $("lokiStatusBadge").textContent = envState.lokiGlitch ? "ACTIVE" : "PAUSED";
-    applySkyboxAndLighting();
-  });
-  $("triggerTimeSlipBtn").addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    triggerLokiTimeSlip();
-  });
-
-  // MIT Draft Studio bindings
-  $("planHumanoidBtn").addEventListener("click", (e) => { e.currentTarget.blur(); switchBodyPlan("humanoid"); });
-  $("planQuadrupedBtn").addEventListener("click", (e) => { e.currentTarget.blur(); switchBodyPlan("quadruped"); });
-
-  document.querySelectorAll(".terrain-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      draftState.terrainMode = btn.dataset.terrain;
-      document.querySelectorAll(".terrain-btn").forEach((b) => {
-        b.className = b.dataset.terrain === draftState.terrainMode
-          ? "terrain-btn py-1.5 px-1 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 transition"
-          : "terrain-btn py-1.5 px-1 rounded-lg text-stone-400 hover:text-stone-200 transition";
+    // CubeMap Skybox Biome & Time Controls
+    document.querySelectorAll(".biome-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        envState.biome = btn.dataset.biome;
+        document.querySelectorAll(".biome-btn").forEach((b) => {
+          b.className = b.dataset.biome === envState.biome
+            ? "biome-btn py-1.5 px-2 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 transition"
+            : "biome-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition";
+        });
+        rebuildExteriorEnvironment();
+        applySkyboxAndLighting();
+        showToast(`Skybox: ${BIOME_PALETTES[envState.biome].label}`);
       });
-      buildPalaceFloorsAndTerrains();
-      player.y = getFloorHeightAt(player.x, player.z);
-      showToast(`Terrain switched to ${btn.textContent}`);
     });
-  });
 
-  function clearAllInputs() {
-    input.left = false; input.right = false; input.up = false; input.down = false;
-    input.turnLeft = false; input.turnRight = false; input.shift = false; orbit.dragging = false;
-  }
-
-  window.addEventListener("blur", clearAllInputs);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) clearAllInputs(); });
-
-  function bindDraftSlider(id, key) {
-    $(id).addEventListener("input", (e) => {
-      draftState[key] = parseFloat(e.target.value);
-      draftState.presetId = "custom";
-      renderPresetButtons();
-      syncDraftLabUI();
+    $("slSolarTime").addEventListener("input", (e) => {
+      envState.solarTime = parseFloat(e.target.value);
+      applySkyboxAndLighting();
     });
+    $("autoTimeCycleToggle").addEventListener("change", (e) => { envState.autoCycle = e.target.checked; });
+    $("triggerTimeSlipBtn").addEventListener("click", () => { SoundFX.unlock(); triggerLokiTimeSlip(); });
+    $("lokiGlitchToggle").addEventListener("change", (e) => {
+      envState.lokiGlitch = e.target.checked;
+      $("lokiStatusBadge").textContent = envState.lokiGlitch ? "ACTIVE" : "OFF";
+      applySkyboxAndLighting();
+    });
+
+    // MIT Draft Lab Controls
+    $("planHumanoidBtn").addEventListener("click", () => switchBodyPlan("humanoid"));
+    $("planQuadrupedBtn").addEventListener("click", () => switchBodyPlan("quadruped"));
+
+    document.querySelectorAll(".terrain-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        draftState.terrainMode = btn.dataset.terrain;
+        document.querySelectorAll(".terrain-btn").forEach((b) => {
+          b.className = b.dataset.terrain === draftState.terrainMode
+            ? "terrain-btn py-1.5 px-1 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 transition"
+            : "terrain-btn py-1.5 px-1 rounded-lg text-stone-400 hover:text-stone-200 transition";
+        });
+        buildPalaceFloorsAndTerrains();
+        player.y = getFloorHeightAt(player.x, player.z);
+        showToast(`Terrain switched to ${btn.textContent}`);
+      });
+    });
+
+    $("slGear").addEventListener("input", (e) => { draftState.gearRatio = parseInt(e.target.value, 10); draftState.presetId = "custom"; renderPresetButtons(); syncDraftLabUI(); });
+    $("slTorque").addEventListener("input", (e) => { draftState.peakTorque = parseInt(e.target.value, 10); draftState.presetId = "custom"; renderPresetButtons(); syncDraftLabUI(); });
+    $("slLimb").addEventListener("input", (e) => { draftState.limbLength = parseFloat(e.target.value); draftState.presetId = "custom"; renderPresetButtons(); syncDraftLabUI(); });
+    $("slStance").addEventListener("input", (e) => { draftState.stanceWidth = parseFloat(e.target.value); draftState.presetId = "custom"; renderPresetButtons(); syncDraftLabUI(); });
+    $("slTorso").addEventListener("input", (e) => { draftState.torsoBulk = parseFloat(e.target.value); draftState.presetId = "custom"; renderPresetButtons(); syncDraftLabUI(); });
+    $("autoMorphToggle").addEventListener("change", (e) => { draftState.autoMorph = e.target.checked; });
+
+    audioBtn.addEventListener("click", () => { SoundFX.unlock(); SoundFX.setMuted(!SoundFX.isMuted()); audioBtn.textContent = SoundFX.isMuted() ? "🔇 Muted" : "🔊 Audio"; });
+    camBtn.addEventListener("click", () => { thirdPerson = !thirdPerson; camBtn.textContent = thirdPerson ? "🎥 3rd-Person" : "👁️ 1st-Person"; });
+    mapBtn.addEventListener("click", () => { buildDoorModal(); doorModal.classList.remove("hidden"); doorModal.classList.add("flex"); });
+    closeModalBtn.addEventListener("click", () => { doorModal.classList.add("hidden"); doorModal.classList.remove("flex"); });
+    resetBtn.addEventListener("click", resetGame);
+    playAgainBtn.addEventListener("click", resetGame);
+
+    promptEnterLink.addEventListener("click", (e) => { e.preventDefault(); if (nearestDoor) enterDoor(nearestDoor); });
+    promptActionBtn.addEventListener("click", () => {
+      if (!nearestDoor) return;
+      if (nearestDoor.key && !keys[nearestDoor.key]) {
+        keys[nearestDoor.key] = true; updateHUD(); lastPromptKey = ""; SoundFX.playKeyCollect();
+        showToast(`Collected ${nearestDoor.keyLabel.replace("Take ", "")}!`);
+      } else if (nearestDoor.isGate) {
+        if (ownedKeys() >= 3) {
+          SoundFX.playVictory();
+          winStats.textContent = `Doors Visited: ${visited.size}/${DOORS.length} · Keys: 3/3`;
+          winModal.classList.remove("hidden"); winModal.classList.add("flex");
+        } else showToast(`Need all 3 Memory Keys (${ownedKeys()}/3)`);
+      }
+    });
+
+    const mapKey = (code, down) => {
+      if (code === "KeyA" || code === "ArrowLeft") input.left = down;
+      if (code === "KeyD" || code === "ArrowRight") input.right = down;
+      if (code === "KeyW" || code === "ArrowUp") input.up = down;
+      if (code === "KeyS" || code === "ArrowDown") input.down = down;
+      if (code === "KeyQ") input.turnLeft = down;
+      if (code === "KeyE") input.turnRight = down;
+      if (code === "ShiftLeft" || code === "ShiftRight") input.shift = down;
+      if (code === "Space") input.ascend = down;
+    };
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA")) return;
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+      if (e.code === "Space" && !e.repeat) {
+        if (!player.rocketActive) triggerJump();
+      }
+      if (e.code === "KeyR" && !e.repeat) {
+        toggleRocketFlight();
+      }
+      if (e.code === "Digit1") setSwarmFormation("shield", "[HOTKEY 1] Aegis Shield deployed—intercepts Door Turret fire.");
+      if (e.code === "Digit2") setSwarmFormation("wings",  "[HOTKEY 2] Giant Articulated Swarm Wings deployed!");
+      if (e.code === "Digit3") setSwarmFormation("dome",   "[HOTKEY 3] 360° Geodesic Force Dome deployed.");
+      if (e.code === "Digit4") setSwarmFormation("bridge", "[HOTKEY 4] Solid 3D Space-Frame Bridge anchored ahead—walk across!");
+      if (e.code === "Digit5") setSwarmFormation("steps",  "[HOTKEY 5] 12-Tier Sky Steps anchored ahead—climb up!");
+      if (e.code === "Digit6") setSwarmFormation("cubic",  "[HOTKEY 6] 3D Matrix Cube anchored ahead!");
+      if (e.code === "KeyF" && nearestDoor && gameStarted) { e.preventDefault(); enterDoor(nearestDoor); }
+      mapKey(e.code, true);
+    });
+    window.addEventListener("keyup", (e) => mapKey(e.code, false));
+
+    const bindTouch = (id, key) => {
+      const el = $(id); if (!el) return;
+      const set = (v) => (e) => { e.preventDefault(); input[key] = v; };
+      el.addEventListener("touchstart", set(true), { passive: false }); el.addEventListener("touchend", set(false), { passive: false });
+      el.addEventListener("mousedown", set(true)); el.addEventListener("mouseup", set(false)); el.addEventListener("mouseleave", set(false));
+    };
+    bindTouch("touchLeft", "left"); bindTouch("touchRight", "right"); bindTouch("touchUp", "up"); bindTouch("touchDown", "down");
+    const touchJump = $("touchJump");
+    if (touchJump) {
+      touchJump.addEventListener("touchstart", (e) => { e.preventDefault(); input.ascend = true; if (!player.rocketActive) triggerJump(); }, { passive: false });
+      touchJump.addEventListener("touchend", (e) => { e.preventDefault(); input.ascend = false; }, { passive: false });
+      touchJump.addEventListener("mousedown", () => { input.ascend = true; if (!player.rocketActive) triggerJump(); });
+      touchJump.addEventListener("mouseup", () => { input.ascend = false; });
+    }
+    const touchBoost = $("touchBoost");
+    if (touchBoost) {
+      touchBoost.addEventListener("touchstart", (e) => { e.preventDefault(); toggleRocketFlight(); }, { passive: false });
+      touchBoost.addEventListener("mousedown", () => toggleRocketFlight());
+    }
+
+    canvas.addEventListener("pointerdown", (e) => { orbit.dragging = true; orbit.lastX = e.clientX; orbit.lastY = e.clientY; });
+    window.addEventListener("pointermove", (e) => {
+      if (!orbit.dragging) return;
+      orbit.yaw -= (e.clientX - orbit.lastX) * 0.0065;
+      orbit.pitch = Math.max(0.08, Math.min(1.15, orbit.pitch + (e.clientY - orbit.lastY) * 0.0055));
+      orbit.lastX = e.clientX; orbit.lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { orbit.dragging = false; });
+    canvas.addEventListener("wheel", (e) => { e.preventDefault(); orbit.dist = Math.max(75, Math.min(340, orbit.dist + e.deltaY * 0.14)); }, { passive: false });
+    window.addEventListener("resize", () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
   }
-  bindDraftSlider("slGear",   "gearRatio");
-  bindDraftSlider("slTorque", "peakTorque");
-  bindDraftSlider("slLimb",   "limbLength");
-  bindDraftSlider("slStance", "stanceWidth");
-  bindDraftSlider("slTorso",  "torsoBulk");
 
-  $("autoMorphToggle").addEventListener("change", (e) => { draftState.autoMorph = e.target.checked; });
-
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  window.addEventListener("keydown", (e) => {
-    if (document.activeElement === $("swarmPromptInput")) return;
-    if (e.code === "Escape") {
-      clearAllInputs();
-      doorModal.classList.add("hidden"); doorModal.classList.remove("flex");
-      [swarmPanel, envPanel, morphPanel].forEach((p) => p.classList.add("hidden"));
-      return;
-    }
-    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
-    if (e.code === "KeyW" || e.code === "ArrowUp") input.up = true;
-    if (e.code === "KeyS" || e.code === "ArrowDown") input.down = true;
-    if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = true;
-    if (e.code === "KeyD" || e.code === "ArrowRight") input.right = true;
-    if (e.code === "KeyQ") input.turnLeft = true;
-    if (e.code === "KeyE") input.turnRight = true;
-    if (e.code === "KeyR") toggleRocketFlight();
-    if (e.code === "ShiftLeft" || e.code === "ShiftRight") input.shift = true;
-    if (e.code === "Space") {
-      input.ascend = true;
-      if (!player.rocketActive) triggerJump();
-    }
-
-    // Quick hotkeys 1-6 for Microbot Formations (2 = Swarm Wings!)
-    const quickFormations = { Digit1: "shield", Digit2: "wings", Digit3: "dome", Digit4: "bridge", Digit5: "steps", Digit6: "cubic" };
-    if (quickFormations[e.code]) {
-      setSwarmFormation(quickFormations[e.code]);
-      showToast(`Swarm Formation: ${quickFormations[e.code].toUpperCase()}`);
-    }
-
-    if ((e.code === "KeyF" || e.code === "Enter") && nearestDoor && gameStarted) {
-      clearAllInputs();
-      enterDoor(nearestDoor);
-    }
-  });
-
-  window.addEventListener("keyup", (e) => {
-    if (e.code === "KeyW" || e.code === "ArrowUp") input.up = false;
-    if (e.code === "KeyS" || e.code === "ArrowDown") input.down = false;
-    if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = false;
-    if (e.code === "KeyD" || e.code === "ArrowRight") input.right = false;
-    if (e.code === "KeyQ") input.turnLeft = false;
-    if (e.code === "KeyE") input.turnRight = false;
-    if (e.code === "Space") input.ascend = false;
-    if (e.code === "ShiftLeft" || e.code === "ShiftRight") input.shift = false;
-  });
-
-  canvas.addEventListener("mousedown", (e) => { orbit.dragging = true; orbit.lastX = e.clientX; orbit.lastY = e.clientY; });
-  window.addEventListener("mouseup", () => { orbit.dragging = false; });
-  window.addEventListener("mousemove", (e) => {
-    if (!orbit.dragging) return;
-    orbit.yaw -= (e.clientX - orbit.lastX) * 0.007;
-    orbit.pitch = Math.max(0.16, Math.min(1.15, orbit.pitch + (e.clientY - orbit.lastY) * 0.005));
-    orbit.lastX = e.clientX; orbit.lastY = e.clientY;
-  });
-
-  canvas.addEventListener("touchstart", (e) => {
-    if (e.touches.length === 1) { orbit.dragging = true; orbit.lastX = e.touches[0].clientX; orbit.lastY = e.touches[0].clientY; }
-  }, { passive: true });
-  window.addEventListener("touchend", () => { orbit.dragging = false; });
-  window.addEventListener("touchmove", (e) => {
-    if (!orbit.dragging || e.touches.length !== 1) return;
-    orbit.yaw -= (e.touches[0].clientX - orbit.lastX) * 0.008;
-    orbit.pitch = Math.max(0.16, Math.min(1.15, orbit.pitch + (e.touches[0].clientY - orbit.lastY) * 0.006));
-    orbit.lastX = e.touches[0].clientX; orbit.lastY = e.touches[0].clientY;
-  }, { passive: true });
-
-  [["touchLeft","left"],["touchRight","right"],["touchUp","up"],["touchDown","down"]].forEach(([id, k]) => {
-    const el = $(id);
-    if (!el) return;
-    const on = (e) => { e.preventDefault(); SoundFX.unlock(); input[k] = true; };
-    const off = (e) => { e.preventDefault(); input[k] = false; };
-    el.addEventListener("touchstart", on, { passive: false }); el.addEventListener("touchend", off, { passive: false });
-    el.addEventListener("mousedown", on); el.addEventListener("mouseup", off); el.addEventListener("mouseleave", off);
-  });
-
-  const touchJumpBtn = $("touchJump");
-  if (touchJumpBtn) {
-    touchJumpBtn.addEventListener("touchstart", (e) => { e.preventDefault(); input.ascend = true; triggerJump(); }, { passive: false });
-    touchJumpBtn.addEventListener("touchend", (e) => { e.preventDefault(); input.ascend = false; }, { passive: false });
-    touchJumpBtn.addEventListener("click", triggerJump);
-  }
-  const touchBoostBtn = $("touchBoost");
-  if (touchBoostBtn) {
-    touchBoostBtn.addEventListener("touchstart", (e) => { e.preventDefault(); toggleRocketFlight(); }, { passive: false });
-    touchBoostBtn.addEventListener("click", toggleRocketFlight);
-  }
-
-  startBtn.addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    clearAllInputs();
-    gameStarted = true;
-    SoundFX.unlock();
-    startOverlay.classList.add("hidden");
-    setSwarmFormation("wings");
-    showToast("🪽 Swarm Wings & Door Turret Defense active! Press [R] to ignite Rocket Boosters!");
-  });
-  audioBtn.addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    SoundFX.unlock();
-    const nextMute = !SoundFX.isMuted();
-    SoundFX.setMuted(nextMute);
-    audioBtn.textContent = nextMute ? "🔇 Muted" : "🔊 Audio";
-  });
-  camBtn.addEventListener("click", (e) => { e.currentTarget.blur(); thirdPerson = !thirdPerson; camBtn.textContent = thirdPerson ? "🎥 3rd-Person" : "👁️ 1st-Person"; });
-  mapBtn.addEventListener("click", (e) => { e.currentTarget.blur(); clearAllInputs(); buildDoorModal(); doorModal.classList.remove("hidden"); doorModal.classList.add("flex"); });
-  closeModalBtn.addEventListener("click", (e) => { e.currentTarget.blur(); doorModal.classList.add("hidden"); doorModal.classList.remove("flex"); });
-  resetBtn.addEventListener("click", (e) => { e.currentTarget.blur(); clearAllInputs(); resetGame(); });
-  playAgainBtn.addEventListener("click", (e) => { e.currentTarget.blur(); clearAllInputs(); resetGame(); });
-
-  promptActionBtn.addEventListener("click", (e) => {
-    e.currentTarget.blur();
-    clearAllInputs();
-    if (!nearestDoor) return;
-    if (nearestDoor.key && !keys[nearestDoor.key]) {
-      keys[nearestDoor.key] = true; SoundFX.playKeyCollect(); showToast(`✨ ${nearestDoor.keyLabel} collected!`); updateHUD();
-    } else if (nearestDoor.isGate) {
-      if (ownedKeys() === 3) {
-        SoundFX.playVictory();
-        winStats.textContent = `Doors Opened: ${visited.size}/${DOORS.length} • Memory Keys: 3/3`;
-        winModal.classList.remove("hidden"); winModal.classList.add("flex");
-        enterDoor(nearestDoor);
-      } else showToast(`Need ${3 - ownedKeys()} more key(s) to unlock Door 14!`);
-    }
-  });
-
-  window.addEventListener("load", () => {
+  window.onload = function () {
     initThree();
     renderPresetButtons();
     syncDraftLabUI();
-    player.y = getFloorHeightAt(player.x, player.z);
     updateHUD();
     updatePlayerSuitHUD();
-    lastTime = performance.now();
+    bindEvents();
     animate();
-  });
+  };
   </script>
 </body>
 </html>
