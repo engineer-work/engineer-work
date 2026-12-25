@@ -72,22 +72,29 @@
       z-index: 15;
       animation: temporalScan 0.55s ease-out forwards;
     }
+    @keyframes shieldHitFlash {
+      0% { box-shadow: inset 0 0 55px rgba(52, 211, 153, 0.55); }
+      100% { box-shadow: inset 0 0 0px rgba(52, 211, 153, 0); }
+    }
+    .screen-deflect-flash {
+      animation: shieldHitFlash 0.28s ease-out;
+    }
   </style>
 </head>
-<body class="relative w-screen h-screen overflow-hidden">
+<body id="mainBody" class="relative w-screen h-screen overflow-hidden">
 
   <!-- 3D WebGL Canvas -->
   <canvas id="sceneCanvas"></canvas>
 
   <!-- Top-Left HUD -->
-  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[310px] sm:max-w-xs pointer-events-none">
+  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[320px] sm:max-w-xs pointer-events-none">
     <div class="hud-panel rounded-2xl px-4 py-2.5">
       <div class="flex items-center justify-between gap-2">
         <span class="font-palace text-xs sm:text-sm font-bold tracking-wider text-amber-300">
-          🏛️ WOPARKIN · COMBAT SWARM
+          🏛️ WOPARKIN · WINGED SWARM
         </span>
         <span id="hudMorphBadge" class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40">
-          HUMANOID
+          WINGED MECH
         </span>
       </div>
 
@@ -95,10 +102,21 @@
       <div class="mt-2">
         <div class="flex justify-between text-[10px] font-mono-tech mb-0.5">
           <span class="text-stone-300">SUIT INTEGRITY</span>
-          <span id="hudHpText" class="text-emerald-300 font-bold">100% · PROTECTED</span>
+          <span id="hudHpText" class="text-emerald-300 font-bold">100% · 🛡️ SHIELDED</span>
         </div>
         <div class="w-full h-2 rounded-full bg-stone-900 overflow-hidden border border-stone-700/80">
           <div id="hudHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-150" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Rocket Booster Fuel Bar -->
+      <div class="mt-1.5">
+        <div class="flex justify-between text-[10px] font-mono-tech mb-0.5">
+          <span class="text-sky-300">🚀 ROCKET BOOSTER FUEL</span>
+          <span id="hudFuelText" class="text-amber-300 font-bold">100% · READY [R]</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-stone-900 overflow-hidden border border-stone-700/80">
+          <div id="hudFuelBar" class="h-full bg-gradient-to-r from-sky-500 via-cyan-400 to-amber-400 transition-all duration-75" style="width: 100%"></div>
         </div>
       </div>
 
@@ -121,6 +139,9 @@
 
   <!-- Top-Right Controls -->
   <div class="fixed top-3 right-3 z-20 flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 max-w-[64vw]">
+    <button id="boostToggleBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/25 active:scale-95 transition border-sky-400/60">
+      🚀 Rocket Fly [R]
+    </button>
     <button id="swarmBtn" class="hud-panel pointer-events-auto rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition border-emerald-400/50">
       🧲 Microbot AI
     </button>
@@ -145,43 +166,43 @@
   </div>
 
   <!-- ============================================================
-       PANEL 1: BIG HERO 6 SELF-THINKING MICROBOT SWARM STUDIO
+       PANEL 1: BIG HERO 6 SELF-THINKING MICROBOT SWARM & WINGS STUDIO
        ============================================================ -->
-  <div id="swarmPanel" class="fixed top-16 right-3 z-30 w-[330px] sm:w-[390px] max-h-[82vh] overflow-y-auto lab-scroll hud-panel rounded-2xl p-4 hidden fade-in border-emerald-400/50">
+  <div id="swarmPanel" class="fixed top-16 right-3 z-30 w-[335px] sm:w-[400px] max-h-[82vh] overflow-y-auto lab-scroll hud-panel rounded-2xl p-4 hidden fade-in border-emerald-400/50">
     <div class="flex items-center justify-between border-b border-stone-700/80 pb-2 mb-3">
       <div>
-        <div class="font-palace text-xs font-bold text-emerald-300 tracking-wider">TACTICAL MICROBOT SWARM &amp; RL</div>
-        <div class="text-[10px] text-stone-400">360 Rigid-Body Microbots · Weapon Deflection &amp; Walkable Surfaces</div>
+        <div class="font-palace text-xs font-bold text-emerald-300 tracking-wider">TACTICAL MICROBOT SWARM &amp; WINGS</div>
+        <div class="text-[10px] text-stone-400">Door Turret Defense · Microbot Wing Morph &amp; Rocket Flight</div>
       </div>
       <button id="closeSwarmBtn" class="w-6 h-6 rounded-lg bg-stone-800/80 text-xs font-bold text-stone-400 hover:text-stone-100">✕</button>
     </div>
 
-    <!-- Enemy Weapon Attack Simulator -->
+    <!-- Enemy Weapon & Door Turret Attack Simulator -->
     <div class="mb-3 rounded-xl bg-rose-950/35 border border-rose-500/45 p-2.5">
       <div class="flex items-center justify-between mb-1.5">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-300">⚔️ Enemy Robot Weapon Test</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-300">⚔️ Enemy Mech &amp; 22 Door Turrets</span>
         <label class="flex items-center gap-1.5 text-[10px] text-rose-200 cursor-pointer">
           <input id="enemyAttackToggle" type="checkbox" checked class="accent-rose-500" />
-          <span>Hostile Fire Active</span>
+          <span>Continuous Turret Fire</span>
         </label>
       </div>
       <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
         <button data-weapon="laser" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-rose-500/25 text-rose-200 border border-rose-500/40 transition">🔴 Laser Beam</button>
-        <button data-weapon="gun" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 transition">🔫 Kinetic Gun</button>
+        <button data-weapon="gun" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 transition">🔫 Bullet Gatling</button>
         <button data-weapon="plasma" class="weapon-btn py-1.5 px-2 rounded-lg bg-stone-900 hover:bg-purple-500/25 text-purple-200 border border-purple-500/40 transition">🟣 Plasma Cannon</button>
       </div>
       <div class="mt-1.5 text-[9px] text-stone-300 leading-snug">
-        <strong>Defense Matrix:</strong> <span class="text-emerald-300">Shield / Dome / Hex</span> block &amp; reflect Laser, Gun, and Plasma. <span class="text-amber-300">Bridge &amp; Steps</span> are solid platforms you can walk, run, and jump across!
+        <strong>Door Defense:</strong> Every door lintel has an auto-tracking turret firing Plasma, Lasers &amp; Bullets! Your <span class="text-emerald-300">Microbot Shield / Dome / Wings</span> intercept and reflect shots so you can enter safely.
       </div>
     </div>
 
     <!-- Cognitive Prompt Input -->
     <div class="mb-3">
       <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">
-        Tactical Structure / Defense Prompt
+        Tactical Structure / Wing Morph Prompt
       </label>
       <div class="flex gap-1.5">
-        <input id="swarmPromptInput" type="text" placeholder="e.g. Shield, Bridge, Steps, Matrix Cube, Dome..."
+        <input id="swarmPromptInput" type="text" placeholder="e.g. Wings, Shield, Bridge, Steps, Dome..."
                class="flex-1 rounded-xl bg-stone-950/90 border border-stone-700 px-3 py-2 text-xs text-amber-100 placeholder-stone-500 focus:outline-none focus:border-emerald-400" />
         <button id="swarmPromptBtn" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-stone-950 font-bold text-xs px-3 py-2 transition active:scale-95">
           Assemble
@@ -189,16 +210,16 @@
       </div>
     </div>
 
-    <!-- Direct 3D Formations (Includes Shield, Steps, Bridge, Matrix Cube, Dome, Chrono Ring) -->
+    <!-- Direct 3D Formations (Includes Microbot Wings, Shield, Steps, Bridge, Matrix Cube, Dome, Chrono Ring) -->
     <div class="mb-3">
-      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Swarm Formations (Defense &amp; Traversable)</div>
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Swarm Formations (Defense, Wings &amp; Walkable)</div>
       <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
         <button data-formation="shield" class="formation-btn py-1.5 px-2 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 transition">🛡️ Aegis Shield</button>
+        <button data-formation="wings" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-fuchsia-200 border border-fuchsia-500/40 hover:border-fuchsia-400 transition">🪽 Swarm Wings</button>
+        <button data-formation="dome" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌐 Force Dome</button>
         <button data-formation="bridge" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌉 Walk Bridge</button>
         <button data-formation="steps" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🪜 Sky Steps</button>
         <button data-formation="cubic" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🧊 Matrix Cube</button>
-        <button data-formation="dome" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌐 Force Dome</button>
-        <button data-formation="vortex" class="formation-btn py-1.5 px-2 rounded-lg bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700 transition">🌀 Chrono Ring</button>
       </div>
     </div>
 
@@ -217,7 +238,7 @@
     <!-- Live Reinforcement Learning & Combat Telemetry -->
     <div class="mb-3 rounded-xl bg-stone-950/95 border border-emerald-500/35 p-2.5">
       <div class="flex items-center justify-between mb-1.5">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">📈 RL Defense &amp; Structure Telemetry</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">📈 RL Defense &amp; Flight Telemetry</span>
         <button id="rlResetBtn" class="text-[9px] font-mono-tech px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-300 border border-stone-700">
           ↺ Reset Weights
         </button>
@@ -236,13 +257,13 @@
           <div id="rlCohesionVal" class="text-sky-300 font-bold">0%</div>
         </div>
         <div class="bg-stone-900 rounded-lg p-1.5 border border-stone-800">
-          <div class="text-[8px] text-stone-400">SURFACE</div>
-          <div id="rlSurfaceVal" class="text-purple-300 font-bold">FLOOR</div>
+          <div class="text-[8px] text-stone-400">MODE</div>
+          <div id="rlSurfaceVal" class="text-purple-300 font-bold">GROUND</div>
         </div>
       </div>
       <div class="mt-1.5 flex justify-between text-[9px] font-mono-tech text-stone-400">
-        <span id="rlGainReadout">Kp: 52.0 · Kd: 8.6</span>
-        <span id="rlProtectionReadout">Shield: 100% Intercept</span>
+        <span id="rlGainReadout">Kp: 54.0 · Kd: 8.6</span>
+        <span id="rlProtectionReadout">Defense: 100% Intercept</span>
       </div>
     </div>
 
@@ -255,7 +276,7 @@
         </span>
       </div>
       <p id="aiThoughtLog" class="text-[10px] text-stone-300 leading-relaxed font-mono-tech">
-        [AEGIS SHIELD ACTIVE] 360 magnetic microbots formed an active energy-deflection barrier that intercepts Laser, Kinetic Gun, and Plasma projectiles. Switch to Bridge or Steps to walk/jump across them!
+        [AEGIS SHIELD + WINGED MECH READY] 22 Door Turrets and patrolling Enemy Mechs will fire Plasma, Lasers, and Bullets when you approach. Press [R] to ignite Rocket Boosters or [2] to morph the AI Swarm into giant articulated wings!
       </p>
     </div>
   </div>
@@ -476,20 +497,21 @@
     <button id="touchRight" class="hud-panel w-11 h-11 rounded-xl text-sm font-bold text-amber-200 active:bg-amber-500/30">▶</button>
   </div>
 
-  <!-- Mobile Jump -->
+  <!-- Mobile Jump & Rocket Boost -->
   <div class="fixed bottom-3 right-3 z-10 flex flex-col gap-2 sm:hidden">
-    <button id="touchJump" class="hud-panel px-4 h-12 rounded-2xl text-xs font-bold text-sky-300 active:bg-sky-500/30">⬆️ JUMP</button>
+    <button id="touchBoost" class="hud-panel px-4 h-11 rounded-2xl text-xs font-bold text-amber-300 active:bg-amber-500/30 border-amber-400/50">🚀 FLY</button>
+    <button id="touchJump" class="hud-panel px-4 h-11 rounded-2xl text-xs font-bold text-sky-300 active:bg-sky-500/30">⬆️ JUMP</button>
   </div>
 
   <!-- Desktop Controls Hint -->
   <div class="fixed bottom-3 right-4 z-10 hidden sm:flex items-center gap-2 text-[11px] text-stone-300 bg-stone-950/80 px-3 py-1.5 rounded-full border border-stone-800 pointer-events-none">
-    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">WASD</kbd> Walk/Run</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">WASD</kbd> Move</span>
     <span>•</span>
-    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Space</kbd> Jump</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Space</kbd> Jump/Ascend</span>
     <span>•</span>
-    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">Shift</kbd> Sprint</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">R</kbd> Rocket Flight</span>
     <span>•</span>
-    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">1-6</kbd> Swarm Form</span>
+    <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">1-6</kbd> Swarm/Wings</span>
     <span>•</span>
     <span><kbd class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-200 border border-stone-700">F</kbd> Enter</span>
   </div>
@@ -497,18 +519,18 @@
   <!-- Start Overlay -->
   <div id="startOverlay" class="fixed inset-0 z-30 flex items-center justify-center bg-stone-950/85 p-4">
     <div class="hud-panel rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center border border-amber-400/45">
-      <div class="text-4xl mb-2">🛡️🌉⚡</div>
-      <h1 class="font-palace text-2xl sm:text-3xl font-black tracking-wider bg-gradient-to-r from-amber-200 via-yellow-300 to-emerald-300 bg-clip-text text-transparent">
-        COMBAT SWARM &amp; TEMPORAL PALACE
+      <div class="text-4xl mb-2">🪽🚀🛡️</div>
+      <h1 class="font-palace text-2xl sm:text-3xl font-black tracking-wider bg-gradient-to-r from-amber-200 via-fuchsia-300 to-emerald-300 bg-clip-text text-transparent">
+        WINGED MECH &amp; DOOR TURRET ASSAULT
       </h1>
-      <div class="font-palace text-xs sm:text-sm font-bold tracking-[0.22em] text-amber-400 mt-1">
-        DEFLECT LASERS &amp; PLASMA · WALK ON MICROBOT BRIDGES &amp; STEPS
+      <div class="font-palace text-xs sm:text-sm font-bold tracking-[0.20em] text-amber-400 mt-1">
+        ANATOMICAL SWARM WINGS · ROCKET THRUSTERS · 22 TURRET DEFENSES
       </div>
       <p class="text-xs sm:text-sm text-stone-300 mt-4 leading-relaxed">
-        Command <strong class="text-emerald-300">360 Self-Thinking Magnetic Microbots</strong>! Form an <strong class="text-emerald-300">Aegis Shield</strong> or <strong class="text-emerald-300">Force Dome</strong> to intercept and deflect enemy <strong class="text-rose-300">Lasers, Kinetic Bullets, and Plasma Blasts</strong>—or deploy a <strong class="text-amber-300">Truss Bridge</strong> and <strong class="text-amber-300">Sky Steps</strong> and physically walk, run, and jump across them!
+        Every door wall is guarded by an auto-tracking <strong class="text-rose-300">Plasma, Laser &amp; Gatling Bullet Turret</strong> plus armed <strong class="text-rose-300">Enemy Mechs</strong>! Your <strong class="text-emerald-300">360 AI Microbots</strong> auto-deflect hostile fire, morph into <strong class="text-fuchsia-300">Anatomical Feather Wings</strong>, and ignite <strong class="text-sky-300">Rocket Boosters</strong> for 3D flight!
       </p>
-      <button id="startBtn" class="pulse-btn mt-6 w-full rounded-2xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-stone-950 font-palace font-black text-sm py-3.5 tracking-widest transition active:scale-95">
-        DEPLOY MICROBOT SWARM
+      <button id="startBtn" class="pulse-btn mt-6 w-full rounded-2xl bg-gradient-to-r from-amber-500 via-fuchsia-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-stone-950 font-palace font-black text-sm py-3.5 tracking-widest transition active:scale-95">
+        IGNITE BOOSTERS &amp; DEPLOY SWARM
       </button>
     </div>
   </div>
@@ -616,17 +638,16 @@
   };
 
   /* ============================================================
-     TACTICAL MICROBOT SWARM STATE (Defense + Walkable Structures)
+     TACTICAL MICROBOT SWARM STATE (Defense, Wings + Walkable Structures)
      ============================================================ */
   const swarmState = {
-    formation: "shield", // "shield" | "bridge" | "steps" | "cubic" | "dome" | "vortex"
+    formation: "shield", // "shield" | "wings" | "dome" | "bridge" | "steps" | "cubic"
     autoThink: true,
     autoDefend: true,
     enemyAttackActive: true,
     collidersEnabled: true,
     lastPrompt: "",
     nanoCount: 360,
-    // Anchored pose for traversable structures (Bridge, Steps, Matrix Cube) so you can walk on them steadily!
     anchoredStructure: {
       active: false,
       type: "bridge",
@@ -637,80 +658,174 @@
     }
   };
 
+  /* ============================================================
+     REINFORCEMENT LEARNING & DRAFT EMPIRICAL METRICS + SOUND FX
+     ============================================================ */
   const swarmRL = {
+    weights: { kpBase: 54.0, kdBase: 8.6, wErrToKp: 18.0 },
+    cohesionPct: 92,
+    totalCollisions: 0,
+    totalDeflected: 0,
+    episodeReward: 0,
+    baselineReward: 0,
     episode: 1,
     stepInEpisode: 0,
-    episodeReward: 0,
-    totalDeflected: 0,
-    totalCollisions: 0,
-    cohesionPct: 0,
-    weights: {
-      kpBase: 54.0,
-      kdBase: 8.6,
-      hoverBias: 1.5,
-      wErrToKp: 20.0,
-      wWallToHover: 12.0
-    },
-    baselineReward: 0,
     reset() {
+      this.weights = { kpBase: 54.0, kdBase: 8.6, wErrToKp: 18.0 };
+      this.totalCollisions = 0;
+      this.totalDeflected = 0;
+      this.episodeReward = 0;
+      this.baselineReward = 0;
       this.episode = 1;
       this.stepInEpisode = 0;
-      this.episodeReward = 0;
-      this.totalDeflected = 0;
-      this.totalCollisions = 0;
-      this.baselineReward = 0;
-      this.weights = { kpBase: 54.0, kdBase: 8.6, hoverBias: 1.5, wErrToKp: 20.0, wWallToHover: 12.0 };
     }
   };
 
   function computeDraftMetrics(s) {
-    const isQuad = s.bodyPlan === "quadruped";
-    const numActuators = isQuad ? 12 : 16;
-    const rho = isQuad ? 654 : 716;
-    const baseChassisVol = isQuad ? 0.024 : 0.026;
-    const chassisVol = baseChassisVol * Math.pow(s.torsoBulk, 1.35) * (0.85 + s.stanceWidth * 0.6);
-    const chassisMass = rho * chassisVol;
+    const numActuators = s.bodyPlan === "humanoid" ? 12 : 12;
+    const singleActMass = 0.42 + (s.peakTorque / 145) * 0.78 + (s.gearRatio / 80) * 0.35;
+    const totalActuatorMass = singleActMass * numActuators;
+    const chassisMass = (s.bodyPlan === "humanoid" ? 14.5 : 17.5) * Math.pow(s.torsoBulk, 1.35);
+    const limbMass = (s.bodyPlan === "humanoid" ? 6.2 : 7.8) * (s.limbLength / 0.68);
+    const totalMass = totalActuatorMass + chassisMass + limbMass;
+    const specificTorque = (s.peakTorque * (s.bodyPlan === "quadruped" ? 1.15 : 1.0)) / totalMass;
 
-    const motorDemand = s.peakTorque / Math.pow(s.gearRatio, 0.28);
-    const singleActuatorMass = 0.24 + 0.0145 * Math.pow(motorDemand, 0.86) + 0.004 * s.gearRatio;
-    const totalActuatorMass = numActuators * singleActuatorMass;
+    const gearSpeedFactor = s.gearRatio <= 12 ? 1.24 : s.gearRatio <= 32 ? 1.04 : 0.84;
+    const strideFactor = 0.76 + 0.42 * (s.limbLength / 0.68);
+    const speedMetersPerSec = Math.max(1.2, Math.min(4.8, 2.35 * gearSpeedFactor * strideFactor * Math.min(1.25, specificTorque / 2.8)));
+    const worldSpeed = 140 + speedMetersPerSec * 64;
+    const jumpImpulse = Math.max(155, Math.min(265, 165 + specificTorque * 12));
 
-    const linkMass = (isQuad ? 4 : 6) * (0.35 + 1.85 * s.limbLength * (0.7 + s.peakTorque / 450));
-    const totalMass = chassisMass + totalActuatorMass + linkMass;
-    const specificTorque = s.peakTorque / totalMass;
+    let status = "OPTIMAL";
+    let badgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+    let note = "Balanced torque-to-weight & rotor inertia within Draft empirical envelope.";
 
-    const gearSpeedFactor = 1.18 - 0.42 * ((s.gearRatio - 6) / 74);
-    const legStrideFactor = 0.78 + 0.45 * (s.limbLength / 0.68);
-    const torqueAgility = Math.min(1.32, Math.max(0.62, specificTorque / 2.8));
-
-    const speedMetersPerSec = Math.max(1.2, Math.min(5.2, 2.75 * gearSpeedFactor * legStrideFactor * Math.pow(torqueAgility, 0.35)));
-    const jumpImpulse = Math.max(145, Math.min(285, 185 * Math.pow(torqueAgility, 0.45) * (0.9 + 0.15 * (s.limbLength / 0.68))));
-
-    let status = "OPTIMAL", badgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", note = "Torque-to-weight & actuator sizing within Draft empirical envelope.";
-    if (specificTorque < 1.55) {
+    if (specificTorque < 1.9) {
       status = "UNDER-TORQUED";
+      badgeClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+      note = "Low specific torque (< 1.9 Nm/kg); increase peak joint torque or reduce chassis volume.";
+    } else if (s.gearRatio > 55 && s.peakTorque > 250) {
+      status = "HIGH INERTIA";
       badgeClass = "bg-rose-500/20 text-rose-300 border-rose-500/40";
-      note = "Low specific torque (<1.55 Nm/kg): sluggish acceleration & reduced jump impulse.";
-    } else if (s.gearRatio <= 10 && s.peakTorque > 175) {
-      status = "QDD THERMAL LIMIT";
-      badgeClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
-      note = "High torque (>175 Nm) at low QDD ratio requires oversized stator radius.";
-    } else if (s.limbLength > 0.98 && s.gearRatio < 35) {
-      status = "HIGH LEVER ARM";
-      badgeClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
-      note = "Long leg lever arm (>0.98 m) favors higher gear ratio (40:1–80:1) like Giraffe.";
+      note = "High reflected rotor inertia at N > 55; reduce gear ratio for agile terrain compliance.";
     }
-
-    return {
-      totalMass, totalActuatorMass, numActuators, specificTorque,
-      speedMetersPerSec, worldSpeed: speedMetersPerSec * 115, jumpImpulse,
-      status, badgeClass, note
-    };
+    return { totalMass, specificTorque, totalActuatorMass, numActuators, speedMetersPerSec, worldSpeed, jumpImpulse, status, badgeClass, note };
   }
 
-  /* ============================================================
-     SAFE TOAST HELPER
-     ============================================================ */
+  const SoundFX = (() => {
+    let ctx = null, droneGain = null, muted = false;
+    function ensureContext() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        droneGain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 55;
+        droneGain.gain.value = muted ? 0 : 0.024;
+        osc.connect(droneGain);
+        droneGain.connect(ctx.destination);
+        osc.start();
+      }
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(f1, f2, dur, type = "sine", vol = 0.07, delay = 0) {
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const t0 = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f1, t0);
+      if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+    return {
+      unlock: ensureContext,
+      setMuted(v) { muted = v; if (droneGain && ctx) droneGain.gain.setTargetAtTime(muted ? 0 : 0.024, ctx.currentTime, 0.08); },
+      isMuted: () => muted,
+      playStep: (onCarpet) => tone(42, (onCarpet ? 95 : 145) + Math.random() * 18, 0.055, "sine", onCarpet ? 0.05 : 0.07),
+      playJump: () => tone(380, 160, 0.16, "triangle", 0.085),
+      playLand: () => tone(38, 115, 0.09, "sine", 0.1),
+      playDoorChime: () => { tone(392, 392, 0.35, "sine", 0.06, 0); tone(523.25, 523.25, 0.35, "sine", 0.06, 0.07); },
+      playTimeSlip: () => { tone(120, 880, 0.25, "sawtooth", 0.07, 0); tone(660, 140, 0.32, "triangle", 0.08, 0.12); },
+      playSwarmShift: () => {
+        tone(520, 220, 0.22, "sine", 0.09, 0);
+        tone(880, 390, 0.26, "triangle", 0.08, 0.05);
+        tone(1240, 620, 0.18, "sine", 0.06, 0.10);
+      },
+      playDeflect: () => {
+        tone(1480, 320, 0.14, "sawtooth", 0.12, 0);
+        tone(2100, 840, 0.16, "sine", 0.11, 0.02);
+        tone(95, 240, 0.12, "triangle", 0.14, 0);
+      },
+      playLaserFire: () => {
+        tone(190, 1180, 0.14, "sawtooth", 0.07, 0);
+        tone(140, 640, 0.10, "square", 0.04, 0.02);
+      },
+      playPlasmaFire: () => {
+        tone(75, 420, 0.24, "sawtooth", 0.09, 0);
+        tone(110, 290, 0.22, "sine", 0.08, 0.03);
+      },
+      playGunFire: () => {
+        tone(55, 220, 0.07, "square", 0.08, 0);
+      },
+      playRocketPulse: () => {
+        tone(68, 125 + Math.random() * 35, 0.14, "sawtooth", 0.075, 0);
+        tone(48, 88, 0.16, "triangle", 0.08, 0.02);
+      },
+      playWingFlap: () => {
+        tone(62, 165, 0.22, "sine", 0.085, 0);
+      },
+      playKeyCollect: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f, 0.42, "triangle", 0.1, i * 0.08)),
+      playVictory: () => [293.66, 369.99, 440, 587.33, 739.99].forEach((f, i) => tone(f, f, 0.8, "triangle", 0.12, i * 0.11))
+    };
+  })();
+
+  let gameStarted = false, thirdPerson = true, entering = false;
+  let visited = new Set(["1"]);
+  let keys = { copper: false, core: false, cipher: false };
+  let nearestDoor = null, fadeTimer = null, lastPromptKey = "";
+  const enterCooldown = new Map();
+
+  const player = {
+    x: -1020, y: 0, z: 0, vy: 0, grounded: true,
+    yaw: -Math.PI / 2, speed: 325, jumpImpulse: 195,
+    walkPhase: 0, lastStepHalfCycle: 0,
+    hp: 100, sprinting: false,
+    rocketActive: false, fuel: 100, wingFlapPhase: 0
+  };
+  const orbit = { yaw: -Math.PI / 2, pitch: 0.36, dist: 165, dragging: false, lastX: 0, lastY: 0 };
+  const input = { left: false, right: false, up: false, down: false, turnLeft: false, turnRight: false, shift: false, ascend: false };
+
+  let scene, camera, renderer, playerRig, sharedWoodTex, sharedCarpetTex;
+  let sunLight, hemiLight, rimLight;
+  const doorMeshes = new Map(), doorOpenState = new Map(), patrollingEntities = [], palaceDrones = [];
+  const doorTurrets = [];
+  const terrainMeshes = [];
+  let exteriorGroup = null;
+  let lokiTimelineGroup = null;
+
+  const swarmAnchor = { x: -955, z: -72, yaw: 0 };
+  let nanoSwarmMesh = null;
+  let energyShieldMesh = null;
+  let shieldFlashTimer = 0;
+  let cameraShakeTimer = 0;
+  const nanoRobots = [];
+  const citizens = [];
+  const enemyProjectiles = [];
+  const impactShockwaves = [];
+  let enemyFireCooldown = 1.6;
+
   const $ = (id) => document.getElementById(id);
   const canvas = $("sceneCanvas");
   const startOverlay = $("startOverlay"), startBtn = $("startBtn");
@@ -951,98 +1066,6 @@
     cubeTex.needsUpdate = true;
     return { cubeTex, dayFactor, sunsetFactor, pal };
   }
-
-  /* ============================================================
-     PROCEDURAL WEB AUDIO ENGINE
-     ============================================================ */
-  const SoundFX = (() => {
-    let ctx = null, muted = false, droneGain = null, droneStarted = false;
-    function ensureContext() {
-      if (!ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        ctx = new AudioCtx();
-      }
-      if (ctx.state === "suspended") ctx.resume().catch(() => {});
-      if (!droneStarted && ctx) {
-        droneStarted = true;
-        try {
-          droneGain = ctx.createGain();
-          droneGain.gain.value = muted ? 0 : 0.024;
-          droneGain.connect(ctx.destination);
-          [73.42, 110.0, 185.0].forEach((f, idx) => {
-            const osc = ctx.createOscillator();
-            const filter = ctx.createBiquadFilter();
-            osc.type = idx === 0 ? "sine" : "triangle";
-            osc.frequency.value = f;
-            filter.type = "lowpass"; filter.frequency.value = 300;
-            osc.connect(filter); filter.connect(droneGain); osc.start();
-          });
-        } catch (_) {}
-      }
-      return ctx;
-    }
-    function tone(freqEnd, freqStart, dur, type, gainPeak, delay = 0) {
-      if (muted) return;
-      const c = ensureContext(); if (!c) return;
-      const now = c.currentTime + delay;
-      const osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freqStart, now);
-      osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
-      gain.gain.setValueAtTime(gainPeak, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.02);
-      osc.connect(gain); gain.connect(c.destination);
-      osc.start(now); osc.stop(now + dur + 0.03);
-    }
-    return {
-      unlock: ensureContext,
-      setMuted(v) { muted = v; if (droneGain && ctx) droneGain.gain.setTargetAtTime(muted ? 0 : 0.024, ctx.currentTime, 0.08); },
-      isMuted: () => muted,
-      playStep: (onCarpet) => tone(42, (onCarpet ? 95 : 145) + Math.random() * 18, 0.055, "sine", onCarpet ? 0.05 : 0.07),
-      playJump: () => tone(380, 160, 0.16, "triangle", 0.085),
-      playLand: () => tone(38, 115, 0.09, "sine", 0.1),
-      playDoorChime: () => { tone(392, 392, 0.35, "sine", 0.06, 0); tone(523.25, 523.25, 0.35, "sine", 0.06, 0.07); },
-      playTimeSlip: () => { tone(120, 880, 0.25, "sawtooth", 0.07, 0); tone(660, 140, 0.32, "triangle", 0.08, 0.12); },
-      playSwarmShift: () => { tone(520, 260, 0.18, "sine", 0.06, 0); tone(780, 390, 0.22, "triangle", 0.05, 0.06); },
-      playDeflect: () => { tone(980, 420, 0.11, "sine", 0.08, 0); tone(1320, 740, 0.09, "triangle", 0.05, 0.03); },
-      playLaserFire: () => tone(240, 960, 0.12, "sawtooth", 0.04, 0),
-      playKeyCollect: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f, 0.42, "triangle", 0.1, i * 0.08)),
-      playVictory: () => [293.66, 369.99, 440, 587.33, 739.99].forEach((f, i) => tone(f, f, 0.8, "triangle", 0.12, i * 0.11))
-    };
-  })();
-
-  let gameStarted = false, thirdPerson = true, entering = false;
-  let visited = new Set(["1"]);
-  let keys = { copper: false, core: false, cipher: false };
-  let nearestDoor = null, fadeTimer = null, lastPromptKey = "";
-  const enterCooldown = new Map();
-
-  const player = {
-    x: -1020, y: 0, z: 0, vy: 0, grounded: true,
-    yaw: -Math.PI / 2, speed: 325, jumpImpulse: 195,
-    walkPhase: 0, lastStepHalfCycle: 0,
-    hp: 100, sprinting: false
-  };
-  const orbit = { yaw: -Math.PI / 2, pitch: 0.36, dist: 165, dragging: false, lastX: 0, lastY: 0 };
-  const input = { left: false, right: false, up: false, down: false, turnLeft: false, turnRight: false, shift: false };
-
-  let scene, camera, renderer, playerRig, sharedWoodTex, sharedCarpetTex;
-  let sunLight, hemiLight, rimLight;
-  const doorMeshes = new Map(), doorOpenState = new Map(), patrollingEntities = [], palaceDrones = [];
-  const terrainMeshes = [];
-  let exteriorGroup = null;
-  let lokiTimelineGroup = null;
-
-  // Microbot Swarm + Visual Force-Field Dome/Shield Overlay + Enemy Projectiles
-  const swarmAnchor = { x: -955, z: -72, yaw: 0 };
-  let nanoSwarmMesh = null;
-  let energyShieldMesh = null;
-  let shieldFlashTimer = 0;
-  const nanoRobots = [];
-  const citizens = [];
-  const enemyProjectiles = [];
-  let enemyFireCooldown = 2.2;
 
   // Instanced pebbles & colliding floor-particle physics state
   let pebbleInstancedMesh = null;
@@ -1366,7 +1389,7 @@
 
   function updatePlayerSuitHUD() {
     const hp = Math.max(0, Math.round(player.hp));
-    const isProtected = ["shield", "dome", "cubic"].includes(swarmState.formation);
+    const isProtected = ["shield", "dome", "cubic", "wings"].includes(swarmState.formation);
     const bar = $("hudHpBar");
     const txt = $("hudHpText");
     if (bar) {
@@ -1380,6 +1403,16 @@
     if (txt) {
       txt.textContent = `${hp}% · ${isProtected ? "🛡️ SHIELDED" : "⚠️ EXPOSED"}`;
       txt.className = isProtected ? "text-emerald-300 font-bold" : "text-amber-300 font-bold";
+    }
+
+    const fuelBar = $("hudFuelBar");
+    const fuelTxt = $("hudFuelText");
+    if (fuelBar) fuelBar.style.width = `${Math.round(player.fuel)}%`;
+    if (fuelTxt) {
+      fuelTxt.textContent = player.rocketActive
+        ? `${Math.round(player.fuel)}% · 🔥 THRUSTING`
+        : `${Math.round(player.fuel)}% · READY [R]`;
+      fuelTxt.className = player.rocketActive ? "text-sky-300 font-bold animate-pulse" : "text-amber-300 font-bold";
     }
   }
 
@@ -1477,6 +1510,141 @@
       const eyeR = eyeL.clone(); eyeR.position.x = 1.6;
       headPivot.add(eyeL, eyeR);
 
+      /* ============================================================
+         DORSAL ROCKET BOOSTERS & ANATOMICAL AVIAN-MECHANICAL WINGS
+         Modeled after the human-wing skeletal & plumage reference:
+         - Scapular Mount + Humerus (Upper Wing Arm)
+         - Radius/Ulna (Forearm) + Covert Feather Tier (Cyan/Emerald/Gold)
+         - Carpometacarpus (Hand) + 7 Articulated Primary Pinions (Magenta/Violet)
+         - 6 Secondary Flight Feathers (Indigo/Cobalt)
+         ============================================================ */
+      const dorsalPack = new THREE.Group();
+      dorsalPack.position.set(0, 2.2, -4.4);
+      torsoGroup.add(dorsalPack);
+
+      const packCore = new THREE.Mesh(new THREE.BoxGeometry(8.2, 10.5, 3.8), statorMat);
+      packCore.castShadow = true;
+      dorsalPack.add(packCore);
+
+      // Twin Rocket Thruster Nozzles + Flame Cones
+      const rocketFlames = [];
+      [-2.8, 2.8].forEach((rx) => {
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.65, 9.6, 14), capMat);
+        tank.position.set(rx, -0.4, -1.6);
+        tank.castShadow = true;
+        dorsalPack.add(tank);
+
+        const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.85, 2.4, 14), jointMat);
+        nozzle.position.set(rx, -5.8, -1.6);
+        dorsalPack.add(nozzle);
+
+        const flameOuter = new THREE.Mesh(
+          new THREE.ConeGeometry(2.1, 15.0, 14, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })
+        );
+        flameOuter.rotation.x = Math.PI;
+        flameOuter.position.set(rx, -13.2, -1.6);
+        flameOuter.visible = false;
+
+        const flameCore = new THREE.Mesh(
+          new THREE.ConeGeometry(1.1, 9.5, 12),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        );
+        flameCore.rotation.x = Math.PI;
+        flameCore.position.set(rx, -10.4, -1.6);
+        flameCore.visible = false;
+
+        dorsalPack.add(flameOuter, flameCore);
+        rocketFlames.push({ flameOuter, flameCore });
+      });
+
+      // Anatomical Wing Builder (Mirrored Left & Right)
+      const primaryMat   = new THREE.MeshStandardMaterial({ color: 0xd946ef, emissive: 0x701a75, emissiveIntensity: 0.35, roughness: 0.38, metalness: 0.35 });
+      const secondaryMat = new THREE.MeshStandardMaterial({ color: 0x4f46e5, emissive: 0x1e1b4b, emissiveIntensity: 0.30, roughness: 0.42, metalness: 0.30 });
+      const covertMat    = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0f766e, emissiveIntensity: 0.28, roughness: 0.40, metalness: 0.35 });
+      const crestFeatherMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xa16207, emissiveIntensity: 0.25, roughness: 0.38, metalness: 0.40 });
+
+      const buildAnatomicalWing = (side) => {
+        // 1. Shoulder / Scapula Joint
+        const wingRoot = new THREE.Group();
+        wingRoot.position.set(side * 3.8, 3.6, -1.2);
+        dorsalPack.add(wingRoot);
+
+        const scapJoint = new THREE.Mesh(new THREE.SphereGeometry(1.7, 12, 12), jointMat);
+        wingRoot.add(scapJoint);
+
+        // 2. Humerus ("Upper Arm" strut) + Lesser Coverts
+        const humerusPivot = new THREE.Group();
+        wingRoot.add(humerusPivot);
+        const humerusBone = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.75, 11.5, 10), capMat);
+        humerusBone.rotation.z = -side * (Math.PI / 2 - 0.32);
+        humerusBone.position.set(side * 5.2, 1.8, 0);
+        humerusPivot.add(humerusBone);
+
+        // Upper Covert Feathers (Gold/Red-Amber shoulder mantle)
+        for (let c = 0; c < 4; c++) {
+          const f = new THREE.Mesh(new THREE.BoxGeometry(2.4, 7.5, 0.28), c < 2 ? crestFeatherMat : covertMat);
+          f.position.set(side * (2.6 + c * 2.1), -2.2 + c * 0.4, -0.35 - c * 0.06);
+          f.rotation.z = side * (0.18 + c * 0.06);
+          humerusPivot.add(f);
+        }
+
+        // 3. Elbow -> Radius/Ulna ("Forearm" strut) + Secondary Flight Feathers
+        const forearmPivot = new THREE.Group();
+        forearmPivot.position.set(side * 10.4, 3.4, 0);
+        humerusPivot.add(forearmPivot);
+
+        const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(1.3, 10, 10), jointMat);
+        forearmPivot.add(elbowJoint);
+
+        const ulnaBone = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.55, 13.5, 10), capMat);
+        ulnaBone.rotation.z = -side * (Math.PI / 2 + 0.14);
+        ulnaBone.position.set(side * 6.5, -0.9, 0);
+        forearmPivot.add(ulnaBone);
+
+        // Secondary Flight Feathers (Deep Indigo/Cobalt trailing fan) + Greater Coverts (Cyan/Teal)
+        for (let s = 0; s < 6; s++) {
+          const secLen = 13.5 + s * 1.1;
+          const secFeather = new THREE.Mesh(new THREE.BoxGeometry(2.5, secLen, 0.24), secondaryMat);
+          secFeather.position.set(side * (1.8 + s * 2.1), -secLen * 0.48, -0.25 - s * 0.04);
+          secFeather.rotation.z = side * (0.12 + s * 0.05);
+          forearmPivot.add(secFeather);
+
+          const covFeather = new THREE.Mesh(new THREE.BoxGeometry(2.3, secLen * 0.54, 0.28), covertMat);
+          covFeather.position.set(side * (1.8 + s * 2.1), -secLen * 0.26, -0.45 - s * 0.04);
+          covFeather.rotation.z = side * (0.12 + s * 0.05);
+          forearmPivot.add(covFeather);
+        }
+
+        // 4. Wrist -> Carpometacarpus ("Hand" pinion tip) + 7 Long Primary Feathers
+        const handPivot = new THREE.Group();
+        handPivot.position.set(side * 13.0, -1.8, 0);
+        forearmPivot.add(handPivot);
+
+        const wristJoint = new THREE.Mesh(new THREE.SphereGeometry(1.05, 10, 10), statorMat);
+        handPivot.add(wristJoint);
+
+        const primaryFeathers = [];
+        for (let p = 0; p < 7; p++) {
+          const pLen = 22.0 - p * 1.1;
+          const fanAngle = side * (0.38 + p * 0.14);
+          const pMesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, pLen, 0.22), primaryMat);
+          pMesh.position.set(
+            side * (2.5 + p * 1.9) + Math.sin(fanAngle) * (pLen * 0.35),
+            -Math.cos(fanAngle) * (pLen * 0.46),
+            -0.18 - p * 0.05
+          );
+          pMesh.rotation.z = fanAngle;
+          handPivot.add(pMesh);
+          primaryFeathers.push(pMesh);
+        }
+
+        return { wingRoot, humerusPivot, forearmPivot, handPivot, primaryFeathers, side };
+      };
+
+      const wingL = buildAnatomicalWing(-1);
+      const wingR = buildAnatomicalWing(1);
+
       const buildArm = (side) => {
         const shoulder = new THREE.Group();
         shoulder.position.set(side * 10.6, 5.4, 0);
@@ -1542,6 +1710,7 @@
       return {
         bodyPlan: "humanoid",
         root, body, pelvis, waistPivot, torsoGroup, headPivot, actuators,
+        dorsalPack, rocketFlames, wingL, wingR,
         armL: buildArm(-1), armR: buildArm(1),
         legL: buildLeg(-1), legR: buildLeg(1)
       };
@@ -1738,10 +1907,10 @@
 
   /* ============================================================
      ENEMY WEAPON PROJECTILE SYSTEM (Laser, Kinetic Gun, Plasma)
+     + DOOR-MOUNTED AUTO-TRACKING TURRETS
      ============================================================ */
   function fireEnemyProjectile(weaponType = "laser", customOrigin = null) {
     if (!scene) return;
-    // Pick nearest patrolling enemy robot or spawn a hostile drone shot
     let originX = player.x + 160, originY = player.y + 32, originZ = player.z + 40;
     if (customOrigin) {
       originX = customOrigin.x; originY = customOrigin.y; originZ = customOrigin.z;
@@ -1751,65 +1920,84 @@
         const d = Math.hypot(ent.x - player.x, ent.z - player.z);
         if (d < bestD) { bestD = d; best = ent; }
       }
-      // If enemy is very far, spawn shot from a tactical firing vector 180u away
-      if (bestD < 520) {
+      if (bestD < 640) {
         originX = best.x;
         originY = computeRawTerrainHeight(best.x, best.z, draftState.terrainMode) + 34;
         originZ = best.z;
       } else {
         const ang = player.yaw + (Math.random() - 0.5) * 1.4;
-        originX = player.x + Math.sin(ang) * 190;
+        originX = player.x + Math.sin(ang) * 210;
         originY = player.y + 34;
-        originZ = player.z + Math.cos(ang) * 190;
+        originZ = player.z + Math.cos(ang) * 210;
       }
     }
 
-    const targetX = player.x;
+    const targetX = player.x + (Math.random() - 0.5) * 8;
     const targetY = player.y + 24;
-    const targetZ = player.z;
+    const targetZ = player.z + (Math.random() - 0.5) * 8;
     const dir = new THREE.Vector3(targetX - originX, targetY - originY, targetZ - originZ).normalize();
 
     let mesh, speed, damage, colorHex;
     if (weaponType === "laser") {
-      colorHex = 0xff2a55;
-      speed = 540;
+      colorHex = 0xff1e56;
+      speed = 620;
       damage = 8;
-      mesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.9, 0.9, 26, 8),
-        new THREE.MeshBasicMaterial({ color: colorHex })
+      mesh = new THREE.Group();
+      const core = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.85, 0.85, 32, 8),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
       );
+      const aura = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.1, 2.1, 34, 8),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.65 })
+      );
+      mesh.add(core, aura);
       mesh.quaternion.setFromUnitVectors(_upVec, dir);
+      SoundFX.playLaserFire();
     } else if (weaponType === "gun") {
       colorHex = 0xfbbf24;
-      speed = 420;
-      damage = 10;
-      mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(2.1, 10, 10),
+      speed = 480;
+      damage = 9;
+      mesh = new THREE.Group();
+      const slug = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.1, 1.1, 14, 8),
         new THREE.MeshBasicMaterial({ color: colorHex })
       );
+      mesh.add(slug);
+      mesh.quaternion.setFromUnitVectors(_upVec, dir);
+      SoundFX.playGunFire();
     } else {
-      // Plasma cannon
+      // Plasma cannon orb + plasma halo
       colorHex = 0xc084fc;
-      speed = 310;
-      damage = 18;
-      mesh = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(4.4, 1),
-        new THREE.MeshBasicMaterial({ color: colorHex })
+      speed = 360;
+      damage = 16;
+      mesh = new THREE.Group();
+      const orb = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(4.2, 1),
+        new THREE.MeshBasicMaterial({ color: 0xf5d0fe })
       );
+      const halo = new THREE.Mesh(
+        new THREE.SphereGeometry(6.4, 12, 12),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.55 })
+      );
+      mesh.add(orb, halo);
+      SoundFX.playPlasmaFire();
     }
 
     mesh.position.set(originX, originY, originZ);
     scene.add(mesh);
 
-    // Auto-Defend: If enabled and current formation isn't a defensive barrier, immediately snap to Aegis Shield!
-    if (swarmState.autoDefend && !["shield", "dome", "cubic"].includes(swarmState.formation)) {
+    // Muzzle flash burst at weapon barrel
+    spawnFloorParticles(originX, originZ, 5, 45, colorHex, originY);
+
+    // Auto-Defend: If enabled and current formation isn't defensive, immediately snap to Aegis Shield!
+    if (swarmState.autoDefend && !["shield", "dome", "cubic", "wings"].includes(swarmState.formation)) {
       setSwarmFormation(
         "shield",
-        `[AUTO-DEFENSE TRIGGERED] Detected incoming ${weaponType.toUpperCase()} fire! Microbots snapped into Aegis Shield to intercept.`
+        `[AUTO-DEFENSE TRIGGERED] Door/Mech ${weaponType.toUpperCase()} fire detected! AI Microbots snapped into Aegis Shield.`
       );
     }
 
-    SoundFX.playLaserFire();
     enemyProjectiles.push({
       mesh,
       weaponType,
@@ -1822,20 +2010,72 @@
     });
   }
 
-  function stepEnemyProjectiles(dt) {
-    // Periodic hostile fire when enabled and game is active
-    if (gameStarted && swarmState.enemyAttackActive) {
-      enemyFireCooldown -= dt;
-      if (enemyFireCooldown <= 0) {
-        enemyFireCooldown = 2.6 + Math.random() * 1.4;
-        const weapons = ["laser", "gun", "plasma"];
-        const chosenWeapon = weapons[Math.floor(Math.random() * weapons.length)];
-        fireEnemyProjectile(chosenWeapon);
+  function spawnImpactShockwave(x, y, z, colorHex = 0x34d399) {
+    if (!scene) return;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(2.5, 5.5, 24),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.95, side: THREE.DoubleSide })
+    );
+    ring.position.set(x, y, z);
+    ring.lookAt(player.x, player.y + 24, player.z);
+    scene.add(ring);
+    impactShockwaves.push({ mesh: ring, life: 0.34, maxLife: 0.34 });
+  }
+
+  function stepDoorTurretsAndEnemyMechs(dt, nowSec) {
+    if (!gameStarted || !swarmState.enemyAttackActive) return;
+
+    // 1. Update all 22 Door-Mounted Defense Turrets above every door wall
+    for (let i = 0; i < doorTurrets.length; i++) {
+      const t = doorTurrets[i];
+      const dist = Math.hypot(player.x - t.worldX, player.z - t.worldZ);
+      const inRange = dist < 440;
+
+      // Rotate turret head toward player when in range, else scan sweep
+      const targetWorldYaw = inRange
+        ? Math.atan2(player.x - t.worldX, player.z - t.worldZ)
+        : (t.doorRot + Math.sin(nowSec * 1.4 + i) * 0.7);
+      t.head.rotation.y = targetWorldYaw - t.doorRot;
+
+      // Aim laser sight & barrel elevation toward player chest
+      if (inRange) {
+        const horizDist = Math.max(12, dist);
+        const dy = (player.y + 24) - t.worldY;
+        t.barrelGroup.rotation.x = -Math.atan2(dy, horizDist);
+        t.laserSight.visible = true;
+        t.laserSight.scale.set(1, Math.min(440, dist), 1);
+        t.laserSight.position.z = Math.min(440, dist) * 0.5 + 8;
+
+        // Continuous rapid turret attack when approaching any door!
+        t.cooldown -= dt;
+        if (t.cooldown <= 0) {
+          const cycle = ["laser", "gun", "plasma"];
+          const wType = cycle[t.shotCount % cycle.length];
+          t.shotCount++;
+          t.cooldown = wType === "gun" ? 0.36 : wType === "laser" ? 0.55 : 0.85;
+          fireEnemyProjectile(wType, { x: t.worldX, y: t.worldY - 2, z: t.worldZ });
+        }
+      } else {
+        t.laserSight.visible = false;
+        t.barrelGroup.rotation.x *= 0.9;
       }
     }
 
+    // 2. Patrolling Enemy Mechs continuously engage player when nearby
+    enemyFireCooldown -= dt;
+    if (enemyFireCooldown <= 0) {
+      enemyFireCooldown = 1.65 + Math.random() * 0.9;
+      const weapons = ["laser", "gun", "plasma"];
+      const chosenWeapon = weapons[Math.floor(Math.random() * weapons.length)];
+      fireEnemyProjectile(chosenWeapon);
+    }
+  }
+
+  function stepEnemyProjectiles(dt) {
+    stepDoorTurretsAndEnemyMechs(dt, performance.now() * 0.001);
+
     const f = swarmState.formation;
-    const isProtectiveFormation = (f === "shield" || f === "dome" || f === "cubic");
+    const isProtectiveFormation = (f === "shield" || f === "dome" || f === "cubic" || f === "wings");
 
     for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
       const proj = enemyProjectiles[i];
@@ -1845,39 +2085,52 @@
       proj.z += proj.vz * dt;
       proj.mesh.position.set(proj.x, proj.y, proj.z);
       if (proj.weaponType === "plasma") {
-        proj.mesh.rotation.x += 8 * dt;
-        proj.mesh.rotation.y += 10 * dt;
+        proj.mesh.rotation.x += 9 * dt;
+        proj.mesh.rotation.y += 12 * dt;
       }
 
-      // Check interception against Protective Microbot Formations (Shield, Dome, or Matrix Cube)
+      // Check interception against Protective Microbot Formations (Shield, Dome, Wings, or Matrix Cube)
       if (!proj.reflected && isProtectiveFormation) {
         const distToPlayer = Math.hypot(proj.x - player.x, proj.y - (player.y + 24), proj.z - player.z);
-        const interceptRadius = f === "dome" ? 50 : f === "shield" ? 44 : 46;
+        const interceptRadius = f === "dome" ? 54 : f === "wings" ? 52 : f === "shield" ? 48 : 48;
         if (distToPlayer <= interceptRadius) {
-          // Deflect / Reflect projectile away!
+          // Deflect / Reflect projectile away with intense visual + audio feedback!
           proj.reflected = true;
-          proj.vx = -proj.vx * 1.15 + (Math.random() - 0.5) * 140;
-          proj.vy = Math.abs(proj.vy) * 0.6 + 95;
-          proj.vz = -proj.vz * 1.15 + (Math.random() - 0.5) * 140;
-          proj.life = 0.55;
-          proj.mesh.material.color.setHex(0x34d399);
+          proj.vx = -proj.vx * 1.25 + (Math.random() - 0.5) * 160;
+          proj.vy = Math.abs(proj.vy) * 0.7 + 115;
+          proj.vz = -proj.vz * 1.25 + (Math.random() - 0.5) * 160;
+          proj.life = 0.52;
+          proj.mesh.traverse((child) => {
+            if (child.material && child.material.color) child.material.color.setHex(0x34d399);
+          });
 
-          shieldFlashTimer = 0.28;
+          shieldFlashTimer = 0.32;
+          cameraShakeTimer = 0.12;
           swarmRL.totalDeflected++;
-          swarmRL.episodeReward += 1.25;
+          swarmRL.episodeReward += 1.45;
           SoundFX.playDeflect();
-          spawnFloorParticles(proj.x, proj.z, 14, 95, 0x34d399, proj.y);
+          spawnImpactShockwave(proj.x, proj.y, proj.z, 0x34d399);
+          spawnFloorParticles(proj.x, proj.z, 18, 115, 0x34d399, proj.y);
+
+          const bodyEl = $("mainBody");
+          if (bodyEl) {
+            bodyEl.classList.remove("screen-deflect-flash");
+            void bodyEl.offsetWidth;
+            bodyEl.classList.add("screen-deflect-flash");
+          }
           continue;
         }
       }
 
       // Check direct hit on Player Robot if unprotected
       const hitDist = Math.hypot(proj.x - player.x, proj.y - (player.y + 24), proj.z - player.z);
-      if (!proj.reflected && hitDist < 17) {
-        player.hp = Math.max(15, player.hp - proj.damage);
+      if (!proj.reflected && hitDist < 18) {
+        player.hp = Math.max(20, player.hp - proj.damage);
+        cameraShakeTimer = 0.18;
         updatePlayerSuitHUD();
-        spawnFloorParticles(proj.x, proj.z, 12, 85, proj.colorHex, proj.y);
-        showToast(`⚠️ Hit by ${proj.weaponType.toUpperCase()}! Switch to 🛡️ Shield or 🌐 Dome to block!`);
+        spawnImpactShockwave(proj.x, proj.y, proj.z, proj.colorHex);
+        spawnFloorParticles(proj.x, proj.z, 15, 95, proj.colorHex, proj.y);
+        showToast(`⚠️ Turret ${proj.weaponType.toUpperCase()} hit! Activate 🛡️ Shield or 🪽 Swarm Wings!`);
         scene.remove(proj.mesh);
         enemyProjectiles.splice(i, 1);
         continue;
@@ -1889,15 +2142,30 @@
       }
     }
 
+    // Animate impact shockwave rings
+    for (let i = impactShockwaves.length - 1; i >= 0; i--) {
+      const sw = impactShockwaves[i];
+      sw.life -= dt;
+      const t = 1 - sw.life / sw.maxLife;
+      sw.mesh.scale.setScalar(1 + t * 5.2);
+      sw.mesh.material.opacity = Math.max(0, 1 - t);
+      if (sw.life <= 0) {
+        scene.remove(sw.mesh);
+        sw.mesh.geometry.dispose();
+        sw.mesh.material.dispose();
+        impactShockwaves.splice(i, 1);
+      }
+    }
+
     // Regenerate suit integrity slowly when shielded
     if (isProtectiveFormation && player.hp < 100) {
-      player.hp = Math.min(100, player.hp + 6 * dt);
+      player.hp = Math.min(100, player.hp + 7 * dt);
       updatePlayerSuitHUD();
     }
   }
 
   /* ============================================================
-     PROMPT PARSER & FORMATION CONTROLLER
+     PROMPT PARSER & FORMATION CONTROLLER (Includes Microbot Wings!)
      ============================================================ */
   function evaluateCognitivePrompt(rawPrompt) {
     const p = (rawPrompt || "").toLowerCase().trim();
@@ -1905,9 +2173,12 @@
     let chosen = "shield";
     let reasoning = "[TACTICAL AI] Deploying Aegis Energy-Deflection Shield around explorer.";
 
-    if (p.includes("shield") || p.includes("protect") || p.includes("defend") || p.includes("block") || p.includes("laser") || p.includes("plasma") || p.includes("gun")) {
+    if (p.includes("wing") || p.includes("fly") || p.includes("feather") || p.includes("angel") || p.includes("bird") || p.includes("boost")) {
+      chosen = "wings";
+      reasoning = `[PROMPT: "${rawPrompt}"] Morphing 360 AI Microbots into Giant Articulated Avian Wings (Primary, Secondary & Covert tiers) + intercepting incoming turret fire!`;
+    } else if (p.includes("shield") || p.includes("protect") || p.includes("defend") || p.includes("block") || p.includes("laser") || p.includes("plasma") || p.includes("gun")) {
       chosen = "shield";
-      reasoning = `[PROMPT: "${rawPrompt}"] Assembling Aegis Microbot Shield! Intercepts & reflects incoming Laser, Kinetic Gun, and Plasma projectiles.`;
+      reasoning = `[PROMPT: "${rawPrompt}"] Assembling Aegis Microbot Shield! Intercepts & reflects incoming Door Turret Laser, Bullet, and Plasma fire.`;
     } else if (p.includes("bridge") || p.includes("walk") || p.includes("run") || p.includes("cross") || p.includes("span")) {
       chosen = "bridge";
       reasoning = `[PROMPT: "${rawPrompt}"] Anchored solid 3D Space-Frame Bridge ahead of you! Walk, run, or jump right onto the deck.`;
@@ -1919,13 +2190,10 @@
       reasoning = `[PROMPT: "${rawPrompt}"] Assembling 3D Matrix Cube (6×10×6 lattice)! Blocks incoming fire and provides a rooftop platform.`;
     } else if (p.includes("dome") || p.includes("sphere") || p.includes("bubble")) {
       chosen = "dome";
-      reasoning = `[PROMPT: "${rawPrompt}"] Expanding 360° Geodesic Force Dome around you—100% protection from all weapon angles.`;
-    } else if (p.includes("ring") || p.includes("chrono") || p.includes("vortex")) {
-      chosen = "vortex";
-      reasoning = `[PROMPT: "${rawPrompt}"] Orbiting Chrono-Ring lattice around explorer.`;
+      reasoning = `[PROMPT: "${rawPrompt}"] Expanding 360° Geodesic Force Dome around you—100% protection from all turret angles.`;
     } else if (p.length > 0) {
       const hash = Array.from(p).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-      const modes = ["shield", "bridge", "steps", "cubic", "dome", "vortex"];
+      const modes = ["shield", "wings", "dome", "bridge", "steps", "cubic"];
       chosen = modes[hash % modes.length];
       reasoning = `[AI SYNTHESIS FOR "${rawPrompt}"] Deployed ${chosen.toUpperCase()} formation.`;
     }
@@ -2040,30 +2308,75 @@
       if (f === "shield") {
         // 1. AEGIS DEFENSIVE SHIELD (Curved directional barrier + orbiting interceptors around player)
         if (i < 240) {
-          // Dense curved hexagonal shield wall in front of player (20 cols x 12 rows)
           const cols = 20, rows = 12;
           const cIdx = i % cols;
           const rIdx = Math.floor(i / cols);
-          const u = (cIdx / (cols - 1) - 0.5) * 2.2; // angle spread in radians
+          const u = (cIdx / (cols - 1) - 0.5) * 2.25;
           const v = rIdx / (rows - 1);
-          const rad = 36;
+          const rad = 38;
           const lx = Math.sin(u) * rad;
           const lz = Math.cos(u) * rad;
           tx = player.x + lx * cosP + lz * sinP;
-          ty = player.y + 4 + v * 46;
+          ty = player.y + 4 + v * 48;
           tz = player.z - lx * sinP + lz * cosP;
           dx = Math.sin(u) * cosP + Math.cos(u) * sinP;
           dy = 0.2;
           dz = -Math.sin(u) * sinP + Math.cos(u) * cosP;
         } else {
-          // Remaining 120 microbots orbit 360° behind & above to block flank shots
           const subFrac = (i - 240) / 120;
-          const ang = subFrac * Math.PI * 2 + nowSec * 4.2;
-          const rad = 38;
+          const ang = subFrac * Math.PI * 2 + nowSec * 4.5;
+          const rad = 40;
           tx = player.x + Math.cos(ang) * rad;
           ty = player.y + 18 + (i % 3) * 12;
           tz = player.z + Math.sin(ang) * rad;
           dx = -Math.sin(ang); dy = 0.15; dz = Math.cos(ang);
+        }
+      } else if (f === "wings") {
+        // 2. GIANT ARTICULATED AVIAN-MECHANICAL MICROBOT WINGS (300 wing feather bots + 60 frontal deflector guards)
+        if (i < 300) {
+          const wingSide = i < 150 ? -1 : 1; // -1 = Left Wing, +1 = Right Wing
+          const localIdx = i % 150;
+          const spanCols = 25; // 25 feather columns from shoulder to primary tip
+          const chordRows = 6; // 6 feather tiers from leading covert edge to trailing primary/secondary edge
+          const col = localIdx % spanCols;
+          const row = Math.floor(localIdx / spanCols);
+
+          const uSpan = col / (spanCols - 1); // 0 = shoulder root, 1 = wingtip
+          const vChord = row / (chordRows - 1); // 0 = leading bone edge, 1 = trailing feather tip
+
+          // Flap articulation: increases near wingtips and intensifies during rocket flight
+          const flapFreq = player.rocketActive ? 11.0 : 4.2;
+          const flapAmp = player.rocketActive ? 0.42 : 0.20;
+          const flapWave = Math.sin(nowSec * flapFreq - uSpan * 1.4) * flapAmp * (0.25 + uSpan * 0.95);
+
+          // Anatomical wing arch (rises at humerus/wrist then sweeps gracefully outward & downward)
+          const spanDist = 8 + uSpan * 78;
+          const archHeight = Math.sin(uSpan * Math.PI * 0.85) * 16 - Math.pow(uSpan, 1.8) * 10;
+          const chordDrop = vChord * (16 + Math.sin(uSpan * Math.PI) * 14);
+          const sweepBack = -6 - uSpan * 14 - vChord * 8;
+
+          const lx = wingSide * spanDist * Math.cos(flapWave);
+          const ly = 32 + archHeight - chordDrop + wingSide * spanDist * Math.sin(flapWave) * wingSide;
+          const lz = sweepBack;
+
+          tx = player.x + lx * cosP + lz * sinP;
+          ty = Math.max(player.y + 3, player.y + ly);
+          tz = player.z - lx * sinP + lz * cosP;
+
+          // Orient microbot spindles along the feather shafts
+          dx = wingSide * cosP * 0.65;
+          dy = -0.75;
+          dz = -wingSide * sinP * 0.65;
+        } else {
+          // 60 microbots form a glowing frontal chest/head interceptor arc while flying
+          const sub = (i - 300) / 60;
+          const ang = (sub - 0.5) * 2.0;
+          const lx = Math.sin(ang) * 34;
+          const lz = Math.cos(ang) * 34;
+          tx = player.x + lx * cosP + lz * sinP;
+          ty = player.y + 14 + (i % 4) * 9;
+          tz = player.z - lx * sinP + lz * cosP;
+          dx = cosP; dy = 0.2; dz = -sinP;
         }
       } else if (f === "bridge") {
         // 2. SOLID TRAVERSABLE 3D SPACE-FRAME BRIDGE (Anchored in world space so player can walk/run/jump across!)
@@ -2185,15 +2498,15 @@
     }
     nanoSwarmMesh.instanceMatrix.needsUpdate = true;
 
-    // Update Visual Force-Field Overlay when Shield/Dome intercepts projectiles
+    // Update Visual Force-Field Overlay when Shield/Dome/Wings intercepts projectiles
     if (energyShieldMesh) {
       energyShieldMesh.position.set(player.x, player.y + 24, player.z);
       energyShieldMesh.rotation.y = nowSec * 0.9;
       if (shieldFlashTimer > 0) {
         shieldFlashTimer = Math.max(0, shieldFlashTimer - dt);
-        energyShieldMesh.material.opacity = (shieldFlashTimer / 0.28) * 0.48;
+        energyShieldMesh.material.opacity = (shieldFlashTimer / 0.32) * 0.55;
       } else {
-        energyShieldMesh.material.opacity = (f === "shield" || f === "dome") ? 0.07 : 0.0;
+        energyShieldMesh.material.opacity = (f === "shield" || f === "dome" || f === "wings") ? 0.08 : 0.0;
       }
     }
 
@@ -2497,8 +2810,66 @@
       beacon.position.set(0, frameH + 34, 4); group.add(beacon);
     }
 
+    /* ============================================================
+       DOOR-MOUNTED AUTO-TRACKING DEFENSE TURRET (Plasma / Laser / Gun)
+       Mounted directly above every door lintel to continuously guard entry!
+       ============================================================ */
+    const turretMount = new THREE.Group();
+    turretMount.position.set(0, frameH + 14.5, 6);
+    group.add(turretMount);
+
+    const turretPedestal = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 6.2, 4.5, 14), metalMat(0x1e293b, 0.3, 0.85));
+    turretMount.add(turretPedestal);
+
+    const turretHead = new THREE.Group();
+    turretHead.position.y = 4.2;
+    turretMount.add(turretHead);
+
+    const turretPod = new THREE.Mesh(
+      new THREE.BoxGeometry(10.5, 6.5, 11.5),
+      new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x7f1d1d, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.8 })
+    );
+    turretHead.add(turretPod);
+
+    const barrelGroup = new THREE.Group();
+    barrelGroup.position.set(0, 0, 5.5);
+    turretHead.add(barrelGroup);
+
+    // Dual Plasma/Laser/Gatling Barrels
+    [-2.4, 2.4].forEach((bx) => {
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 11, 10), metalMat(0x0f172a, 0.2, 0.92));
+      barrel.rotation.x = Math.PI / 2;
+      barrel.position.set(bx, 0, 5.2);
+      barrelGroup.add(barrel);
+    });
+
+    // Red Targeting Laser Sight Beam
+    const laserSight = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.22, 1, 6),
+      new THREE.MeshBasicMaterial({ color: 0xff1e56, transparent: true, opacity: 0.72 })
+    );
+    laserSight.rotation.x = Math.PI / 2;
+    laserSight.visible = false;
+    barrelGroup.add(laserSight);
+
+    const doorRot = d.rot || 0;
+    const worldX = d.x + Math.sin(doorRot) * 6;
+    const worldZ = d.z + Math.cos(doorRot) * 6;
+    doorTurrets.push({
+      doorId: d.id,
+      head: turretHead,
+      barrelGroup,
+      laserSight,
+      worldX,
+      worldY: frameH + 18.7,
+      worldZ,
+      doorRot,
+      cooldown: 0.4 + Math.random() * 0.6,
+      shotCount: 0
+    });
+
     const label = makeDoorLabel(d.name.replace(/^Door\s*/, ""), d.color);
-    label.position.set(0, frameH + 48, 4); group.add(label);
+    label.position.set(0, frameH + 54, 4); group.add(label);
     return { group, hinge, beacon, glowStrip, crest };
   }
 
@@ -2793,11 +3164,44 @@
     const strideMult = sprinting ? 1.28 : 1.0;
 
     if (rig.bodyPlan === "humanoid") {
+      // Animate Dorsal Anatomical Wings & Rocket Thruster Flame Cones
+      if (rig.wingL && rig.wingR) {
+        const isFlying = player.rocketActive || !grounded;
+        const flapSpeed = player.rocketActive ? 13.5 : (!grounded ? 7.5 : (moving ? 4.5 : 2.1));
+        const flapAmp   = player.rocketActive ? 0.52 : (!grounded ? 0.34 : (moving ? 0.14 : 0.06));
+        const flapVal   = Math.sin(timeSec * flapSpeed) * flapAmp;
+        const spreadBase = isFlying ? 0.15 : -0.42; // Spread wide in flight, folded gracefully on ground
+
+        [rig.wingL, rig.wingR].forEach((w) => {
+          const s = w.side;
+          w.wingRoot.rotation.y = -s * (isFlying ? 0.18 : 0.55);
+          w.wingRoot.rotation.z = s * (spreadBase + flapVal);
+          w.forearmPivot.rotation.z = s * (isFlying ? 0.08 + flapVal * 0.45 : -0.35);
+          w.handPivot.rotation.z = s * (isFlying ? 0.12 + flapVal * 0.55 : -0.45);
+        });
+      }
+
+      if (rig.rocketFlames) {
+        const thrusting = player.rocketActive && player.fuel > 1;
+        rig.rocketFlames.forEach((rf) => {
+          rf.flameOuter.visible = thrusting;
+          rf.flameCore.visible = thrusting;
+          if (thrusting) {
+            const flicker = 0.85 + Math.random() * 0.45;
+            rf.flameOuter.scale.set(1.0, flicker, 1.0);
+            rf.flameCore.scale.set(1.0, flicker * 0.9, 1.0);
+          }
+        });
+      }
+
       if (!grounded) {
-        rig.legL.hip.rotation.x = -0.45; rig.legR.hip.rotation.x = 0.28;
-        rig.legL.knee.rotation.x = 0.75; rig.legR.knee.rotation.x = 0.45;
+        rig.legL.hip.rotation.x = player.rocketActive ? 0.18 : -0.45;
+        rig.legR.hip.rotation.x = player.rocketActive ? 0.26 : 0.28;
+        rig.legL.knee.rotation.x = player.rocketActive ? 0.22 : 0.75;
+        rig.legR.knee.rotation.x = player.rocketActive ? 0.32 : 0.45;
         rig.legL.ankle.rotation.x = -0.25; rig.legR.ankle.rotation.x = -0.25;
-        rig.armL.shoulder.rotation.x = -0.65; rig.armR.shoulder.rotation.x = -0.65;
+        rig.armL.shoulder.rotation.x = player.rocketActive ? -0.35 : -0.65;
+        rig.armR.shoulder.rotation.x = player.rocketActive ? -0.35 : -0.65;
         rig.armL.elbow.rotation.x = -0.45; rig.armR.elbow.rotation.x = -0.45;
         rig.body.position.y = baseHipY;
         return;
@@ -2954,6 +3358,8 @@
   function resetGame() {
     player.x = -1020; player.y = computeRawTerrainHeight(-1020, 0, draftState.terrainMode); player.z = 0; player.vy = 0; player.grounded = true;
     player.hp = 100;
+    player.rocketActive = false;
+    player.fuel = 100;
     player.yaw = -Math.PI / 2; player.walkPhase = 0; orbit.yaw = -Math.PI / 2; orbit.pitch = 0.36;
     visited = new Set(["1"]); keys = { copper: false, core: false, cipher: false };
     enterCooldown.clear(); doorOpenState.clear(); lastPromptKey = "";
@@ -3001,7 +3407,7 @@
     });
   }
 
-  let lastTime = performance.now(), skyUpdateAccum = 0;
+  let lastTime = performance.now(), skyUpdateAccum = 0, rocketSoundAccum = 0;
   function updateGame(dt) {
     const nowSec = performance.now() * 0.001;
     let moving = false;
@@ -3041,7 +3447,7 @@
       player.sprinting = input.shift && len > 0;
       if (len > 0) {
         moving = true;
-        const speedMult = player.sprinting ? 1.48 : 1.0;
+        const speedMult = player.rocketActive ? 1.75 : (player.sprinting ? 1.48 : 1.0);
         const step = player.speed * speedMult * dt;
         mx = (mx / len) * step; mz = (mz / len) * step;
         if (isWalkable(player.x + mx, player.z)) player.x += mx;
@@ -3049,7 +3455,7 @@
         player.yaw = Math.atan2(mx, mz);
         const cadence = (draftState.bodyPlan === "quadruped" ? 12.2 : 10.2) * (player.sprinting ? 1.35 : 1.0);
         player.walkPhase += dt * cadence * (player.speed / 305);
-        if (player.grounded) {
+        if (player.grounded && !player.rocketActive) {
           const half = Math.floor(player.walkPhase / Math.PI);
           if (half !== player.lastStepHalfCycle) {
             player.lastStepHalfCycle = half;
@@ -3059,11 +3465,52 @@
           }
         }
       }
+
+      // Rocket Booster Jet-Flight Physics & Fuel Management
+      if (player.rocketActive) {
+        if (player.fuel > 0) {
+          player.fuel = Math.max(0, player.fuel - 14 * dt);
+          player.grounded = false;
+          const targetCruiseY = getFloorHeightAt(player.x, player.z) + 54;
+          if (input.ascend) {
+            player.vy = Math.min(240, player.vy + 520 * dt);
+          } else if (input.shift) {
+            player.vy = Math.max(-180, player.vy - 420 * dt);
+          } else {
+            // Smooth winged hover-glide altitude hold
+            const altErr = targetCruiseY - player.y;
+            player.vy += (altErr * 5.2 - player.vy * 3.2) * dt;
+          }
+          player.y = Math.min(240, player.y + player.vy * dt);
+
+          rocketSoundAccum += dt;
+          if (rocketSoundAccum > 0.13) {
+            rocketSoundAccum = 0;
+            SoundFX.playRocketPulse();
+            spawnFloorParticles(
+              player.x - Math.sin(player.yaw) * 10,
+              player.z - Math.cos(player.yaw) * 10,
+              3, 55, 0x38bdf8, player.y + 18
+            );
+          }
+          updatePlayerSuitHUD();
+        } else {
+          player.rocketActive = false;
+          showToast("⚠️ Rocket fuel depleted! Gliding down to recharge...");
+          updatePlayerSuitHUD();
+        }
+      } else if (player.fuel < 100) {
+        player.fuel = Math.min(100, player.fuel + (player.grounded ? 26 : 10) * dt);
+        updatePlayerSuitHUD();
+      }
     }
 
     const floorY = getFloorHeightAt(player.x, player.z);
-    if (!player.grounded || player.y > floorY) {
-      player.vy -= 520 * dt; player.y += player.vy * dt;
+    if (!player.rocketActive && (!player.grounded || player.y > floorY)) {
+      // Winged aerodynamic glide slows fall rate when microbot wings are active!
+      const gravity = swarmState.formation === "wings" ? 290 : 520;
+      player.vy -= gravity * dt;
+      player.y += player.vy * dt;
       if (player.y <= floorY) {
         player.y = floorY; player.vy = 0;
         if (!player.grounded) {
@@ -3072,14 +3519,24 @@
           spawnFloorParticles(player.x, player.z, 16, 68, 0xfcd34d);
         }
       }
-    } else { player.y = floorY; player.grounded = true; }
+    } else if (!player.rocketActive) {
+      player.y = floorY;
+      player.grounded = true;
+    }
 
     stepFloorParticles(dt);
 
     playerRig.root.position.set(player.x, player.y, player.z);
     playerRig.root.rotation.y = player.yaw;
     playerRig.root.visible = thirdPerson || !gameStarted;
-    alignRigToTerrainSlope(playerRig, player.x, player.z, player.yaw, dt);
+    if (player.rocketActive) {
+      // Pitch forward dynamically during rocket jet flight!
+      const pitchTarget = moving ? 0.34 : 0.12;
+      playerRig.body.rotation.x += (pitchTarget - playerRig.body.rotation.x) * Math.min(1, dt * 8);
+      playerRig.body.rotation.z *= 0.88;
+    } else {
+      alignRigToTerrainSlope(playerRig, player.x, player.z, player.yaw, dt);
+    }
     animateRobotPose(playerRig, player.walkPhase, moving, player.grounded, nowSec, player.sprinting);
 
     stepHeroAndNanoSwarm(dt, nowSec);
@@ -3125,14 +3582,20 @@
     }
 
     const eyeHeightScale = draftState.bodyPlan === "humanoid" ? (0.85 + 0.35 * (draftState.limbLength / 0.68)) : 0.78;
+    let shakeX = 0, shakeY = 0;
+    if (cameraShakeTimer > 0) {
+      cameraShakeTimer = Math.max(0, cameraShakeTimer - dt);
+      shakeX = (Math.random() - 0.5) * 4.5;
+      shakeY = (Math.random() - 0.5) * 4.5;
+    }
     if (thirdPerson) {
-      const cx = player.x + Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * orbit.dist;
-      const cy = Math.max(30, player.y + Math.sin(orbit.pitch) * orbit.dist + 22 * eyeHeightScale);
+      const cx = player.x + Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * orbit.dist + shakeX;
+      const cy = Math.max(30, player.y + Math.sin(orbit.pitch) * orbit.dist + 22 * eyeHeightScale + shakeY);
       const cz = player.z + Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * orbit.dist;
       camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 8));
       camera.lookAt(player.x, player.y + 32 * eyeHeightScale, player.z);
     } else {
-      camera.position.set(player.x, player.y + 42 * eyeHeightScale, player.z);
+      camera.position.set(player.x + shakeX, player.y + 42 * eyeHeightScale + shakeY, player.z);
       camera.lookAt(player.x - Math.sin(orbit.yaw) * 100, player.y + 36 * eyeHeightScale, player.z - Math.cos(orbit.yaw) * 100);
     }
 
@@ -3196,14 +3659,18 @@
 
   swarmBtn.addEventListener("click", (e) => { e.currentTarget.blur(); toggleExclusivePanel(swarmPanel); });
   closeSwarmBtn.addEventListener("click", (e) => { e.currentTarget.blur(); swarmPanel.classList.add("hidden"); });
-
   envBtn.addEventListener("click", (e) => { e.currentTarget.blur(); toggleExclusivePanel(envPanel); });
   closeEnvBtn.addEventListener("click", (e) => { e.currentTarget.blur(); envPanel.classList.add("hidden"); });
-
   morphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); toggleExclusivePanel(morphPanel); });
   closeMorphBtn.addEventListener("click", (e) => { e.currentTarget.blur(); morphPanel.classList.add("hidden"); });
 
-  // Enemy Weapon Test Buttons
+  $("enemyAttackToggle").addEventListener("change", (e) => {
+    swarmState.enemyAttackActive = e.target.checked;
+    showToast(swarmState.enemyAttackActive ? "⚔️ Door Turrets & Enemy Mechs ARMED" : "🕊️ Door Turrets Paused");
+  });
+  $("autoDefendToggle").addEventListener("change", (e) => {
+    swarmState.autoDefend = e.target.checked;
+  });
   document.querySelectorAll(".weapon-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.currentTarget.blur();
@@ -3211,13 +3678,33 @@
       fireEnemyProjectile(btn.dataset.weapon);
     });
   });
-  $("enemyAttackToggle").addEventListener("change", (e) => {
-    swarmState.enemyAttackActive = e.target.checked;
-    showToast(swarmState.enemyAttackActive ? "Hostile robot attacks ENABLED" : "Hostile robot attacks PAUSED");
-  });
-  $("autoDefendToggle").addEventListener("change", (e) => {
-    swarmState.autoDefend = e.target.checked;
-    showToast(swarmState.autoDefend ? "Auto-Shield Defense ENABLED" : "Manual Formation Mode");
+
+  function toggleRocketFlight() {
+    if (!gameStarted) return;
+    SoundFX.unlock();
+    if (!player.rocketActive && player.fuel < 15) {
+      showToast("⚠️ Recharging Rocket Booster fuel...");
+      return;
+    }
+    player.rocketActive = !player.rocketActive;
+    const btn = $("boostToggleBtn");
+    if (player.rocketActive) {
+      player.grounded = false;
+      player.vy = Math.max(player.vy, 110);
+      SoundFX.playRocketPulse();
+      SoundFX.playWingFlap();
+      if (btn) btn.classList.add("bg-sky-500/35", "border-sky-300");
+      showToast("🚀 Rocket Boosters IGNITED! Hold [Space] to climb, [Shift] to dive, [R] to land.");
+    } else {
+      if (btn) btn.classList.remove("bg-sky-500/35", "border-sky-300");
+      showToast("🪽 Rocket Thrusters disengaged — gliding with wings.");
+    }
+    updatePlayerSuitHUD();
+  }
+
+  $("boostToggleBtn").addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    toggleRocketFlight();
   });
 
   // Swarm Prompt & Formation Controls
@@ -3234,12 +3721,12 @@
       e.currentTarget.blur();
       const f = btn.dataset.formation;
       const tips = {
-        shield: "[AEGIS SHIELD] Blocks & reflects incoming Laser, Gun, and Plasma fire!",
+        shield: "[AEGIS SHIELD] Blocks & reflects incoming Door Turret Laser, Bullet, and Plasma fire!",
+        wings:  "[SWARM WINGS] 360 microbots morphed into Giant Articulated Avian Wings + frontal turret deflection!",
+        dome:   "[FORCE DOME] 360° spherical microbot barrier deflects all door & mech weapons.",
         bridge: "[WALKABLE BRIDGE] Anchored ahead! Walk, run (Shift), or jump across the deck.",
         steps:  "[SKY STEPS] 12 solid microbot stairs anchored ahead! Walk or jump to climb.",
-        cubic:  "[MATRIX CUBE] Blocks projectiles & supports walking on its top platform.",
-        dome:   "[FORCE DOME] 360° spherical microbot barrier deflects all weapons.",
-        vortex: "[CHRONO RING] High-speed orbital lattice around your explorer."
+        cubic:  "[MATRIX CUBE] Blocks projectiles & supports walking on its top platform."
       };
       setSwarmFormation(f, tips[f] || `Switched to ${f.toUpperCase()}`);
     });
@@ -3350,11 +3837,15 @@
     if (e.code === "KeyD" || e.code === "ArrowRight") input.right = true;
     if (e.code === "KeyQ") input.turnLeft = true;
     if (e.code === "KeyE") input.turnRight = true;
+    if (e.code === "KeyR") toggleRocketFlight();
     if (e.code === "ShiftLeft" || e.code === "ShiftRight") input.shift = true;
-    if (e.code === "Space") triggerJump();
+    if (e.code === "Space") {
+      input.ascend = true;
+      if (!player.rocketActive) triggerJump();
+    }
 
-    // Quick hotkeys 1-6 for Microbot Formations
-    const quickFormations = { Digit1: "shield", Digit2: "bridge", Digit3: "steps", Digit4: "cubic", Digit5: "dome", Digit6: "vortex" };
+    // Quick hotkeys 1-6 for Microbot Formations (2 = Swarm Wings!)
+    const quickFormations = { Digit1: "shield", Digit2: "wings", Digit3: "dome", Digit4: "bridge", Digit5: "steps", Digit6: "cubic" };
     if (quickFormations[e.code]) {
       setSwarmFormation(quickFormations[e.code]);
       showToast(`Swarm Formation: ${quickFormations[e.code].toUpperCase()}`);
@@ -3373,6 +3864,7 @@
     if (e.code === "KeyD" || e.code === "ArrowRight") input.right = false;
     if (e.code === "KeyQ") input.turnLeft = false;
     if (e.code === "KeyE") input.turnRight = false;
+    if (e.code === "Space") input.ascend = false;
     if (e.code === "ShiftLeft" || e.code === "ShiftRight") input.shift = false;
   });
 
@@ -3407,8 +3899,14 @@
 
   const touchJumpBtn = $("touchJump");
   if (touchJumpBtn) {
-    touchJumpBtn.addEventListener("touchstart", (e) => { e.preventDefault(); triggerJump(); }, { passive: false });
+    touchJumpBtn.addEventListener("touchstart", (e) => { e.preventDefault(); input.ascend = true; triggerJump(); }, { passive: false });
+    touchJumpBtn.addEventListener("touchend", (e) => { e.preventDefault(); input.ascend = false; }, { passive: false });
     touchJumpBtn.addEventListener("click", triggerJump);
+  }
+  const touchBoostBtn = $("touchBoost");
+  if (touchBoostBtn) {
+    touchBoostBtn.addEventListener("touchstart", (e) => { e.preventDefault(); toggleRocketFlight(); }, { passive: false });
+    touchBoostBtn.addEventListener("click", toggleRocketFlight);
   }
 
   startBtn.addEventListener("click", (e) => {
@@ -3417,8 +3915,8 @@
     gameStarted = true;
     SoundFX.unlock();
     startOverlay.classList.add("hidden");
-    setSwarmFormation("shield");
-    showToast("🛡️ Aegis Shield active! Open 🧲 Microbot AI to test Laser/Plasma defense & Bridges.");
+    setSwarmFormation("wings");
+    showToast("🪽 Swarm Wings & Door Turret Defense active! Press [R] to ignite Rocket Boosters!");
   });
   audioBtn.addEventListener("click", (e) => {
     e.currentTarget.blur();
