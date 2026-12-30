@@ -1,3 +1,13 @@
 [![WOPARKIN 3D Memory Palace](https://raw.githubusercontent.com/engineer-work/engineer-work/3f63e5510bd114e4fb73f84d09840247becbace8/image/woparkin-full-width-animated.svg)](https://engineer-work.github.io/engineer-work/)
 
 ![](https://raw.githubusercontent.com/engineer-work/engineer-work/refs/heads/main/image/millennials.png)
+
+![](https://raw.githubusercontent.com/engineer-work/engineer-work/refs/heads/main/image/ai_roadmap.png)
+![](https://github.com/engineer-work/engineer-work/blob/main/image/cdmpf.png)
+![](https://raw.githubusercontent.com/engineer-work/engineer-work/refs/heads/main/image/dseek.png)
+
+# Want to Learn More, Since Now Multi Model ASI Agent doing all Task.
+
+🖥️⚡ With a supercomputer, AI data center server racks, and workstations, systems can automate many tasks—but they still don't eliminate the need for humans in the current generation. 🧠👩‍💻 Without the right hardware and guidance from engineers, architects, developers, and domain experts, progress is much slower. ⏳🚀 Even if a super-intelligent multimodal agent could eventually bridge those gaps over many years, human direction and accountability remain essential. 🤝✨
+ 
+![](https://raw.githubusercontent.com/engineer-work/engineer-work/refs/heads/main/image/flying%20suit.png)
