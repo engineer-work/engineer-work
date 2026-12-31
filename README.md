@@ -1,4 +1,4 @@
-# I not work for Money - They trying to control me and activity by money. If want to work for money need proper documentation and validation from Good Engineer, Scientist, Police, Army.
+# 💰 I do not work for money alone. I do not want anyone to control me or my activities through money. If I am expected to work for money, I require proper documentation, transparency, and validation from qualified Engineers, Scientists, Doctors, Police, and Army personnel. 📄🔍⚖️👨‍🔬👨‍💻👨‍⚕️👮‍♂️
 
 # Need a Good and Safe Job - Simulation | Game | Emulator <a href="https://github.com/engineer-work/engineer-work/blob/main/README_full.md"><img src="https://raw.githubusercontent.com/engineer-work/engineer-work/refs/heads/main/image/flying%20suit.png"  style="border-radius: 50%;" width="3.6%"/></a>
 
