@@ -1,4 +1,4 @@
-### **💰 I do not work for money alone. I do not want anyone to control me or my activities through money. If I am expected to work for money, I require proper documentation, transparency, and validation from qualified professionals with good character, like me, across Engineering, Science, Medicine, Police, the Army, and other fields of work. 📄🔍⚖️👨‍🔬👨‍💻👨‍⚕️👮‍♂️**
+### **💰 I do not work for money alone. I do not want anyone to control me or my activities through money. If I am expected to work for money, I require proper documentation, transparency, and validation from qualified professionals with good character, like me, across Engineering, Science, Medicine, Police, the Army, Lawyer and other fields of work. 📄🔍⚖️👨‍🔬👨‍💻👨‍⚕️👮‍♂️**
 
 
 # Need a Good and Safe Job - Simulation | Game | Emulator <a href="https://github.com/engineer-work/engineer-work/blob/main/README_full.md"><img src="https://raw.githubusercontent.com/engineer-work/engineer-work/refs/heads/main/image/flying%20suit.png"  style="border-radius: 50%;" width="3.6%"/></a>
